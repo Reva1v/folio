@@ -131,6 +131,8 @@ class SaveStore(private val context: Context) {
                 temp.delete()
                 return inPlace(filePlace(target), written, original, backup, force, replacing)
             }
+            // The phone's storage goes on showing the time of the file that was replaced
+            target.setLastModified(System.currentTimeMillis())
             syncFolder(folder)
             val saved = Fingerprint(target.length(), target.lastModified(), hash)
             scan(target.path)

@@ -1,5 +1,11 @@
 package app.folio.edit.pdf
 
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -148,6 +154,8 @@ private fun Sheets(editor: PdfEditor, shown: Shown, room: PaddingValues, night: 
     }
     LaunchedEffect(pages) { pages.paint() }
 
+    DrawToEdges()
+
     // What is typed stays above the keyboard
     val typing = editor.typing
     val typed = typed(editor, shown)
@@ -176,7 +184,7 @@ private fun Sheets(editor: PdfEditor, shown: Shown, room: PaddingValues, night: 
     val actions = PagesActions(tap = editor::tap, hold = {}, holdMove = {}, shrink = {}, drag = editor::dragAt)
     PagesView(
         pages, actions,
-        Modifier.fillMaxSize().onSizeChanged { size = it }.graphicsLayer { colorFilter = if (night) nightSheet else null },
+        Modifier.fillMaxSize().systemGestureExclusion().onSizeChanged { size = it }.graphicsLayer { colorFilter = if (night) nightSheet else null },
     ) { index, corner, scale -> over(editor, painter, shown, index, corner, scale) }
 
     if (!editor.organising) Held(editor, shown, pages, size.width)
@@ -187,6 +195,26 @@ private fun Sheets(editor: PdfEditor, shown: Shown, room: PaddingValues, night: 
             PaddingValues(top = room.calculateTopPadding() + 8.dp, bottom = room.calculateBottomPadding() + 8.dp),
             onHeld = { pages.held = it }, onMove = pages::moveToProgress,
         )
+    }
+}
+
+/**
+ * Text often starts at the very edge, where a swipe means «Back» to Android. It gives up its edges over the whole height
+ * only while the navigation bar is hidden.
+ */
+@Composable
+private fun DrawToEdges() {
+    val view = LocalView.current
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window) {
+        val bars = WindowCompat.getInsetsController(window, view)
+        val before = bars.systemBarsBehavior
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(WindowInsetsCompat.Type.navigationBars())
+        onDispose {
+            bars.show(WindowInsetsCompat.Type.navigationBars())
+            bars.systemBarsBehavior = before
+        }
     }
 }
 

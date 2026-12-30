@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -92,6 +94,8 @@ internal class TextEditor(private val host: EditHost) : Editor {
         val opened = TextFieldState(read.text, TextRange.Zero)
         field = opened
         state.info = "${Format.extensionOf(host.file.name).uppercase()} · ${Formatter.formatShortFileSize(host.context, work.length())}"
+        // Nothing to read in an empty file: straight to typing
+        keyboardWanted = read.text.isEmpty()
         state.loading = false
         host.scope.launch {
             snapshotFlow { opened.text.toString() }.distinctUntilChanged().drop(1).collect {
@@ -182,8 +186,11 @@ internal class TextEditor(private val host: EditHost) : Editor {
         )
         val marks = remember(night) { MarkdownLook(if (night) NIGHT_MARK else DAY_MARK) }
         val keyboard = LocalSoftwareKeyboardController.current
-        LaunchedEffect(keyboardWanted) {
-            if (!keyboardWanted) return@LaunchedEffect
+        // A window that has just opened gives the focus to its first button and does not show the keyboard yet
+        val ready = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(keyboardWanted, ready) {
+            if (!keyboardWanted || !ready) return@LaunchedEffect
+            withFrameNanos { }
             focus.requestFocus()
             keyboard?.show()
             keyboardWanted = false
