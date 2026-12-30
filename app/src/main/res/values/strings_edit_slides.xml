@@ -2,6 +2,8 @@
 <resources>
     <string name="slides_animation">Анимация объектов</string>
     <string name="slides_transitions">Переходы новых версий PowerPoint</string>
+    <string name="slides_table_styles">Стили таблиц</string>
+    <string name="slides_sections">Разделы презентации</string>
 
     <string name="slides_text">Текст</string>
     <string name="slides_picture">Картинка</string>

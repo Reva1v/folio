@@ -68,6 +68,10 @@ object OfficeFiles {
         if (extension.startsWith("xls")) {
             val sheets = zip.names.filter { it.startsWith("xl/worksheets/") && it.endsWith(".xml") }
             add(sheets.sumOf { zip.count(it, "x14:sparklineGroup") }, R.string.office_sparklines, Icons.Sigma)
+            add(count(Regex("xl/charts/chart(Ex)?\\d*\\.xml")), R.string.office_charts, Icons.Image)
+            // Discussions come back as plain notes: replies and their authors are lost.
+            val threads = zip.names.filter { it.startsWith("xl/threadedComments/") && it.endsWith(".xml") }
+            add(threads.sumOf { zip.count(it, "threadedComment") }, R.string.office_threads, Icons.Note)
         }
         val macros = zip.names.any { it.endsWith("vbaProject.bin") }
         add(if (macros) 1 else 0, R.string.office_macros, Icons.File)
