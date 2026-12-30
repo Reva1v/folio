@@ -1,3 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="edit_text_too_large">Файл больше 2 МБ: его можно только читать</string>
+    <string name="edit_text_not_text">Это не текстовый файл, править его нельзя</string>
+    <string name="edit_text_no_letter">Такого символа нет в кодировке файла (%1$s)</string>
+    <string name="edit_text_hint">Коснитесь текста, чтобы поставить курсор. Файл не изменится, пока вы не сохраните его.</string>
+    <string name="edit_text_source">Текст</string>
+    <string name="edit_text_preview">Просмотр</string>
+    <string name="edit_text_keyboard">Показать клавиатуру</string>
+    <string name="edit_text_heading">Заголовок</string>
+    <string name="edit_text_bold">Жирный</string>
+    <string name="edit_text_italic">Курсив</string>
+    <string name="edit_text_list">Список</string>
+    <string name="edit_text_task">Задача</string>
+    <string name="edit_text_quote">Цитата</string>
+    <string name="edit_text_link">Ссылка</string>
+    <string name="edit_text_bold_letter">Ж</string>
+    <string name="edit_text_italic_letter">К</string>
 </resources>

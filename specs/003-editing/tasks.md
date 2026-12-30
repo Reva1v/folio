@@ -27,22 +27,22 @@ Files: `app/src/main/java/app/folio/edit/*.kt`, `res/values/strings_edit.xml`, `
 - [x] A1 Interfaces of `plan.md` (`Editor`, `EditorState`, `EditorFactory`, `EditHost`, `Editors`), factory stubs in
   `edit/text`, `edit/pdf`, `edit/word`, `edit/sheet`, `edit/slides`, empty strings files, all icons and tokens of the
   design, the PdfBox-Android dependency with its licence texts. Merge at once: everything else starts from here.
-- [ ] A2 `EditTopBar`, `SaveState`, `ToolBar`, `ToolButton`, `ToolPanel`, `ActionSheet`, `UndoMessage`; the bars above the
+- [x] A2 `EditTopBar`, `SaveState`, `ToolBar`, `ToolButton`, `ToolPanel`, `ActionSheet`, `UndoMessage`; the bars above the
   keyboard; viewer to editing and back in 300 / 200 ms.
-- [ ] A3 `SaveStore`: working copy, fingerprint, check, atomic replacement, provider with a backup, copy, conflict, space,
+- [x] A3 `SaveStore`: working copy, fingerprint, check, atomic replacement, provider with a backup, copy, conflict, space,
   the record's new key.
-- [ ] A4 Sheets `EwSave`, `EwDis`, `EwCopy`, `EwRo`, `EwCx`, `EwErr`, `EwNs`, `EwCf`, state `EwSaving`; the first-time hint.
-- [ ] A5 `Drafts`: autosave, recovery at start (`LibRec`), cleaning, an editor whose engine died.
-- [ ] A6 The rest of `EditComp`: `Palette`, `Stepper`, `ContextMenuBar`, `SelectionHandle`, `Loupe`, `ObjectFrame`;
+- [x] A4 Sheets `EwSave`, `EwDis`, `EwCopy`, `EwRo`, `EwCx`, `EwErr`, `EwNs`, `EwCf`, state `EwSaving`; the first-time hint.
+- [x] A5 `Drafts`: autosave, recovery at start (`LibRec`), cleaning, an editor whose engine died.
+- [x] A6 The rest of `EditComp`: `Palette`, `Stepper`, `ContextMenuBar`, `SelectionHandle`, `Loupe`, `ObjectFrame`;
   `ZipParts` for the checks before editing.
 
 ## B. Text and Markdown
 
 Files: `edit/text/`, `strings_edit_text.xml`. Screens: MdEdit, MdNoKb, MdView.
 
-- [ ] B1 `TextFile`: encoding, byte order mark, line endings; csv included.
-- [ ] B2 The editor with undo, keyboard, own handles and menu if the system ones do not match the design.
-- [ ] B3 Markdown: the row of symbols (also around a selection), «Текст / Просмотр» of unsaved text.
+- [x] B1 `TextFile`: encoding, byte order mark, line endings; csv included.
+- [x] B2 The editor with undo, keyboard, own handles and menu if the system ones do not match the design.
+- [x] B3 Markdown: the row of symbols (also around a selection), «Текст / Просмотр» of unsaved text.
 
 ## C. Engine for editing
 
