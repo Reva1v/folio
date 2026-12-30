@@ -85,6 +85,7 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
     var zoom: Float
         get() = scale
         set(value) {
+            if (scale <= 0f) return
             halt()
             zoomBy(value / scale, Offset(width / 2f, height / 2f), Offset.Zero)
             settle()
@@ -442,8 +443,8 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
 
     // Places
 
-    fun toDocument(at: Offset): IntOffset =
-        IntOffset(((x + at.x) / scale).roundToInt().coerceAtLeast(0), ((y + at.y) / scale).roundToInt().coerceAtLeast(0))
+    fun toDocument(at: Offset): IntOffset = if (scale <= 0f) IntOffset.Zero
+    else IntOffset(((x + at.x) / scale).roundToInt().coerceAtLeast(0), ((y + at.y) / scale).roundToInt().coerceAtLeast(0))
 
     fun toScreen(area: IntRect): Rect =
         Rect(area.left * scale - x, area.top * scale - y, area.right * scale - x, area.bottom * scale - y)

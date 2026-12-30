@@ -74,12 +74,15 @@ as described in `plan.md`. Screens: PdfEdit … PdfPagesDel.
 
 Files: `edit/office/`, `strings_edit_office.xml`.
 
-- [ ] E1 `OfficeCanvas`: tiles, cache, scrolling, flings, zoom, night sheet.
-- [ ] E2 Cursor, selection, handles, loupe, context menu, clipboard (plain text and HTML both ways).
-- [ ] E3 `officeKeyboard`: composition, deletion, suggestions; checked with Gboard and Samsung's keyboard.
-- [ ] E4 `reveal`: the edited line stays above the bars and the keyboard.
-- [ ] E5 `ObjectFrame` glued to the engine: move, resize, turn, guides with a pull of 4 dp.
-- [ ] E6 `OfficeEditor`: the common half of F, G, H (open, write, undo, failure, checks before editing).
+- [x] E1 `OfficeCanvas`: tiles, cache, scrolling, flings, zoom, night sheet. Built, not yet seen on a device (as E2,
+  E4, E5, E6).
+- [x] E2 Cursor, selection, handles, loupe, context menu, clipboard (plain text and HTML both ways).
+- [ ] E3 `officeKeyboard`: composition, deletion, suggestions; checked with Gboard and Samsung's keyboard. Written and
+  built; neither keyboard was tried.
+- [x] E4 `reveal`: the edited line stays above the bars and the keyboard.
+- [x] E5 `ObjectFrame` glued to the engine: move, resize, turn, guides with a pull of 4 dp.
+- [x] E6 `OfficeEditor`: the common half of F, G, H (open, write, undo, failure, checks before editing). Debug builds
+  have it as a plain editor without tools (`PlainOfficeEditors`), to try the canvas.
 
 ## F. Word
 
