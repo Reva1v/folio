@@ -122,13 +122,16 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
 
     private fun told(cell: OfficeCellContent, at: Int) {
         // Another sheet is on its way.
-        if (cell.part != part || cell.address.isEmpty()) return
-        // By the first cell: a merged cell is named as its range by the engine and as one cell by the bar.
-        if (cell.address.substringBefore(':') != address.substringBefore(':')) {
-            onElsewhere(cell.address)
-            return
+        if (cell.part != part) return
+        // Empty: the workbook has named no cell yet, and there is nothing to wait for.
+        if (cell.address.isNotEmpty()) {
+            // By the first cell: a merged cell is named as its range by the engine and as one cell by the bar.
+            if (cell.address.substringBefore(':') != address.substringBefore(':')) {
+                onElsewhere(cell.address)
+                return
+            }
+            content = cell.formula
         }
-        content = cell.formula
         confirmed = at
         waiting?.let {
             waiting = null

@@ -296,6 +296,16 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         new != null && new != old
     }
 
+    private suspend fun follow(open: OfficeCanvasState) {
+        val part = try {
+            open.session.cell().part
+        } catch (e: OfficeException) {
+            Log.w("FolioEdit", "no current sheet", e)
+            return
+        }
+        if (part != open.part) open.showPart(part)
+    }
+
     /** The engine's list of steps of [command], the one it would take next first; null when it does not answer. */
     private suspend fun steps(open: OfficeCanvasState, command: String): List<String>? {
         val answer = try {
@@ -347,6 +357,8 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
                     return@queued
                 }
                 repeat(times) { open.run(Uno(if (back) "Undo" else "Redo")) }
+                // A spreadsheet has turned to the sheet of the change: the screen is there before a touch gets in.
+                if (open.kind == OfficeKind.SHEET) follow(open)
                 stepped()
             }
         }
