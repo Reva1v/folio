@@ -4,6 +4,14 @@ import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -64,6 +72,7 @@ import app.folio.ui.Folio
 import app.folio.ui.Icons
 import app.folio.ui.MainButton
 import app.folio.ui.Message
+import app.folio.ui.Motion
 import app.folio.ui.Segments
 import app.folio.ui.TextSegments
 import app.folio.ui.Type
@@ -90,13 +99,24 @@ fun LibraryScreen(
     val room = PaddingValues(16.dp, bars.calculateTopPadding() + 12.dp, 16.dp, bars.calculateBottomPadding() + 104.dp)
     Backdrop {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
-            when {
-                choice.tab == Tab.SETTINGS -> SettingsPage(settings, state.access, model, onAccess, room)
-                !state.access -> Welcome(onAccess, room)
-                choice.tab == Tab.FOLDERS -> FoldersPage(state, model, actions, room)
-                choice.tab == Tab.SEARCH -> SearchPage(state, settings, model, actions, room)
-                choice.tab == Tab.FAVOURITES -> FavouritesPage(state, model, actions, room)
-                else -> LibraryPage(state, settings, model, actions, room)
+            // Each page keeps the state it was left with, so that the one going away does not show the next one's files
+            AnimatedContent(
+                state, contentKey = { it.choice.tab to it.access },
+                transitionSpec = {
+                    val side = if (targetState.choice.tab > initialState.choice.tab) 1 else -1
+                    val come = slideInHorizontally(tween(280, easing = Motion.Decel)) { side * it / 8 } + fadeIn(tween(220))
+                    val go = slideOutHorizontally(tween(200, easing = Motion.Standard)) { -side * it / 8 } + fadeOut(tween(120))
+                    come togetherWith go using null
+                },
+            ) { page ->
+                when {
+                    page.choice.tab == Tab.SETTINGS -> SettingsPage(settings, page.access, model, onAccess, room)
+                    !page.access -> Welcome(onAccess, room)
+                    page.choice.tab == Tab.FOLDERS -> FoldersPage(page, model, actions, room)
+                    page.choice.tab == Tab.SEARCH -> SearchPage(page, settings, model, actions, room)
+                    page.choice.tab == Tab.FAVOURITES -> FavouritesPage(page, model, actions, room)
+                    else -> LibraryPage(page, settings, model, actions, room)
+                }
             }
         }
         Box(
@@ -132,7 +152,7 @@ private fun Dock(tab: Tab, modifier: Modifier, onTab: (Tab) -> Unit) = Row(modif
         Triple(Tab.SETTINGS, Icons.Settings, R.string.tab_settings),
     ).forEach { (t, icon, name) ->
         val on = t == tab
-        val ink = if (on) Folio.accentText else Folio.textDim
+        val ink by animateColorAsState(if (on) Folio.accentText else Folio.textDim, tween(200))
         Column(
             Modifier.weight(1f).height(66.dp).clickable(remember { MutableInteractionSource() }, null) { onTab(t) },
             Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,

@@ -77,3 +77,5 @@ name closes a stage.
   4. Search opened with the keyboard pushed the whole window up and the field once more: `adjustResize` set, not built.
   5. A file copied over USB was missing until Android read its size (`_size` NULL): fixed, not built. Images are now
      left out of the library, not built.
+  6. Tabs change with a slide and a fade, the dock colours flow: written, not compiled. The scroll position of a tab is
+     still lost on a change (`rememberSaveableStateHolder` would keep it).
