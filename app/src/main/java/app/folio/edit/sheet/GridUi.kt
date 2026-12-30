@@ -37,6 +37,9 @@ internal class GridUi {
     /** Merging would lose values: it is asked about first. */
     var merge by mutableStateOf<Block?>(null)
 
+    /** The keypad or the panel stands at the right of a screen on its side: the sheet keeps clear of it. */
+    var sidePanel by mutableStateOf(false)
+
     /** Where the finger last came down, in pixels of the canvas. Not observed: it only serves the gestures. */
     var down: Offset = Offset.Zero
 }

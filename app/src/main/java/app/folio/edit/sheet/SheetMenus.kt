@@ -2,7 +2,9 @@
 
 package app.folio.edit.sheet
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -179,6 +181,8 @@ private fun TabActions(editor: SheetEditor) {
     val canvas = editor.canvas ?: return
     val name = canvas.parts.getOrNull(canvas.part)?.name ?: return
     Title(stringResource(R.string.sheet_tab_title, name))
+    // A screen on its side has no row of tabs: the other sheets are gone to from here.
+    val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (editor.ui.renaming) {
         val typed = rememberTextFieldState(name)
         val label = stringResource(R.string.sheet_name_field)
@@ -192,6 +196,20 @@ private fun TabActions(editor: SheetEditor) {
         }
         Item(Icons.Check, stringResource(R.string.sheet_save_name)) { editor.renameSheet(typed.text.toString()) }
         return
+    }
+    if (land) {
+        canvas.parts.forEachIndexed { index, part ->
+            if (part.visible && index != canvas.part) {
+                Item(Icons.Table, stringResource(R.string.sheet_go_to, part.name)) {
+                    editor.ui.menu = null
+                    editor.turnTo(index)
+                }
+            }
+        }
+        Item(Icons.Plus, stringResource(R.string.sheet_add)) {
+            editor.ui.menu = null
+            editor.addSheet()
+        }
     }
     Item(Icons.Edit, stringResource(R.string.sheet_rename)) { editor.ui.renaming = true }
     Item(Icons.Duplicate, stringResource(R.string.sheet_duplicate)) { editor.duplicateSheet() }
