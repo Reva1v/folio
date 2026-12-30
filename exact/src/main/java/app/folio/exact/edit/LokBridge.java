@@ -93,5 +93,5 @@ final class LokBridge {
 
     static native void closeWindow(long document, int window);
 
-    static native boolean save(long document, byte[] url, byte[] format);
+    static native boolean save(long document, byte[] url, byte[] format, byte[] options);
 }

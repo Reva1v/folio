@@ -295,6 +295,7 @@ LOK(void, closeWindow)(JNIEnv*, jclass, jlong handle, jint window) {
 }
 
 /** Do not trust the answer alone: the engine reports success for files it could not write. */
-LOK(jboolean, save)(JNIEnv* env, jclass, jlong handle, jbyteArray url, jbyteArray format) {
-    return document(handle)->pClass->saveAs(document(handle), Text(env, url).get(), Text(env, format).get(), "") != 0;
+LOK(jboolean, save)(JNIEnv* env, jclass, jlong handle, jbyteArray url, jbyteArray format, jbyteArray options) {
+    return document(handle)->pClass->saveAs(
+               document(handle), Text(env, url).get(), Text(env, format).get(), Text(env, options).get()) != 0;
 }
