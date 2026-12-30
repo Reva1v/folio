@@ -48,3 +48,11 @@ name closes a stage.
   its tokens and components are in `docs/design/folio.css`. The accent is amber, not blue.
 - 2026-12-30: logo 3 «Закладка» chosen by the owner.
 - 2026-12-30: the owner's phone runs Android 15 or newer.
+
+## State on 2026-12-30, evening
+
+- The design is applied and the release APK (7.8 MB) works on the emulator: library, folders, search, settings,
+  light theme, PDF, Word, Excel, page strip, contents, file sheet.
+- Not seen yet: resume position, damaged file, `.xlsx` with a password, old `.doc`, opening from a messenger, rename,
+  trash, print, accent colours other than amber, a real phone. The laptop with the emulator lost power.
+- Stage 7 is being built in the branch `feat/exact-view`.
