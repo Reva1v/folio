@@ -16,4 +16,8 @@
     <string name="edit_text_link">Ссылка</string>
     <string name="edit_text_bold_letter">Ж</string>
     <string name="edit_text_italic_letter">К</string>
+    <!-- The field of the text editor: undo is its own, the platform's would keep copies of the text -->
+    <style name="EditTextSource" parent="@android:style/Widget.Material.EditText">
+        <item name="android:allowUndo">false</item>
+    </style>
 </resources>
