@@ -34,6 +34,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.foundation.ScrollState
 import app.folio.R
 import app.folio.data.Format
 import app.folio.edit.EditException
@@ -67,6 +72,11 @@ internal class TextEditor(private val host: EditHost) : Editor {
     var field by mutableStateOf(TextFieldState())
         private set
     private var work: File? = null
+
+    private val focus = FocusRequester()
+    /** Kept here, so that a look at the preview does not lose the place. */
+    private val scroll = ScrollState(0)
+    private var keyboardWanted by mutableStateOf(false)
 
     /** The unsaved text as the viewer draws it; null while the text is edited. */
     var preview by mutableStateOf<OpenedFile?>(null)
@@ -137,6 +147,12 @@ internal class TextEditor(private val host: EditHost) : Editor {
         }
     }
 
+    /** Back to the text if needed, and the keyboard up. */
+    fun showKeyboard() {
+        preview = null
+        keyboardWanted = true
+    }
+
     /** One change made by a button: a step of its own for «Отменить». */
     fun change(block: TextFieldBuffer.() -> Unit) = field.edit(block)
 
@@ -165,36 +181,47 @@ internal class TextEditor(private val host: EditHost) : Editor {
             lineHeight = if (prose) 26.sp else 21.sp,
         )
         val marks = remember(night) { MarkdownLook(if (night) NIGHT_MARK else DAY_MARK) }
+        val keyboard = LocalSoftwareKeyboardController.current
+        LaunchedEffect(keyboardWanted) {
+            if (!keyboardWanted) return@LaunchedEffect
+            focus.requestFocus()
+            keyboard?.show()
+            keyboardWanted = false
+        }
         CompositionLocalProvider(LocalTextSelectionColors provides selection) {
-            BasicTextField(
+            SelectionMenu(modifier.fillMaxSize().background(sheet.paper).padding(room)) { BasicTextField(
                 field,
-                modifier.fillMaxSize().background(sheet.paper).padding(room).padding(horizontal = if (prose) 24.dp else 12.dp),
+                Modifier.fillMaxSize().focusRequester(focus).padding(horizontal = if (prose) 24.dp else 12.dp),
                 textStyle = style,
                 lineLimits = TextFieldLineLimits.MultiLine(),
+                scrollState = scroll,
                 cursorBrush = SolidColor(EditTokens.caret),
                 inputTransformation = remember(field) { Typing() },
                 outputTransformation = if (markdown) marks else null,
-            )
+            ) }
         }
     }
 
     @Composable
-    override fun Tools() {}
+    override fun Tools() = TextTools(this, markdown)
 
     /** Keeps out what the file's encoding cannot write, and carries a list on to the next line. */
     private inner class Typing : InputTransformation {
         private val encoder = file?.charset?.takeUnless { it.name().startsWith("UTF") }?.newEncoder()
 
         override fun TextFieldBuffer.transformInput() {
-            if (changes.changeCount != 1) return
-            val added = changes.getRange(0)
-            val text = asCharSequence().subSequence(added.min, added.max)
-            if (encoder != null && !encoder.canEncode(text)) {
+            val lost = encoder != null && (0 until changes.changeCount).any {
+                val added = changes.getRange(it)
+                !encoder.canEncode(asCharSequence().subSequence(added.min, added.max))
+            }
+            if (lost) {
                 revertAllChanges()
-                state.say(host.context.getString(R.string.edit_text_no_letter, file!!.charset.name()))
+                state.say(host.context.getString(R.string.edit_text_no_letter, file?.charset?.name()))
                 return
             }
-            if (markdown && added.length == 1 && text[0] == '\n' && changes.getOriginalRange(0).collapsed) continueList(added.min)
+            if (!markdown || changes.changeCount != 1 || !changes.getOriginalRange(0).collapsed) return
+            val added = changes.getRange(0)
+            if (added.length == 1 && asCharSequence()[added.min] == '\n') continueList(added.min)
         }
     }
 

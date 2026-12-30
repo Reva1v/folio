@@ -66,7 +66,7 @@ internal fun TextFieldBuffer.continueList(newLine: Int) {
     val line = text.substring(start, newLine)
     val mark = LINE_MARK.find(line)?.value ?: return
     if (mark.startsWith('#')) return
-    if (line.length == mark.length) {
+    if (line.length == mark.length && (newLine + 1 == text.length || text[newLine + 1] == '\n')) {
         // Only the mark was on the line: it goes, and so does the new line
         replace(start, newLine + 1, "")
         selection = TextRange(start)

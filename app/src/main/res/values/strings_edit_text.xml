@@ -3,6 +3,7 @@
     <string name="edit_text_too_large">Файл больше 2 МБ: его можно только читать</string>
     <string name="edit_text_not_text">Это не текстовый файл, править его нельзя</string>
     <string name="edit_text_no_letter">Такого символа нет в кодировке файла (%1$s)</string>
+    <string name="edit_text_hint">Коснитесь текста, чтобы поставить курсор. Файл не изменится, пока вы не сохраните его.</string>
     <string name="edit_text_source">Текст</string>
     <string name="edit_text_preview">Просмотр</string>
     <string name="edit_text_keyboard">Показать клавиатуру</string>
