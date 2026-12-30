@@ -1,48 +1,68 @@
 package app.folio.viewer
 
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,33 +73,40 @@ import androidx.compose.ui.unit.sp
 import app.folio.R
 import app.folio.data.Format
 import app.folio.library.sizeText
+import app.folio.ui.Backdrop
 import app.folio.ui.Field
+import app.folio.ui.FieldBox
 import app.folio.ui.Folio
 import app.folio.ui.IconButton
 import app.folio.ui.Icons
 import app.folio.ui.MainButton
 import app.folio.ui.Message
+import app.folio.ui.Motion
+import app.folio.ui.PageSlider
+import app.folio.ui.Tone
+import app.folio.ui.Type
 import app.folio.ui.glass
 import app.folio.viewer.pdf.PdfScreen
 import app.folio.viewer.web.BarRoom
 import app.folio.viewer.web.WebDocument
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private const val LARGE_SHEET = 15L * 1024 * 1024
 private const val LARGE_PDF = 250L * 1024 * 1024
 
 @Composable
 fun ViewerScreen(
-    file: OpenedFile, state: ViewerState, night: Boolean, onBack: () -> Unit, onNight: (Boolean) -> Unit,
+    file: OpenedFile, state: ViewerState, night: Boolean, onBack: () -> Unit, onNight: (Boolean) -> Unit, onMenu: () -> Unit,
     onShare: () -> Unit, onElsewhere: () -> Unit, onRetry: () -> Unit,
 ) {
     var bars by rememberSaveable { mutableStateOf(true) }
     var finding by rememberSaveable { mutableStateOf(false) }
+    var drawer by rememberSaveable { mutableStateOf(Drawer.NONE) }
     var webPdf by rememberSaveable { mutableStateOf(file.size > LARGE_PDF) }
     var allowed by rememberSaveable { mutableStateOf(file.format != Format.SHEET || file.size < LARGE_SHEET) }
     val insets = WindowInsets.systemBars.asPaddingValues()
-    val top = insets.calculateTopPadding() + 68.dp
+    val top = insets.calculateTopPadding() + 70.dp
     val foot = insets.calculateBottomPadding() + 8.dp
     val error = state.error
     // The system reports its bars after the first frame; a document laid out before that starts under our bar
@@ -94,16 +121,24 @@ fun ViewerScreen(
         state.commands?.clearFind()
     }
     BackHandler(finding) { stopFinding() }
+    BackHandler(drawer != Drawer.NONE) { drawer = Drawer.NONE }
+    val toggleNight = {
+        state.commands?.setNight(!night)
+        onNight(!night)
+    }
 
-    Box(Modifier.fillMaxSize().background(Folio.Background)) {
-        val taps = Modifier.fillMaxSize().onTap { if (!finding) bars = !bars }
-        when {
-            error != null -> {
-                bars = true
-                Failure(error, onElsewhere, onRetry)
+    Box(Modifier.fillMaxSize().background(if (error == null) Folio.docBg else Folio.bg)) {
+        val taps = Modifier.fillMaxSize().onTap {
+            when {
+                finding -> Unit
+                drawer != Drawer.NONE -> drawer = Drawer.NONE
+                else -> bars = !bars
             }
-            !allowed -> Message(stringResource(R.string.large_title), stringResource(R.string.large_detail, sizeText(file.size))) {
-                MainButton(stringResource(R.string.open_anyway)) { allowed = true }
+        }
+        when {
+            error != null -> Failure(error, onElsewhere, onRetry)
+            !allowed -> Message(Icons.Broken, stringResource(R.string.large_title), stringResource(R.string.large_detail, sizeText(file.size))) {
+                MainButton(stringResource(R.string.open_anyway), Modifier.fillMaxWidth()) { allowed = true }
             }
             !measured -> Unit
             file.format == Format.PDF && !webPdf -> PdfScreen(
@@ -111,65 +146,131 @@ fun ViewerScreen(
             ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
             else -> WebDocument(
                 file, state, night,
-                BarRoom(top.value.roundToInt(), foot.value.roundToInt(), if (bars || finding) 0 else (top - insets.calculateTopPadding()).value.roundToInt()),
+                BarRoom(top.value.roundToInt(), foot.value.roundToInt(), if (bars) 0 else (top - insets.calculateTopPadding()).value.roundToInt()),
                 taps,
             )
         }
-        if (state.loading && error == null && allowed) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.Accent)
+        if (state.loading && error == null && allowed) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.accent)
 
         // The clock and the battery stay readable over a white page
-        Box(Modifier.fillMaxWidth().height(insets.calculateTopPadding()).background(Folio.Background.copy(alpha = .85f)))
+        if (error == null) Box(Modifier.fillMaxWidth().height(insets.calculateTopPadding()).background(Folio.docBg.copy(alpha = .9f)))
 
         AnimatedVisibility(
-            bars || finding, Modifier.align(Alignment.TopCenter),
-            enter = fadeIn() + slideInVertically { -it }, exit = fadeOut() + slideOutVertically { -it },
+            bars || error != null, Modifier.align(Alignment.TopCenter),
+            enter = slideInVertically(tween(250, easing = Motion.Decel)) { -it } + fadeIn(tween(200)),
+            exit = slideOutVertically(tween(200, easing = Motion.Standard)) { -it } + fadeOut(tween(200)),
         ) {
-            val bar = Modifier.statusBarsPadding().padding(horizontal = 10.dp, vertical = 4.dp).glass().fillMaxWidth().heightIn(min = 56.dp)
-            if (finding) FindBar(state, bar, ::stopFinding) else {
-                Row(bar.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(Icons.Back, stringResource(R.string.back), onClick = onBack)
-                    Text(
-                        file.name, Modifier.weight(1f).padding(horizontal = 4.dp), Folio.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
-                    )
-                    if (error == null && file.format.canFind) IconButton(Icons.Search, stringResource(R.string.find)) { finding = true }
-                    if (error == null && file.format.hasNight) {
-                        IconButton(Icons.Moon, stringResource(R.string.night), tint = if (night) Folio.Accent else Folio.Text) {
-                            state.commands?.setNight(!night)
-                            onNight(!night)
-                        }
-                    }
-                    IconButton(Icons.Share, stringResource(R.string.share), onClick = onShare)
+            Row(
+                Modifier.statusBarsPadding().padding(horizontal = 10.dp, vertical = 4.dp).fillMaxWidth().height(58.dp).glass(RoundedCornerShape(22.dp)).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(Icons.Back, stringResource(R.string.back), onClick = onBack)
+                Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                    Text(file.name, color = Folio.text, style = Type.body, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                    val type = Format.extensionOf(file.name).uppercase()
+                    Text(if (file.size > 0) "$type · ${sizeText(file.size)}" else type, color = Folio.textDim, style = Type.small, maxLines = 1)
                 }
+                if (error == null && file.format.canFind) {
+                    IconButton(Icons.Search, stringResource(R.string.find), tint = if (finding) Folio.accentText else Folio.text) {
+                        if (finding) stopFinding() else { drawer = Drawer.NONE; finding = true }
+                    }
+                }
+                if (error == null && file.format.hasNight && state.pages <= 1) NightButton(night, toggleNight)
+                if (file.doc != null) IconButton(Icons.More, stringResource(R.string.menu), onClick = onMenu)
+                else IconButton(Icons.Share, stringResource(R.string.share), onClick = onShare)
             }
         }
-        AnimatedVisibility(
-            bars && !finding && error == null && state.pages > 1, Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it },
-        ) { PageBar(state, Modifier.navigationBarsPadding().padding(10.dp).glass().fillMaxWidth()) }
+        val lower = Modifier.align(Alignment.BottomCenter)
+        val come = slideInVertically(tween(250, easing = Motion.Decel)) { it } + fadeIn(tween(200))
+        val go = slideOutVertically(tween(200, easing = Motion.Standard)) { it } + fadeOut(tween(200))
+        val shape = Modifier.navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 12.dp).fillMaxWidth().glass(RoundedCornerShape(26.dp))
+        AnimatedVisibility(bars && !finding && error == null && state.pages > 1, lower, come, go) {
+            PagePanel(file, state, night, drawer, { drawer = it }, toggleNight, shape.padding(6.dp))
+        }
+        AnimatedVisibility(finding, lower, come, go) { FindPanel(state, Modifier.imePadding().then(shape).padding(8.dp), ::stopFinding) }
+    }
+}
+
+enum class Drawer { NONE, CONTENTS, PAGES }
+
+@Composable
+private fun NightButton(night: Boolean, onNight: () -> Unit) =
+    IconButton(Icons.Moon, stringResource(R.string.night), tint = if (night) Folio.accentText else Folio.text, onClick = onNight)
+
+@Composable
+private fun PagePanel(file: OpenedFile, state: ViewerState, night: Boolean, drawer: Drawer, onDrawer: (Drawer) -> Unit, onNight: () -> Unit, modifier: Modifier) =
+    Column(modifier) {
+        when (drawer) {
+            Drawer.CONTENTS -> ContentsList(state) { onDrawer(Drawer.NONE) }
+            Drawer.PAGES -> PageStrip(state)
+            Drawer.NONE -> Unit
+        }
+        var dragged by remember { mutableStateOf<Int?>(null) }
+        val page = dragged ?: state.page.coerceIn(1, state.pages)
+        Row(Modifier.padding(horizontal = 12.dp).height(48.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Text(stringResource(R.string.page_of, page, state.pages), color = Folio.text, style = Type.body)
+            PageSlider(page, state.pages, Modifier.weight(1f), { dragged = it }) {
+                state.commands?.goToPage(it)
+                dragged = null
+            }
+        }
+        Row {
+            fun toggle(which: Drawer) = onDrawer(if (drawer == which) Drawer.NONE else which)
+            if (state.contents.isNotEmpty()) Tool(Icons.Contents, R.string.contents, drawer == Drawer.CONTENTS) { toggle(Drawer.CONTENTS) }
+            if (state.pagePicture != null) Tool(Icons.Pages, R.string.pages, drawer == Drawer.PAGES) { toggle(Drawer.PAGES) }
+            if (file.format.hasNight) Tool(Icons.Moon, R.string.night_short, night, onNight)
+        }
+    }
+
+@Composable
+private fun RowScope.Tool(icon: ImageVector, name: Int, on: Boolean, onClick: () -> Unit) {
+    val ink = if (on) Folio.accentText else Folio.textDim
+    Column(
+        Modifier.weight(1f).height(54.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, Modifier.size(24.dp), ink)
+        Text(stringResource(name), color = ink, style = Type.small, maxLines = 1)
     }
 }
 
 @Composable
-private fun PageBar(state: ViewerState, modifier: Modifier) = Row(
-    modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
-) {
-    var dragged by remember { mutableStateOf<Float?>(null) }
-    val page = dragged?.roundToInt() ?: state.page.coerceIn(1, state.pages)
-    Slider(
-        page.toFloat(), { dragged = it }, Modifier.weight(1f), valueRange = 1f..state.pages.toFloat(),
-        onValueChangeFinished = {
-            dragged?.let { state.commands?.goToPage(it.roundToInt()) }
-            dragged = null
-        },
-    )
-    Text(stringResource(R.string.page_of, page, state.pages), Modifier.padding(start = 14.dp), Folio.Text, fontSize = 14.sp)
+private fun ContentsList(state: ViewerState, onDone: () -> Unit) = Column {
+    Text(stringResource(R.string.contents), Modifier.padding(start = 10.dp, top = 8.dp, bottom = 4.dp), Folio.text, style = Type.medium)
+    LazyColumn(Modifier.heightIn(max = 390.dp)) {
+        itemsIndexed(state.contents) { i, line ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).clickable { state.commands?.openContents(i); onDone() }
+                    .padding(start = (10 + line.depth * 14).dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(line.title, Modifier.weight(1f), Folio.text, style = Type.body)
+                if (line.page > 0) Text(line.page.toString(), color = Folio.textDim, style = Type.small)
+            }
+        }
+    }
 }
 
 @Composable
-private fun FindBar(state: ViewerState, modifier: Modifier, onClose: () -> Unit) = Row(
-    modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically,
+private fun PageStrip(state: ViewerState) = LazyRow(
+    state = rememberLazyListState((state.page - 2).coerceAtLeast(0)), contentPadding = PaddingValues(8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
 ) {
+    items(state.pages) { i ->
+        val page = i + 1
+        val picture by produceState<Bitmap?>(null, page) { value = state.pagePicture?.invoke(page) }
+        val on = page == state.page
+        Column(Modifier.clickable { state.commands?.goToPage(page) }, Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+            val shape = RoundedCornerShape(10.dp)
+            Box(Modifier.size(84.dp, 119.dp).clip(shape).background(Color.White).border(if (on) 3.dp else 0.dp, if (on) Folio.accent else Color.Transparent, shape)) {
+                picture?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), Alignment.TopCenter, ContentScale.FillWidth) }
+            }
+            Text(page.toString(), color = if (on) Folio.accentText else Folio.textDim, style = Type.small)
+        }
+    }
+}
+
+@Composable
+private fun FindPanel(state: ViewerState, modifier: Modifier, onClose: () -> Unit) = Column(modifier) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -177,30 +278,38 @@ private fun FindBar(state: ViewerState, modifier: Modifier, onClose: () -> Unit)
         delay(300)
         if (text.isBlank()) state.commands?.clearFind() else state.commands?.find(text)
     }
-    Field(text, stringResource(R.string.find_hint), Modifier.weight(1f).focusRequester(focus), { state.commands?.nextMatch() }) { text = it }
-    if (text.isNotBlank()) {
-        val counting = if (state.searching) "…" else ""
-        Text("${state.match}/${state.matches}$counting", Modifier.padding(horizontal = 8.dp), Folio.TextDim, fontSize = 14.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FieldBox(Modifier.weight(1f)) {
+            Icon(Icons.Search, null, Modifier.size(20.dp), Folio.textDim)
+            Field(text, stringResource(R.string.find_hint), Modifier.weight(1f).focusRequester(focus), { state.commands?.nextMatch() }) { text = it }
+        }
+        IconButton(Icons.Close, stringResource(R.string.close), onClick = onClose)
     }
-    IconButton(Icons.Up, stringResource(R.string.back)) { state.commands?.previousMatch() }
-    IconButton(Icons.Down, stringResource(R.string.next)) { state.commands?.nextMatch() }
-    IconButton(Icons.Close, stringResource(R.string.close), onClick = onClose)
+    Row(Modifier.padding(start = 12.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val said = when {
+            text.isBlank() -> ""
+            state.matches > 0 -> stringResource(R.string.page_of, state.match, state.matches)
+            state.searching -> stringResource(R.string.searching)
+            else -> stringResource(R.string.no_matches)
+        }
+        Text(said, Modifier.weight(1f), Folio.text, style = Type.body)
+        IconButton(Icons.Up, stringResource(R.string.match_previous)) { state.commands?.previousMatch() }
+        IconButton(Icons.Down, stringResource(R.string.match_next)) { state.commands?.nextMatch() }
+    }
 }
 
 @Composable
 private fun Failure(error: ViewerError, onElsewhere: () -> Unit, onRetry: () -> Unit) {
-    val detail = when (error) {
-        ViewerError.DAMAGED -> R.string.error_damaged
-        ViewerError.GONE -> R.string.error_gone
-        ViewerError.MEMORY -> R.string.error_memory
-        ViewerError.UNKNOWN -> R.string.error_unknown
+    val (title, detail) = when (error) {
+        ViewerError.DAMAGED -> R.string.error_damaged_title to R.string.error_damaged
+        ViewerError.GONE -> R.string.error_gone_title to R.string.error_gone
+        ViewerError.MEMORY -> R.string.error_memory_title to R.string.error_memory
+        ViewerError.UNKNOWN -> R.string.error_unknown_title to R.string.error_unknown
     }
-    Message(stringResource(R.string.error_title), stringResource(detail)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (error != ViewerError.GONE) MainButton(stringResource(R.string.open_elsewhere), onClick = onElsewhere)
-            if (error != ViewerError.UNKNOWN) {
-                TextButton(onRetry) { Text(stringResource(R.string.retry), color = Folio.Accent) }
-            }
+    Backdrop {
+        Message(Icons.Broken, stringResource(title), stringResource(detail)) {
+            if (error != ViewerError.GONE) MainButton(stringResource(R.string.open_elsewhere), Modifier.fillMaxWidth(), icon = Icons.External, onClick = onElsewhere)
+            if (error != ViewerError.UNKNOWN) MainButton(stringResource(R.string.retry), Modifier.fillMaxWidth(), Tone.PLAIN, onClick = onRetry)
         }
     }
 }

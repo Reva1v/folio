@@ -17,6 +17,7 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
 import androidx.webkit.WebViewCompat
 import app.folio.data.Format
+import app.folio.viewer.ContentsLine
 import app.folio.viewer.OpenedFile
 import app.folio.viewer.ViewerCommands
 import app.folio.viewer.ViewerError
@@ -99,6 +100,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
     }
     override fun goToPage(page: Int) = tell(PortCommand.goToPage(page))
     override fun setNight(on: Boolean) = tell(PortCommand.nightMode(on))
+    override fun openContents(line: Int) = tell(PortCommand.contentsEntry(line))
 
     private fun tell(command: String) {
         port?.postMessage(WebMessageCompat(command))
@@ -127,6 +129,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
                 state.searching = !message.done
             }
             is PortMessage.Place -> state.place = "${message.chapter}.${message.past}"
+            is PortMessage.Contents -> state.contents = message.entries.map { ContentsLine(it.title, it.depth, if (file.format == Format.DOCX) it.place else 0) }
             PortMessage.Failed -> state.error = ViewerError.DAMAGED
             else -> Unit
         }

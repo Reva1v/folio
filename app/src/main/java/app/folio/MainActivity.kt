@@ -1,5 +1,6 @@
 package app.folio
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -15,6 +16,7 @@ import app.folio.library.LibraryModel
 import app.folio.library.LibraryScreen
 import app.folio.ui.FolioTheme
 import app.folio.viewer.ViewerActivity
+import app.folio.viewer.printPdf
 import app.folio.viewer.shareFile
 
 class MainActivity : ComponentActivity() {
@@ -23,16 +25,23 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) follow(intent)
         setContent {
-            FolioTheme {
-                val state by model.state.collectAsStateWithLifecycle()
+            val state by model.state.collectAsStateWithLifecycle()
+            val settings = state.settings ?: return@setContent
+            FolioTheme(settings.look, settings.accent) {
                 LibraryScreen(
-                    state, model, onAccess = ::askForAccess,
+                    state, settings, model, onAccess = ::askForAccess,
                     onOpen = { startActivity(Intent(this, ViewerActivity::class.java).setData(it.uri)) },
-                    onShare = { shareFile(it.uri, it.name) },
+                    onShare = { shareFile(it.uri, it.name) }, onPrint = { printPdf(it.uri, it.name) },
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        follow(intent)
     }
 
     override fun onResume() {
@@ -40,9 +49,20 @@ class MainActivity : ComponentActivity() {
         model.refresh()
     }
 
+    private fun follow(intent: Intent) {
+        intent.getStringExtra(FOLDER)?.let(model::showFolder)
+    }
+
     private fun askForAccess() {
         val ours = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
         runCatching { startActivity(ours) }
             .onFailure { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+    }
+
+    companion object {
+        private const val FOLDER = "folder"
+
+        /** Opens the library at a folder. */
+        fun folder(context: Context, path: String): Intent = Intent(context, MainActivity::class.java).putExtra(FOLDER, path)
     }
 }

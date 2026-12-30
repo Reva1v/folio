@@ -2,6 +2,8 @@
 
 package app.folio.viewer.pdf
 
+import android.graphics.Bitmap
+import android.util.Size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -68,6 +70,7 @@ fun PdfScreen(
             locked = false
             document = opened
             state.pages = opened.pageCount
+            state.pagePicture = { page -> runCatching { opened.picture(page) }.getOrNull() }
             state.commands = PdfCommands(opened, viewer, state, scope)
         } catch (e: CancellationException) {
             throw e
@@ -99,6 +102,13 @@ fun PdfScreen(
         },
     )
 }
+
+private suspend fun PdfDocument.picture(page: Int): Bitmap {
+    val info = getPageInfo(page - 1)
+    return getPageBitmapSource(page - 1).use { it.getBitmap(Size(PICTURE, (PICTURE * info.height / info.width).coerceIn(1, PICTURE * 2))) }
+}
+
+private const val PICTURE = 240
 
 private class PdfCommands(
     private val document: PdfDocument, private val viewer: PdfViewerState, private val state: ViewerState,

@@ -2,10 +2,12 @@ package app.folio.viewer
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -13,15 +15,21 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import app.folio.MainActivity
+import app.folio.data.DocFile
+import app.folio.data.FileIndex
 import app.folio.data.Format
 import app.folio.data.Settings
 import app.folio.data.SettingsStore
 import app.folio.data.Store
+import app.folio.data.Thumbnails
 import app.folio.data.recordKey
+import app.folio.library.FileSheet
 import app.folio.ui.FolioTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +41,8 @@ import kotlinx.coroutines.withContext
 class ViewerActivity : ComponentActivity() {
     private var shown by mutableStateOf<Shown?>(null)
     private val settings by lazy { SettingsStore(this) }
+    private val records by lazy { Store.get(this).records() }
+    private val index by lazy { FileIndex(this) }
 
     private class Shown(val file: OpenedFile, val state: ViewerState)
 
@@ -43,21 +53,45 @@ class ViewerActivity : ComponentActivity() {
         if (uri == null) return finish()
         load(uri)
         setContent {
-            FolioTheme {
-                val chosen by settings.flow.collectAsStateWithLifecycle(null as Settings?)
-                val now = shown
-                val prefs = chosen
-                if (now != null && prefs != null) {
-                    ViewerScreen(
-                        now.file, now.state, prefs.night, onBack = ::finish,
-                        onNight = { lifecycleScope.launch { settings.setNight(it) } },
-                        onShare = { shareFile(now.file.uri, now.file.name) },
-                        onElsewhere = { openElsewhere(now.file.uri, now.file.name) },
-                        onRetry = { save(); shown = null; load(uri) },
-                    )
-                }
+            val chosen by settings.flow.collectAsStateWithLifecycle(null as Settings?)
+            val prefs = chosen ?: return@setContent
+            FolioTheme(prefs.look, prefs.accent) {
+                val now = shown ?: return@FolioTheme
+                var menu by remember { mutableStateOf(false) }
+                ViewerScreen(
+                    now.file, now.state, prefs.night, onBack = ::finish,
+                    onNight = { lifecycleScope.launch { settings.setNight(it) } },
+                    onMenu = { menu = true },
+                    onShare = { shareFile(now.file.uri, now.file.name) },
+                    onElsewhere = { openElsewhere(now.file.uri, now.file.name) },
+                    onRetry = { save(); shown = null; load(uri) },
+                )
+                val doc = now.file.doc
+                if (menu && doc != null) Menu(doc) { menu = false }
             }
         }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Menu(doc: DocFile, onDismiss: () -> Unit) {
+        val all by records.all().collectAsStateWithLifecycle(emptyList())
+        val thumbnails = remember { Thumbnails(this) }
+        FileSheet(
+            doc, all.find { it.key == doc.key }, thumbnails, onDismiss, onOpen = null,
+            onShare = { shareFile(doc.uri, doc.name) },
+            onStar = { lifecycleScope.launch { records.update(doc.key) { it.copy(favourite = !it.favourite) } } },
+            onPrint = { printPdf(doc.uri, doc.name) },
+            onFolder = { startActivity(MainActivity.folder(this, doc.folder)); finish() },
+            onRename = { name, failed ->
+                lifecycleScope.launch {
+                    if (index.rename(doc, name)) {
+                        records.get(doc.key)?.let { records.put(it.copy(key = recordKey(name, doc.size))) }
+                        finish()
+                    } else failed()
+                }
+            },
+            onDelete = { failed -> lifecycleScope.launch { if (index.trash(doc)) finish() else failed() } },
+        )
     }
 
     private fun load(uri: Uri) = lifecycleScope.launch {
@@ -67,16 +101,19 @@ class ViewerActivity : ComponentActivity() {
         when {
             file.size < 0 -> state.error = ViewerError.GONE
             file.format == Format.UNKNOWN -> state.error = ViewerError.UNKNOWN
-            else -> Store.get(this@ViewerActivity).records().update(file.key) { it.copy(openedAt = System.currentTimeMillis()) }
+            else -> records.update(file.key) { it.copy(openedAt = System.currentTimeMillis()) }
         }
     }
 
     /** Size is -1 when the file cannot be read any more. */
     private suspend fun describe(uri: Uri): OpenedFile {
-        var name = uri.lastPathSegment?.substringAfterLast('/') ?: "file"
-        runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0)?.let { name = it }
+        val doc = if (uri.authority == MediaStore.AUTHORITY) runCatching { index.find(uri) }.getOrNull() else null
+        var name = doc?.name ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"
+        if (doc == null) {
+            runCatching {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) c.getString(0)?.let { name = it }
+                }
             }
         }
         val size = runCatching {
@@ -86,13 +123,15 @@ class ViewerActivity : ComponentActivity() {
         var format = Format.detect(name, mime)
         if (format == Format.UNKNOWN && size > 0 && startsAsPdf(uri)) format = Format.PDF
         val key = recordKey(name, size)
-        val record = Store.get(this).records().get(key)
-        return OpenedFile(uri, name, size, key, format, record?.page ?: 0, record?.place)
+        val record = records.get(key)
+        return OpenedFile(uri, name, size, key, format, record?.page ?: 0, record?.place, doc)
     }
 
     private fun startsAsPdf(uri: Uri) = runCatching {
-        contentResolver.openInputStream(uri)?.use { String(it.readNBytes(5), Charsets.US_ASCII) } == "%PDF-"
+        contentResolver.openInputStream(uri)?.use { String(it.readUpToFive(), Charsets.US_ASCII) } == "%PDF-"
     }.getOrDefault(false)
+
+    private fun java.io.InputStream.readUpToFive() = ByteArray(5).also { read(it) }
 
     override fun onStop() {
         super.onStop()
@@ -105,8 +144,8 @@ class ViewerActivity : ComponentActivity() {
         val page = state.page
         val pages = state.pages
         val place = state.place
-        val records = Store.get(this).records()
-        saving.launch { records.update(file.key) { it.copy(page = page, pages = pages, place = place) } }
+        val store = records
+        saving.launch { store.get(file.key)?.let { store.put(it.copy(page = page, pages = pages, place = place)) } }
     }
 
     private companion object {
@@ -126,8 +165,6 @@ fun Activity.shareFile(uri: Uri, name: String) {
 
 fun Activity.openElsewhere(uri: Uri, name: String) {
     val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, typeOf(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    startActivity(
-        Intent.createChooser(view, name)
-            .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(android.content.ComponentName(this, ViewerActivity::class.java))),
-    )
+    val ours = arrayOf(ComponentName(this, ViewerActivity::class.java))
+    startActivity(Intent.createChooser(view, name).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, ours))
 }

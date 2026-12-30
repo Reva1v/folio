@@ -4,11 +4,11 @@ import androidx.compose.ui.graphics.Color
 
 /** What the library filters by, with the colour of its badge. */
 enum class Category(val color: Color) {
-    PDF(Color(0xFFE5736B)),
-    WORD(Color(0xFF6E9BE8)),
-    SHEET(Color(0xFF63B98A)),
-    SLIDES(Color(0xFFE39A5C)),
-    OTHER(Color(0xFF9AA3B2)),
+    PDF(Color(0xFFA8443D)),
+    WORD(Color(0xFF4A60AC)),
+    SHEET(Color(0xFF2E7850)),
+    SLIDES(Color(0xFF8C4A7F)),
+    OTHER(Color(0xFF59616B)),
 }
 
 /** How a file is shown. [page] is the web viewer's page in assets/viewer. */
