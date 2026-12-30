@@ -19,6 +19,13 @@ data class OpenedFile(
 /** A line of the table of contents. [page] is 0 where the document counts no pages. */
 data class ContentsLine(val title: String, val depth: Int, val page: Int)
 
+/** The exact view shows the document as a PDF made by LibreOffice. */
+sealed interface Exact {
+    data object Off : Exact
+    data object Working : Exact
+    data class On(val pdf: Uri) : Exact
+}
+
 enum class ViewerError { DAMAGED, GONE, MEMORY, UNKNOWN }
 
 /** What the glass bars ask of whichever engine shows the document. */

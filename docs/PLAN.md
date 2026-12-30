@@ -55,4 +55,4 @@ name closes a stage.
   light theme, PDF, Word, Excel, page strip, contents, file sheet.
 - Not seen yet: resume position, damaged file, `.xlsx` with a password, old `.doc`, opening from a messenger, rename,
   trash, print, accent colours other than amber, a real phone. The laptop with the emulator lost power.
-- Stage 7 is being built in the branch `feat/exact-view`.
+- Stage 7 is merged and wired in (button «Точный», engine choice in settings); it builds, but was never seen running inside the app. Cleanup of the laptop: `specs/002-exact-view/status.md`.

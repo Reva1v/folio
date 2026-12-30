@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.folio.MainActivity
+import app.folio.R
 import app.folio.data.DocFile
 import app.folio.data.FileIndex
 import app.folio.data.Format
@@ -29,11 +31,15 @@ import app.folio.data.SettingsStore
 import app.folio.data.Store
 import app.folio.data.Thumbnails
 import app.folio.data.recordKey
+import app.folio.exact.ExactView
+import app.folio.exact.ExactViewException
 import app.folio.library.FileSheet
 import app.folio.ui.FolioTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -44,7 +50,10 @@ class ViewerActivity : ComponentActivity() {
     private val records by lazy { Store.get(this).records() }
     private val index by lazy { FileIndex(this) }
 
-    private class Shown(val file: OpenedFile, val state: ViewerState)
+    private val converter by lazy { ExactView(this) }
+    private var converting: Job? = null
+
+    private class Shown(val file: OpenedFile, val state: ViewerState, val exact: Exact = Exact.Off)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
@@ -59,12 +68,13 @@ class ViewerActivity : ComponentActivity() {
                 val now = shown ?: return@FolioTheme
                 var menu by remember { mutableStateOf(false) }
                 ViewerScreen(
-                    now.file, now.state, prefs.night, onBack = ::finish,
+                    now.file, now.state, now.exact, prefs.night, onBack = ::finish,
                     onNight = { lifecycleScope.launch { settings.setNight(it) } },
                     onMenu = { menu = true },
+                    onExact = { if (it) showExact() else showFast() },
                     onShare = { shareFile(now.file.uri, now.file.name) },
                     onElsewhere = { openElsewhere(now.file.uri, now.file.name) },
-                    onRetry = { save(); shown = null; load(uri) },
+                    onRetry = { save(); converting?.cancel(); shown = null; load(uri) },
                 )
                 val doc = now.file.doc
                 if (menu && doc != null) Menu(doc) { menu = false }
@@ -101,7 +111,38 @@ class ViewerActivity : ComponentActivity() {
         when {
             file.size < 0 -> state.error = ViewerError.GONE
             file.format == Format.UNKNOWN -> state.error = ViewerError.UNKNOWN
-            else -> records.update(file.key) { it.copy(openedAt = System.currentTimeMillis()) }
+            else -> {
+                records.update(file.key) { it.copy(openedAt = System.currentTimeMillis()) }
+                if (file.format.hasExact && settings.flow.first().exact) showExact()
+            }
+        }
+    }
+
+    /** The same file at the place reached so far, for the other engine to open. */
+    private fun Shown.reached() = if (state.loading) file else file.copy(page = state.page, place = state.place)
+
+    private fun showFast() {
+        converting?.cancel()
+        shown = shown?.reached()?.let { Shown(it, ViewerState(it)) }
+    }
+
+    private fun showExact() {
+        val file = shown?.reached() ?: return
+        converting?.cancel()
+        shown = Shown(file, ViewerState(file), Exact.Working)
+        converting = lifecycleScope.launch {
+            try {
+                val pdf = converter.toPdf(file.uri, file.name, file.size)
+                shown = Shown(file, ViewerState(file), Exact.On(Uri.fromFile(pdf)))
+            } catch (e: ExactViewException) {
+                val reason = when (e.reason) {
+                    ExactViewException.Reason.PASSWORD -> R.string.exact_password
+                    ExactViewException.Reason.TIMEOUT, ExactViewException.Reason.MEMORY -> R.string.exact_heavy
+                    else -> R.string.exact_failed
+                }
+                Toast.makeText(this@ViewerActivity, reason, Toast.LENGTH_LONG).show()
+                shown = Shown(file, ViewerState(file))
+            }
         }
     }
 

@@ -228,6 +228,11 @@ fun SettingsPage(settings: Settings, access: Boolean, model: LibraryModel, onAcc
             )
         }
     }
+    Section(R.string.settings_engine)
+    Column(Modifier.fillMaxWidth().panel().padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
+        TextSegments(listOf(false to stringResource(R.string.engine_fast), true to stringResource(R.string.engine_exact)), settings.exact) { on -> model.set { it.copy(exact = on) } }
+        Text(stringResource(if (settings.exact) R.string.engine_exact_detail else R.string.engine_fast_detail), color = Folio.textDim, style = Type.small)
+    }
     Section(R.string.tab_files)
     Column(Modifier.fillMaxWidth().panel().clickable(onClick = onAccess).padding(horizontal = 14.dp, vertical = 6.dp)) {
         Setting(stringResource(R.string.settings_access), stringResource(if (access) R.string.access_given else R.string.access_missing)) {

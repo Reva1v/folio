@@ -47,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -97,7 +98,8 @@ private const val LARGE_PDF = 250L * 1024 * 1024
 
 @Composable
 fun ViewerScreen(
-    file: OpenedFile, state: ViewerState, night: Boolean, onBack: () -> Unit, onNight: (Boolean) -> Unit, onMenu: () -> Unit,
+    file: OpenedFile, state: ViewerState, exact: Exact, night: Boolean, onBack: () -> Unit, onNight: (Boolean) -> Unit, onMenu: () -> Unit,
+    onExact: (Boolean) -> Unit,
     onShare: () -> Unit, onElsewhere: () -> Unit, onRetry: () -> Unit,
 ) {
     var bars by rememberSaveable { mutableStateOf(true) }
@@ -140,17 +142,28 @@ fun ViewerScreen(
             !allowed -> Message(Icons.Broken, stringResource(R.string.large_title), stringResource(R.string.large_detail, sizeText(file.size))) {
                 MainButton(stringResource(R.string.open_anyway), Modifier.fillMaxWidth()) { allowed = true }
             }
+            exact == Exact.Working -> Message(Icons.Pages, stringResource(R.string.exact_working), stringResource(R.string.exact_working_detail)) {
+                CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), Folio.accent)
+                MainButton(stringResource(R.string.exact_cancel), Modifier.fillMaxWidth(), Tone.PLAIN) { onExact(false) }
+            }
             !measured -> Unit
+            exact is Exact.On -> key(state) {
+                PdfScreen(
+                    file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), taps, onFallback = { onExact(false) },
+                ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
+            }
             file.format == Format.PDF && !webPdf -> PdfScreen(
                 file, state, night, PaddingValues(top = top, bottom = foot), taps, onFallback = { webPdf = true },
             ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
-            else -> WebDocument(
-                file, state, night,
-                BarRoom(top.value.roundToInt(), foot.value.roundToInt(), if (bars) 0 else (top - insets.calculateTopPadding()).value.roundToInt()),
-                taps,
-            )
+            else -> key(state) {
+                WebDocument(
+                    file, state, night,
+                    BarRoom(top.value.roundToInt(), foot.value.roundToInt(), if (bars) 0 else (top - insets.calculateTopPadding()).value.roundToInt()),
+                    taps,
+                )
+            }
         }
-        if (state.loading && error == null && allowed) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.accent)
+        if (state.loading && error == null && allowed && exact != Exact.Working) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.accent)
 
         // The clock and the battery stay readable over a white page
         if (error == null) Box(Modifier.fillMaxWidth().height(insets.calculateTopPadding()).background(Folio.docBg.copy(alpha = .9f)))
@@ -176,6 +189,9 @@ fun ViewerScreen(
                     }
                 }
                 if (error == null && file.format.hasNight && state.pages <= 1) NightButton(night, toggleNight)
+                if (error == null && file.format.hasExact && exact != Exact.Working && state.pages <= 1) {
+                    IconButton(Icons.File, stringResource(R.string.exact_view), tint = if (exact is Exact.On) Folio.accentText else Folio.text) { onExact(exact == Exact.Off) }
+                }
                 if (file.doc != null) IconButton(Icons.More, stringResource(R.string.menu), onClick = onMenu)
                 else IconButton(Icons.Share, stringResource(R.string.share), onClick = onShare)
             }
@@ -185,7 +201,7 @@ fun ViewerScreen(
         val go = slideOutVertically(tween(200, easing = Motion.Standard)) { it } + fadeOut(tween(200))
         val shape = Modifier.navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 12.dp).fillMaxWidth().glass(RoundedCornerShape(26.dp))
         AnimatedVisibility(bars && !finding && error == null && state.pages > 1, lower, come, go) {
-            PagePanel(file, state, night, drawer, { drawer = it }, toggleNight, shape.padding(6.dp))
+            PagePanel(file, state, night, drawer, { drawer = it }, toggleNight, exact is Exact.On, onExact, shape.padding(6.dp))
         }
         AnimatedVisibility(finding, lower, come, go) { FindPanel(state, Modifier.imePadding().then(shape).padding(8.dp), ::stopFinding) }
     }
@@ -198,7 +214,7 @@ private fun NightButton(night: Boolean, onNight: () -> Unit) =
     IconButton(Icons.Moon, stringResource(R.string.night), tint = if (night) Folio.accentText else Folio.text, onClick = onNight)
 
 @Composable
-private fun PagePanel(file: OpenedFile, state: ViewerState, night: Boolean, drawer: Drawer, onDrawer: (Drawer) -> Unit, onNight: () -> Unit, modifier: Modifier) =
+private fun PagePanel(file: OpenedFile, state: ViewerState, night: Boolean, drawer: Drawer, onDrawer: (Drawer) -> Unit, onNight: () -> Unit, exact: Boolean, onExact: (Boolean) -> Unit, modifier: Modifier) =
     Column(modifier) {
         when (drawer) {
             Drawer.CONTENTS -> ContentsList(state) { onDrawer(Drawer.NONE) }
@@ -218,7 +234,8 @@ private fun PagePanel(file: OpenedFile, state: ViewerState, night: Boolean, draw
             fun toggle(which: Drawer) = onDrawer(if (drawer == which) Drawer.NONE else which)
             if (state.contents.isNotEmpty()) Tool(Icons.Contents, R.string.contents, drawer == Drawer.CONTENTS) { toggle(Drawer.CONTENTS) }
             if (state.pagePicture != null) Tool(Icons.Pages, R.string.pages, drawer == Drawer.PAGES) { toggle(Drawer.PAGES) }
-            if (file.format.hasNight) Tool(Icons.Moon, R.string.night_short, night, onNight)
+            if (file.format.hasExact) Tool(Icons.File, R.string.exact_short, exact) { onExact(!exact) }
+            if (file.format.hasNight || exact) Tool(Icons.Moon, R.string.night_short, night, onNight)
         }
     }
 

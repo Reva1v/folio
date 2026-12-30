@@ -106,7 +106,20 @@
     <string name="settings_cards">Размер карточек</string>
     <string name="settings_night">Ночной режим документов</string>
     <string name="settings_night_detail">Тёмный лист вместо белого при открытии</string>
+    <string name="settings_engine">Движок Office</string>
+    <string name="engine_fast">Быстрый</string>
+    <string name="engine_exact">Точный</string>
+    <string name="engine_fast_detail">Файл открывается сразу. Сложная вёрстка может немного отличаться.</string>
+    <string name="engine_exact_detail">Страницы строит LibreOffice, ближе к тому, что видно на компьютере. Большим файлам нужно время.</string>
+    <string name="exact_view">Точный вид</string>
+    <string name="exact_short">Точный</string>
+    <string name="exact_working">Готовлю точный вид</string>
+    <string name="exact_working_detail">Обычно это пара секунд, для больших файлов дольше.</string>
+    <string name="exact_cancel">Открыть быстрый вид</string>
+    <string name="exact_password">Файл с паролем: точный вид для него пока не работает</string>
+    <string name="exact_heavy">Файл слишком тяжёлый для точного вида, показываю быстрый</string>
+    <string name="exact_failed">Точный вид не получился, показываю быстрый</string>
     <string name="settings_access">Доступ к файлам</string>
     <string name="settings_licenses">Открытый код</string>
-    <string name="settings_licenses_detail">Просмотр документов построен на Gander (MIT) и библиотеках из его состава. Шрифт Onest (OFL).</string>
+    <string name="settings_licenses_detail">Просмотр документов построен на Gander (MIT) и библиотеках из его состава. Точный вид: LibreOffice (MPL 2.0). Шрифт Onest (OFL).</string>
 </resources>

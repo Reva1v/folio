@@ -70,6 +70,9 @@ enum class Format(val page: String, val category: Category, private val extensio
     /** Viewers that turn a white page dark themselves. */
     val hasNight get() = this == PDF || this == DOCX || this == PROSE || this == OLD_SLIDES || this == SHEET
 
+    /** LibreOffice can lay these out exactly. */
+    val hasExact get() = category == Category.WORD || category == Category.SHEET || category == Category.SLIDES
+
     val canFind get() = this != IMAGE && this != UNKNOWN
 
     companion object {

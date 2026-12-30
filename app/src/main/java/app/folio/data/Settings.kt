@@ -18,6 +18,7 @@ enum class Look { DARK, LIGHT, SYSTEM }
 data class Settings(
     val look: Look = Look.DARK, val accent: Accent = Accent.AMBER, val night: Boolean = false,
     val grid: Boolean = true, val columns: Int = 2, val sort: Sort = Sort.DATE, val searches: List<String> = emptyList(),
+    val exact: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -26,7 +27,7 @@ class SettingsStore(context: Context) {
     val flow = store.data.map { p ->
         Settings(
             p.pick(LOOK, Look.DARK), p.pick(ACCENT, Accent.AMBER), p[NIGHT] ?: false, p[GRID] ?: true, p[COLUMNS] ?: 2,
-            p.pick(SORT, Sort.DATE), p[SEARCHES].orEmpty().split('\n').filter { it.isNotBlank() },
+            p.pick(SORT, Sort.DATE), p[SEARCHES].orEmpty().split('\n').filter { it.isNotBlank() }, p[EXACT] ?: false,
         )
     }
 
@@ -38,6 +39,7 @@ class SettingsStore(context: Context) {
             it[GRID] = settings.grid
             it[COLUMNS] = settings.columns
             it[SORT] = settings.sort.name
+            it[EXACT] = settings.exact
             it[SEARCHES] = settings.searches.joinToString("\n")
         }
     }
@@ -54,6 +56,7 @@ class SettingsStore(context: Context) {
         val GRID = booleanPreferencesKey("grid")
         val COLUMNS = intPreferencesKey("columns")
         val SORT = stringPreferencesKey("sort")
+        val EXACT = booleanPreferencesKey("exact")
         val SEARCHES = stringPreferencesKey("searches")
     }
 }
