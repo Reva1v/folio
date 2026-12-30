@@ -9,11 +9,29 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +49,23 @@ import app.folio.data.SettingsStore
 import app.folio.data.Store
 import app.folio.data.Thumbnails
 import app.folio.data.recordKey
+import app.folio.edit.EditModel
+import app.folio.edit.EditScreen
+import app.folio.edit.EditSession
+import app.folio.edit.EditSheets
+import app.folio.edit.Editors
+import app.folio.edit.Pickers
+import app.folio.edit.UndoMessage
 import app.folio.exact.ExactView
 import app.folio.exact.ExactViewException
 import app.folio.library.FileSheet
 import app.folio.ui.FolioTheme
+import app.folio.ui.Motion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,6 +80,21 @@ class ViewerActivity : ComponentActivity() {
     private val converter by lazy { ExactView(this) }
     private var converting: Job? = null
 
+    private val edits by viewModels<EditModel>()
+    /** Said by the editor on its way out: «Сохранено». */
+    private var notice by mutableStateOf<String?>(null)
+
+    private val imagePicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { edits.session?.picked(it) }
+    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { edits.session?.picked(it) }
+    private val fileMaker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { edits.session?.picked(it.data?.data) }
+    private val pickers = object : Pickers {
+        override fun image() = imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        override fun file(mimes: Array<String>) = filePicker.launch(mimes)
+        override fun create(name: String, mime: String) = fileMaker.launch(
+            Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name),
+        )
+    }
+
     private class Shown(val file: OpenedFile, val state: ViewerState, val exact: Exact = Exact.Off)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,23 +103,76 @@ class ViewerActivity : ComponentActivity() {
         val uri = intent.data ?: IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
         if (uri == null) return finish()
         load(uri)
+        val draft = intent.getStringExtra(DRAFT)
+        if (draft != null && savedInstanceState == null && edits.session == null) edits.session = EditSession.resume(this, draft)
         setContent {
             val chosen by settings.flow.collectAsStateWithLifecycle(null as Settings?)
             val prefs = chosen ?: return@setContent
             FolioTheme(prefs.look, prefs.accent) {
-                val now = shown ?: return@FolioTheme
-                var menu by remember { mutableStateOf(false) }
-                ViewerScreen(
-                    now.file, now.state, now.exact, prefs.night, onBack = ::finish,
-                    onNight = { lifecycleScope.launch { settings.setNight(it) } },
-                    onMenu = { menu = true },
-                    onExact = { if (it) showExact() else showFast() },
-                    onShare = { shareFile(now.file.uri, now.file.name) },
-                    onElsewhere = { openElsewhere(now.file.uri, now.file.name) },
-                    onRetry = { save(); converting?.cancel(); shown = null; load(uri) },
-                )
-                val doc = now.file.doc
-                if (menu && doc != null) Menu(doc) { menu = false }
+                val session = edits.session
+                val editing = session?.takeIf { it.entered }
+                val night = { on: Boolean -> lifecycleScope.launch { settings.setNight(on) }; Unit }
+                AnimatedContent(
+                    editing,
+                    transitionSpec = {
+                        if (targetState != null) {
+                            fadeIn(tween(Motion.ENTER, easing = Motion.Decel)) togetherWith fadeOut(tween(Motion.ENTER))
+                        } else {
+                            fadeIn(tween(Motion.LEAVE)) togetherWith fadeOut(tween(Motion.LEAVE, easing = Motion.Accel))
+                        }
+                    },
+                    label = "edit",
+                ) { edit ->
+                    if (edit != null) {
+                        EditScreen(edit, prefs.night, night)
+                        return@AnimatedContent
+                    }
+                    val now = shown ?: return@AnimatedContent
+                    var menu by remember { mutableStateOf(false) }
+                    ViewerScreen(
+                        now.file, now.state, now.exact, prefs.night, onBack = ::finish,
+                        onNight = night,
+                        onMenu = { menu = true },
+                        onExact = { if (it) showExact() else showFast() },
+                        onShare = { shareFile(now.file.uri, now.file.name) },
+                        onElsewhere = { openElsewhere(now.file.uri, now.file.name) },
+                        onRetry = { save(); converting?.cancel(); shown = null; load(now.file.uri) },
+                        onEdit = if (Editors.of(now.file.name, now.file.format) != null) ::edit else null,
+                    )
+                    val doc = now.file.doc
+                    if (menu && doc != null) Menu(doc) { menu = false }
+                }
+                if (session != null) {
+                    DisposableEffect(session) {
+                        session.pickers = pickers
+                        onDispose { session.pickers = null }
+                    }
+                    EditSheets(session)
+                    val end = session.end
+                    LaunchedEffect(end) {
+                        if (end == null) return@LaunchedEffect
+                        edits.session = null
+                        notice = end.message
+                        // The file may have changed under the viewer, so it is read anew at the same place
+                        if (session.entered) reload(end.uri ?: shown?.file?.uri ?: uri)
+                    }
+                }
+                // Without adjustResize the keyboard's height is not told, and the tools stand on it
+                LaunchedEffect(editing != null) {
+                    window.setSoftInputMode(
+                        if (editing != null) WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                        else WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING,
+                    )
+                }
+                notice?.let { text ->
+                    LaunchedEffect(text) {
+                        delay(2_600)
+                        notice = null
+                    }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                        UndoMessage(text, null, Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 96.dp))
+                    }
+                }
             }
         }
     }
@@ -116,6 +211,22 @@ class ViewerActivity : ComponentActivity() {
                 if (file.format.hasExact && settings.flow.first().exact) showExact()
             }
         }
+    }
+
+    private fun edit() {
+        if (edits.session != null) return
+        val file = shown?.reached() ?: return
+        val factory = Editors.of(file.name, file.format) ?: return
+        save()
+        edits.session = EditSession.start(this, file, factory)
+        if (edits.session == null) Toast.makeText(this, R.string.edit_cannot_start, Toast.LENGTH_LONG).show()
+    }
+
+    /** Reads [from] again, after editing. */
+    private fun reload(from: Uri) {
+        converting?.cancel()
+        shown = null
+        load(from)
     }
 
     /** The same file at the place reached so far, for the other engine to open. */
@@ -177,6 +288,7 @@ class ViewerActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         save()
+        edits.session?.stash()
     }
 
     private fun save() {
@@ -189,9 +301,12 @@ class ViewerActivity : ComponentActivity() {
         saving.launch { store.get(file.key)?.let { store.put(it.copy(page = page, pages = pages, place = place)) } }
     }
 
-    private companion object {
+    companion object {
+        /** The id of a draft to go on with. */
+        const val DRAFT = "draft"
+
         /** Outlives the activity, so that the last place is written after it closes. */
-        val saving = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private val saving = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }
 

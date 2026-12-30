@@ -101,6 +101,8 @@ fun ViewerScreen(
     file: OpenedFile, state: ViewerState, exact: Exact, night: Boolean, onBack: () -> Unit, onNight: (Boolean) -> Unit, onMenu: () -> Unit,
     onExact: (Boolean) -> Unit,
     onShare: () -> Unit, onElsewhere: () -> Unit, onRetry: () -> Unit,
+    /** Null: the file cannot be edited, and there is no pencil. */
+    onEdit: (() -> Unit)? = null,
 ) {
     var bars by rememberSaveable { mutableStateOf(true) }
     var finding by rememberSaveable { mutableStateOf(false) }
@@ -205,6 +207,7 @@ fun ViewerScreen(
                 if (error == null && file.format.hasExact && exact != Exact.Working && state.pages <= 1) {
                     IconButton(Icons.File, stringResource(R.string.exact_view), tint = if (exact is Exact.On) Folio.accentText else Folio.text) { onExact(exact == Exact.Off) }
                 }
+                if (onEdit != null && error == null && allowed && !state.loading) IconButton(Icons.Edit, stringResource(R.string.edit_start), onClick = onEdit)
                 if (file.doc != null) IconButton(Icons.More, stringResource(R.string.menu), onClick = onMenu)
                 else IconButton(Icons.Share, stringResource(R.string.share), onClick = onShare)
             }
