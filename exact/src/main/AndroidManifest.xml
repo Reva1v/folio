@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- LibreOffice runs in a process of its own: its crash or out-of-memory never takes the app down. -->
+        <service
+            android:name=".ConversionService"
+            android:exported="false"
+            android:process=":exact" />
+    </application>
+</manifest>
