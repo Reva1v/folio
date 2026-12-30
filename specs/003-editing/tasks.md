@@ -24,7 +24,7 @@ Files: `app/src/main/java/app/folio/edit/*.kt`, `res/values/strings_edit.xml`, `
 `viewer/ViewerScreen.kt` (pencil and mode only), `library/LibraryScreen.kt` (recovery card only), `gradle/`,
 `app/build.gradle.kts`, `proguard-rules.pro`.
 
-- [ ] A1 Interfaces of `plan.md` (`Editor`, `EditorState`, `EditorFactory`, `EditHost`, `Editors`), factory stubs in
+- [x] A1 Interfaces of `plan.md` (`Editor`, `EditorState`, `EditorFactory`, `EditHost`, `Editors`), factory stubs in
   `edit/text`, `edit/pdf`, `edit/word`, `edit/sheet`, `edit/slides`, empty strings files, all icons and tokens of the
   design, the PdfBox-Android dependency with its licence texts. Merge at once: everything else starts from here.
 - [ ] A2 `EditTopBar`, `SaveState`, `ToolBar`, `ToolButton`, `ToolPanel`, `ActionSheet`, `UndoMessage`; the bars above the

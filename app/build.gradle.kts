@@ -37,7 +37,11 @@ android {
     buildFeatures { compose = true }
 
     // The LibreOffice engine of :exact finds its libraries only as files on disk; this also keeps the APK small.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        // 4 MB of post-quantum tables of Bouncy Castle, which PdfBox brings along and no PDF uses.
+        resources { excludes += "org/bouncycastle/pqc/**" }
+    }
 }
 
 dependencies {
@@ -57,6 +61,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.pdf.compose)
     implementation(libs.pdf.document.service)
+    implementation(libs.pdfbox.android)
     implementation(libs.haze.blur)
     implementation(libs.profileinstaller)
 }

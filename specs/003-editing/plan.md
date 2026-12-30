@@ -69,8 +69,23 @@ class EditorState {
     /** Grows with every change, also with undo. The shell compares it with the saved and drafted ones. */
     var revision by mutableLongStateOf(0)
     var failure by mutableStateOf<EditFailure?>(null)
+    /** What [say] asked to show. The shell sets it back to null when the message has gone. */
+    var message by mutableStateOf<EditMessage?>(null)
     /** «Страница 3 удалена» with «Отменить», which calls undo(). */
     fun say(text: String, undo: Boolean = false)
+}
+
+/** A new object for every call, so that the same words said twice are shown twice. */
+class EditMessage(val text: String, val undo: Boolean)
+
+/** [title] is a string resource. */
+class EditMenuItem(val icon: ImageVector, val title: Int, val danger: Boolean = false, val run: () -> Unit)
+
+/** One finger drawing or selecting instead of scrolling (PDF overlay, office canvas). Points are pixels of the surface. */
+interface DragHandler {
+    fun move(at: Offset)
+    fun end()                          // the finger left the screen
+    fun cancel()                       // a second finger came: take back what move did
 }
 
 enum class EditFailure { ENGINE_DIED, MEMORY, DAMAGED, PASSWORD, UNAVAILABLE }
@@ -102,13 +117,16 @@ interface EditHost {
 object Editors { fun of(name: String, format: Format): EditorFactory? }
 ```
 
-`Editors` lists the factories of B, D, F, G, H. Package A creates each factory file as a stub whose `edits` returns
-false; from then on the file belongs to its package. So nobody edits a common list.
+`Editors` lists the factories of B, D, F, G, H: `text/TextEditors`, `pdf/PdfEditors`, `word/WordEditors`,
+`sheet/SheetEditors`, `slides/SlidesEditors`. Package A creates each factory file as a stub whose `edits` returns false;
+from then on the file belongs to its package. So nobody edits a common list.
 
 **Shared components (A), as in `EditComp` and `EditMotion`:** `EditTopBar`, `SaveState`, `ToolBar`, `ToolButton`,
 `ToolPanel` (in the keyboard's place, the keyboard's height), `Palette`, `Stepper`, `ContextMenuBar`, `UndoMessage`,
-`ActionSheet`, `SelectionHandle`, `Loupe`, `ObjectFrame`, `EditHint`, icons in `EditIcons.kt` (all symbols of the design
-at once, so that nobody else adds icons), tokens in `EditTokens.kt`. Tools stand above the keyboard with
+`ActionSheet`, `SelectionHandle`, `Loupe`, `ObjectFrame`, `EditHint`. Icons and tokens are in `app.folio.ui` and are all
+there already, so that nobody else adds any: every symbol of the design in `Icons`, the bars' colours in `Folio`
+(`accentLine`, `keyboard`, `key`, `keyDim`, `saved`), document colours and sizes in `EditTokens`/`EditSizes`, durations
+in `Motion`. Colours offered to the user (text, marker, fill) belong to the package that offers them. Tools stand above the keyboard with
 `WindowInsets.ime`; switching between keyboard and panel keeps the bar still.
 
 **Where it lives:** the editor is a mode of `ViewerActivity`: `viewer` ⇄ `edit` in one `AnimatedContent` (300 / 200 ms).
