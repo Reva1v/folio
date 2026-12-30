@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,6 +67,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -350,15 +353,20 @@ private fun Failure(error: ViewerError, onElsewhere: () -> Unit, onRetry: () -> 
 @Composable
 private fun PasswordDialog(wrong: Boolean, onCancel: () -> Unit, onPassword: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.password_title)) },
         text = {
+            // The dialog is a window of its own: only there is it known when it can take the keyboard
+            val ready = LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(ready) { if (ready) focus.requestFocus() }
             OutlinedTextField(
-                text, { text = it }, label = { Text(stringResource(R.string.password_hint)) }, singleLine = true, isError = wrong,
+                text, { text = it }, Modifier.focusRequester(focus), label = { Text(stringResource(R.string.password_hint)) }, singleLine = true, isError = wrong,
                 supportingText = if (wrong) ({ Text(stringResource(R.string.password_wrong)) }) else null,
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { if (text.isNotEmpty()) onPassword(text) }),
             )
         },
         confirmButton = { TextButton({ onPassword(text) }, enabled = text.isNotEmpty()) { Text(stringResource(R.string.open)) } },

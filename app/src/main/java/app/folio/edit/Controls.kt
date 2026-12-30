@@ -107,7 +107,8 @@ fun ContextMenuBar(actions: List<ContextAction>, modifier: Modifier = Modifier) 
  * [minTop] would be left above.
  */
 fun Modifier.overSelection(area: Rect, minTop: Float): Modifier = layout { measurable, limits ->
-    val placed = measurable.measure(limits.copy(minWidth = 0, minHeight = 0))
+    val side = 8.dp.roundToPx()
+    val placed = measurable.measure(limits.copy(minWidth = 0, minHeight = 0, maxWidth = (limits.maxWidth - 2 * side).coerceAtLeast(0)))
     val gap = 10.dp.toPx()
     var y = area.top - placed.height - gap
     if (y < minTop) y = area.bottom + EditSizes.handleDrop.toPx() + gap
