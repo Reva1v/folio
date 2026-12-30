@@ -2,19 +2,21 @@ package app.folio.edit.word
 
 import android.content.Context
 import app.folio.data.Format
-import app.folio.edit.EditException
-import app.folio.edit.EditFailure
 import app.folio.edit.EditHost
 import app.folio.edit.Editor
 import app.folio.edit.EditorFactory
 import app.folio.edit.Precheck
+import app.folio.edit.office.OfficeFiles
 import java.io.File
 
-/** A stub until package F of specs/003-editing: it edits nothing yet, so no file gets a pencil from it. */
+/** Word documents and their relatives. */
 object WordEditors : EditorFactory {
-    override fun edits(name: String, format: Format) = false
+    private val extensions = setOf("docx", "docm", "doc", "odt", "rtf")
 
-    override suspend fun check(context: Context, file: File) = Precheck()
+    override fun edits(name: String, format: Format) =
+        false
 
-    override fun create(host: EditHost): Editor = throw EditException(EditFailure.UNAVAILABLE)
+    override suspend fun check(context: Context, file: File): Precheck = OfficeFiles.check(context, file)
+
+    override fun create(host: EditHost): Editor = WordEditor(host)
 }

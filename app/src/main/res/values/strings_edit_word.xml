@@ -1,3 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="word_hint">Нажмите на слово, чтобы поставить курсор. Нажмите ещё раз, чтобы выделить его.</string>
+
+    <!-- The tool bar -->
+    <string name="word_bold">Жирный</string>
+    <string name="word_bold_glyph">Ж</string>
+    <string name="word_italic">Курсив</string>
+    <string name="word_italic_glyph">К</string>
+    <string name="word_underline">Подчёркнутый</string>
+    <string name="word_underline_glyph">Ч</string>
+    <string name="word_strikeout">Зачёркнутый</string>
+    <string name="word_strikeout_glyph">S</string>
+    <string name="word_marker">Маркер</string>
+    <string name="word_list">Список</string>
+    <string name="word_insert">Вставить</string>
+    <string name="word_format">Формат</string>
+    <string name="word_format_glyph">Аа</string>
+
+    <!-- Inside a table -->
+    <string name="word_row_add">Добавить строку</string>
+    <string name="word_row_add_short">+ Строка</string>
+    <string name="word_column_add">Добавить столбец</string>
+    <string name="word_column_add_short">+ Столбец</string>
+    <string name="word_row_delete">Удалить строку</string>
+    <string name="word_row_delete_short">− Строка</string>
+    <string name="word_column_delete">Удалить столбец</string>
+    <string name="word_column_delete_short">− Столбец</string>
+    <string name="word_table_delete">Удалить таблицу</string>
+    <string name="word_table_delete_short">Таблица</string>
+    <string name="word_row_deleted">Строка удалена</string>
+    <string name="word_column_deleted">Столбец удалён</string>
+    <string name="word_table_deleted">Таблица удалена</string>
+
+    <!-- The panel «Формат» -->
+    <string name="word_tab_text">Текст</string>
+    <string name="word_tab_paragraph">Абзац</string>
+    <string name="word_format_close">Закрыть формат</string>
+    <string name="word_size">Размер шрифта</string>
+    <string name="word_colour">Цвет</string>
+    <string name="word_highlight">Маркер</string>
+    <string name="word_colour_black">Чёрный</string>
+    <string name="word_colour_red">Красный</string>
+    <string name="word_colour_orange">Оранжевый</string>
+    <string name="word_colour_green">Зелёный</string>
+    <string name="word_colour_violet">Фиолетовый</string>
+    <string name="word_colour_grey">Серый</string>
+    <string name="word_highlight_none">Без маркера</string>
+    <string name="word_highlight_yellow">Жёлтый</string>
+    <string name="word_highlight_pink">Розовый</string>
+    <string name="word_highlight_lilac">Сиреневый</string>
+    <string name="word_font_missing">Шрифта «%1$s» нет на телефоне. Текст не изменён.</string>
+    <string name="word_align_left">По левому краю</string>
+    <string name="word_align_center">По центру</string>
+    <string name="word_align_right">По правому краю</string>
+    <string name="word_align_justify">По ширине</string>
+    <string name="word_bullets">Маркированный список</string>
+    <string name="word_numbers">Нумерованный список</string>
+    <string name="word_line_spacing">Интервал строк</string>
+    <string name="word_indent">Отступ слева</string>
+
+    <!-- Styles by the names of Word in Russian -->
+    <string name="word_style_normal">Обычный</string>
+    <string name="word_style_heading">Заголовок %1$d</string>
+    <string name="word_style_title">Название</string>
+    <string name="word_style_subtitle">Подзаголовок</string>
+    <string name="word_style_quote">Цитата</string>
+    <string name="word_style_intense_quote">Выделенная цитата</string>
+    <string name="word_style_caption">Название объекта</string>
+    <string name="word_style_list_bullet">Маркированный список</string>
+    <string name="word_style_list_number">Нумерованный список</string>
+    <string name="word_style_list_paragraph">Абзац списка</string>
+    <string name="word_style_no_spacing">Без интервала</string>
+    <string name="word_style_body">Основной текст</string>
+    <string name="word_style_header">Верхний колонтитул</string>
+    <string name="word_style_footer">Нижний колонтитул</string>
+    <string name="word_style_footnote">Текст сноски</string>
+    <string name="word_style_table">Текст таблицы</string>
+
+    <!-- The panel «Вставить» -->
+    <string name="word_insert_close">Закрыть вставку</string>
+    <string name="word_picture">Картинка</string>
+    <string name="word_table">Таблица</string>
+    <string name="word_link">Ссылка</string>
+    <string name="word_page_break">Разрыв страницы</string>
+    <string name="word_picture_added">Картинка вставлена</string>
+    <string name="word_picture_failed">Картинку не удалось прочитать</string>
+    <string name="word_table_rows">Строки</string>
+    <string name="word_table_columns">Столбцы</string>
+    <string name="word_table_insert">Вставить таблицу</string>
+    <string name="word_link_text">Текст</string>
+    <string name="word_link_address">Адрес</string>
+    <string name="word_link_insert">Вставить ссылку</string>
+
+    <!-- Find and replace -->
+    <string name="word_find">Найти и заменить</string>
+    <string name="word_find_hint">Найти</string>
+    <string name="word_replace_hint">Заменить на</string>
+    <string name="word_find_count">%1$d из %2$d</string>
+    <string name="word_find_none">нет</string>
+    <string name="word_find_previous">Предыдущее</string>
+    <string name="word_find_next">Следующее</string>
+    <string name="word_find_close">Закрыть поиск</string>
+    <string name="word_replace">Заменить</string>
+    <string name="word_replace_all">Заменить все</string>
+    <string name="word_replaced">Заменено: %1$d</string>
 </resources>
