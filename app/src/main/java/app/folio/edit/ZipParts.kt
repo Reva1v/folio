@@ -1,5 +1,6 @@
 package app.folio.edit
 
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.File
 import java.util.zip.ZipFile
@@ -15,10 +16,16 @@ class ZipParts(file: File) : Closeable {
     /** The part as text, null when it is missing or longer than [limit] bytes. */
     fun text(name: String, limit: Int = 4 shl 20): String? {
         val entry = zip.getEntry(name) ?: return null
-        return zip.getInputStream(entry).use { input ->
-            val bytes = input.readNBytes(limit + 1)
-            if (bytes.size > limit) null else String(bytes, Charsets.UTF_8)
+        val bytes = ByteArrayOutputStream()
+        zip.getInputStream(entry).use { input ->
+            val buffer = ByteArray(1 shl 16)
+            while (bytes.size() <= limit) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                bytes.write(buffer, 0, n)
+            }
         }
+        return if (bytes.size() > limit) null else bytes.toString("UTF-8")
     }
 
     /** How many elements [tag] (with its prefix, «w:txbxContent») start in the part; 0 when it is missing. */

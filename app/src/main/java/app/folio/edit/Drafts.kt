@@ -143,10 +143,11 @@ object Drafts {
             val meta = draft.read()
             if (meta?.replacing == true) repair(context, draft, meta)
             val after = draft.read()
+            val saved = draft.saved()
             when {
-                draft.saved() != null && after != null -> draft to after.time
-                // The old bytes of a half written original are never thrown away
-                after?.replacing == true -> null
+                saved != null && after != null && !alreadySaved(saved, after) -> draft to after.time
+                // Changes whose description cannot be read, and the old bytes of a half written original, stay
+                saved != null && after == null || after?.replacing == true -> null
                 else -> {
                     folder.deleteRecursively()
                     null
@@ -155,7 +156,34 @@ object Drafts {
         }.sortedByDescending { it.second }.map { it.first }
     }
 
-    /** Puts a half written original right, when it can be reached by its path. */
+    /** The process died between writing the original and removing the draft. */
+    private fun alreadySaved(saved: File, meta: DraftMeta): Boolean {
+        val path = (meta.target as? SaveTarget.OnPhone)?.path ?: return false
+        return runCatching {
+            val original = File(path)
+            original.length() == saved.length() && SaveStore.hash(original) == SaveStore.hash(saved)
+        }.getOrDefault(false)
+    }
+
+    /** Whether [file] holds only the first bytes of [whole]: a writing that was cut. */
+    private fun cutShort(file: File, whole: File): Boolean {
+        if (!file.isFile) return true
+        if (file.length() >= whole.length()) return false
+        file.inputStream().buffered().use { a ->
+            whole.inputStream().buffered().use { b ->
+                while (true) {
+                    val x = a.read()
+                    if (x < 0) return true
+                    if (x != b.read()) return false
+                }
+            }
+        }
+    }
+
+    /**
+     * Puts a half written original right, when it can be reached by its path. Only a file that is plainly our cut
+     * writing is touched: anything else may be another program's newer version, and saving will ask about it.
+     */
     private suspend fun repair(context: Context, draft: Draft, meta: DraftMeta) {
         val path = (meta.target as? SaveTarget.OnPhone)?.path ?: return
         val backup = draft.backup()
@@ -171,6 +199,7 @@ object Drafts {
                 return
             }
             if (now != SaveStore.hash(backup)) {
+                if (!cutShort(target, new)) return
                 SaveStore(context).replace(
                     SaveTarget.OnPhone(path), backup, meta.original, File(draft.folder, "broken.bak"), force = true,
                 ).also { if (it !is SaveResult.Saved) return }
@@ -184,6 +213,7 @@ object Drafts {
      * first. False when they could not, and then nothing is deleted.
      */
     suspend fun discard(context: Context, draft: Draft): Boolean = withContext(Dispatchers.IO) {
+        draft.read()?.let { if (it.replacing) repair(context, draft, it) }
         val meta = draft.read()
         if (meta?.replacing == true && draft.backup().isFile) {
             val folder = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
