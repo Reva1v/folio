@@ -99,7 +99,7 @@ fun LibraryScreen(
         model.choose { if (it.tab == Tab.SEARCH && it.query.isNotEmpty()) it.copy(query = "") else Choice() }
     }
     val bars = WindowInsets.systemBars.asPaddingValues()
-    val room = PaddingValues(16.dp, bars.calculateTopPadding() + 12.dp, 16.dp, bars.calculateBottomPadding() + 104.dp)
+    val room = PaddingValues(16.dp, bars.calculateTopPadding() + 12.dp, 16.dp, bars.calculateBottomPadding() + 168.dp)
     Backdrop {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
             // Each page keeps the state it was left with, so that the one going away does not show the next one's files
