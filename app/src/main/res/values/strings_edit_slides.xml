@@ -1,3 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="slides_animation">Анимация объектов</string>
+    <string name="slides_transitions">Переходы новых версий PowerPoint</string>
+
+    <string name="slides_text">Текст</string>
+    <string name="slides_picture">Картинка</string>
+    <string name="slides_shape">Фигура</string>
+    <string name="slides_note">Заметка</string>
+    <string name="slides_slide">Слайд</string>
+    <string name="slides_look">Вид</string>
+    <string name="slides_lower">Ниже</string>
+    <string name="slides_higher">Выше</string>
+    <string name="slides_copy">Копия</string>
+    <string name="slides_delete">Удалить</string>
+    <string name="slides_bold">Жирный</string>
+    <string name="slides_smaller">Меньше</string>
+    <string name="slides_bigger">Больше</string>
+    <string name="slides_left">По левому краю</string>
+    <string name="slides_centre">По центру</string>
+    <string name="slides_right">По правому краю</string>
+    <string name="slides_typing_done">Закончить набор</string>
+    <string name="slides_note_done">Закончить заметку</string>
+
+    <string name="slides_look_title">Вид объекта</string>
+    <string name="slides_close">Закрыть</string>
+    <string name="slides_row_text">Текст</string>
+    <string name="slides_row_fill">Заливка</string>
+    <string name="slides_row_line">Линия</string>
+    <string name="slides_dark">Тёмный</string>
+    <string name="slides_white">Белый</string>
+    <string name="slides_grey">Серый</string>
+    <string name="slides_orange">Оранжевый</string>
+    <string name="slides_green">Зелёный</string>
+    <string name="slides_red">Красный</string>
+    <string name="slides_sand">Песочный</string>
+    <string name="slides_no_fill">Без заливки</string>
+
+    <string name="slides_sheet_title">Слайд %d</string>
+    <string name="slides_new">Добавить слайд</string>
+    <string name="slides_add">Добавить слайд после</string>
+    <string name="slides_duplicate">Дублировать</string>
+    <string name="slides_earlier">Переместить раньше</string>
+    <string name="slides_later">Переместить позже</string>
+    <string name="slides_remove">Удалить слайд</string>
+    <string name="slides_layout_title">Какой слайд добавить</string>
+    <string name="slides_layout_content">Заголовок и текст</string>
+    <string name="slides_layout_cover">Титульный</string>
+    <string name="slides_layout_two">Две колонки</string>
+    <string name="slides_layout_title_only">Только заголовок</string>
+    <string name="slides_layout_blank">Пустой</string>
+    <string name="slides_shape_title">Вставить фигуру</string>
+    <string name="slides_rectangle">Прямоугольник</string>
+    <string name="slides_circle">Круг</string>
+    <string name="slides_line">Линия</string>
+    <string name="slides_arrow">Стрелка</string>
+
+    <string name="slides_notes">Заметки докладчика</string>
+    <string name="slides_notes_hint">Нажмите, чтобы добавить заметку</string>
+    <string name="slides_notes_none">У этого слайда нет места для заметок</string>
+    <string name="slides_of">Слайд %1$d из %2$d</string>
+    <string name="slides_previous">Предыдущий слайд</string>
+    <string name="slides_next">Следующий слайд</string>
+
+    <string name="slides_only_one">Это единственный слайд</string>
+    <string name="slides_deleted">Слайд %d удалён</string>
+    <string name="slides_object_deleted">Объект удалён</string>
+    <string name="slides_moved">Слайд %1$d теперь %2$d-й</string>
+    <string name="slides_no_picture">Не получилось вставить эту картинку</string>
 </resources>
