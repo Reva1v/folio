@@ -145,7 +145,7 @@ var vwEpub = (function () {
     "  .vw-flow html, .vw-flow body, .vw-flow body * { color: #F3F4F6 !important; }",
     "  .vw-flow html, .vw-flow body, .vw-flow body *:not(img):not(svg):not(video) {",
     "    background-color: transparent !important; }",
-    "  .vw-flow a, .vw-flow a * { color: #60CDFF !important; }",
+    "  .vw-flow a, .vw-flow a * { color: #FFB85C !important; }",
     "  .vw-flow svg text, .vw-flow svg tspan { fill: #F3F4F6 !important; }",
     "  .vw-flow img[data-vw-ground=\"ink\"] { filter: invert(0.9) !important; }",
     "  .vw-flow img[data-vw-ground=\"paper\"] { background-color: #F3F4F6 !important; }",

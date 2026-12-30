@@ -2,6 +2,9 @@ package app.folio.library
 
 import android.app.Application
 import android.os.Environment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.folio.data.Category
@@ -72,9 +75,16 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
         if (access && loading?.isActive != true) loading = viewModelScope.launch { found.value = Found(true, index.load()) }
     }
 
-    fun choose(change: (Choice) -> Choice) = choice.update(change)
+    /** The search field reads this: [state] comes back too late for fast typing and would lose letters. */
+    var typed by mutableStateOf("")
+        private set
 
-    fun showFolder(path: String) = choice.update { Choice(Tab.FOLDERS, folder = path, open = withParents(path)) }
+    fun choose(change: (Choice) -> Choice) {
+        choice.update(change)
+        typed = choice.value.query
+    }
+
+    fun showFolder(path: String) = choose { Choice(Tab.FOLDERS, folder = path, open = withParents(path)) }
 
     fun set(change: (Settings) -> Settings) {
         val now = state.value.settings ?: return

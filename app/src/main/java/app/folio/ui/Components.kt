@@ -153,8 +153,8 @@ fun MainButton(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.MA
     }
     Row(
         modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(ground)
-            .clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
-        Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+            .clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+        Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, Modifier.size(20.dp), ink)
         Text(text, color = ink, style = Type.body, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

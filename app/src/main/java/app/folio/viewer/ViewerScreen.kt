@@ -258,7 +258,7 @@ private fun PageStrip(state: ViewerState) = LazyRow(
     items(state.pages) { i ->
         val page = i + 1
         val picture by produceState<Bitmap?>(null, page) { value = state.pagePicture?.invoke(page) }
-        val on = page == state.page
+        val on = page == state.page.coerceAtLeast(1)
         Column(Modifier.clickable { state.commands?.goToPage(page) }, Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
             val shape = RoundedCornerShape(10.dp)
             Box(Modifier.size(84.dp, 119.dp).clip(shape).background(Color.White).border(if (on) 3.dp else 0.dp, if (on) Folio.accent else Color.Transparent, shape)) {

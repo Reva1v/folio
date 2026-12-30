@@ -104,7 +104,7 @@ fun LibraryScreen(
                 .background(Brush.verticalGradient(listOf(Folio.bg, Folio.bg.copy(alpha = 0f)))),
         )
         val foot = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
-        if (choice.tab == Tab.SEARCH && state.access) SearchBar(choice.query, model, haze, foot) else {
+        if (choice.tab == Tab.SEARCH && state.access) SearchBar(model.typed, model, haze, foot) else {
             Row(foot, Arrangement.spacedBy(8.dp)) {
                 Dock(choice.tab, Modifier.weight(1f).glass(RoundedCornerShape(24.dp), haze)) { tab -> model.choose { Choice(tab) } }
                 Box(

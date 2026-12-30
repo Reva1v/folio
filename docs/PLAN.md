@@ -13,9 +13,9 @@ name closes a stage.
 
 | # | Этап | Contents and spec |
 |---|---|---|
-| 1 | Основа проекта | Gradle, Compose, theme tokens, debug APK that installs |
+| 1 | Основа проекта ✅ | Gradle, Compose, theme tokens, debug APK that installs |
 | 2 | Просмотр документов | PDF, Word, Excel, PowerPoint, text, Markdown; zoom, find, night mode; `specs/001-viewer-mvp/` |
-| 3 | Библиотека файлов | All files on the phone, recents, favourites, search, filters, sorting, grid and list, thumbnails |
+| 3 | Библиотека файлов ✅ | All files on the phone, recents, favourites, search, filters, sorting, grid and list, thumbnails |
 | 4 | Основной просмотрщик в системе | «Открыть с помощью» from messengers, mail and browser; share, print, resume reading position |
 | 5 | Проверка на телефоне | Owner's real files on the real phone; fix what breaks |
 
@@ -46,4 +46,5 @@ name closes a stage.
   switched on; the original is safe until the owner saves.
 - 2026-12-30: the owner's design from Claude Design is approved: https://claude.ai/artifact/TTiDb2Ar8mxit7CVmo8enF ;
   its tokens and components are in `docs/design/folio.css`. The accent is amber, not blue.
+- 2026-12-30: logo 3 «Закладка» chosen by the owner.
 - 2026-12-30: the owner's phone runs Android 15 or newer.

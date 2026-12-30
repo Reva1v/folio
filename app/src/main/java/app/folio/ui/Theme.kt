@@ -63,7 +63,7 @@ private fun white(alpha: Float) = Color.White.copy(alpha = alpha)
 
 private fun dark(accent: Accent) = Colors(
     light = false, bg = Color(0xFF0A0B0C), docBg = Color(0xFF101113), surface = white(.055f), surfaceStrong = white(.1f),
-    glass = Color(0x9E181A1D), glassDoc = Color(0xDB141618), sheet = Color(0xFF17191C), line = white(.12f), lineSoft = white(.07f),
+    glass = Color(0x9E181A1D), glassDoc = Color(0xF2141618), sheet = Color(0xFF17191C), line = white(.12f), lineSoft = white(.07f),
     text = Color(0xFFF3F5F7), textDim = Color(0xFFB3B9C0),
     accent = accent.color, accentText = accent.color, accentSoft = accent.color.copy(alpha = .16f),
     danger = Color(0xFFFF9A92), dangerSoft = Color(0x24FF786E), glow = listOf(white(.17f), white(.085f), white(.12f)),
@@ -71,7 +71,7 @@ private fun dark(accent: Accent) = Colors(
 
 private fun light(accent: Accent) = Colors(
     light = true, bg = Color(0xFFE6E9EC), docBg = Color(0xFFD9DCE0), surface = white(.62f), surfaceStrong = white(.9f),
-    glass = Color(0xB3FAFBFC), glassDoc = Color(0xE0F8F9FA), sheet = Color(0xFFF1F3F5), line = Color(0x2110161C), lineSoft = Color(0x1410161C),
+    glass = Color(0xB3FAFBFC), glassDoc = Color(0xF2F8F9FA), sheet = Color(0xFFF1F3F5), line = Color(0x2110161C), lineSoft = Color(0x1410161C),
     text = Color(0xFF14181C), textDim = Color(0xFF48515A),
     accent = accent.color, accentText = accent.onLight, accentSoft = accent.onLight.copy(alpha = .16f),
     danger = Color(0xFFA3261D), dangerSoft = Color(0x1ABE281E), glow = listOf(Color.White, white(.85f), white(.9f)),
