@@ -109,6 +109,10 @@ name closes a stage.
   reads the saved PDF without warnings.
 - Found and fixed there: an empty note opened without the keyboard; a marker stroke from the edge was taken for «Back»; a
   saved file kept its old date.
-- Open: typing in a 1 MB text takes 200 ms a key (`feat/edit-text-big`).
-- Not seen: eraser, forms, moving pages, two fingers while drawing, password PDFs in the editor, saving into another
+- Typing in a 1 MB text took 200 ms a key; with the platform's `EditText` it takes 7 ms (median). Saving stays byte-exact.
+- Engine gate C5: a letter is on the screen in 17-18 ms (median; the limit was 150), documents open in 0.8-2 s, 180-233 MB. Not passed yet: a
+  letter typed right before saving was missing from the file (`fix/engine-lost-letter`). F, G and H wait for this and for
+  the canvas E (`feat/edit-canvas`).
+- Also good: eraser, form fields and check boxes, a password PDF offers a copy only.
+- Not seen: moving pages, two fingers while drawing, saving into another
   app's file, conflict and low space sheets, the formula bar.

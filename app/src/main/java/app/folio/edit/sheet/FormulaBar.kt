@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
@@ -13,18 +14,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Where the formula bar meets the open workbook. The sheet session (G3, G4 over `OfficeSession` of package C) puts
- * itself behind this and reports the other way through [FormulaBar.show], [FormulaBar.tapCell] and [FormulaBar.accept].
+ * Where the formula bar meets the open workbook, [SessionCells] over the engine. [part] is the sheet, from 0, and
+ * [address] a cell («B2»). The calls take effect in their order, and before whatever is asked of the workbook after them.
  */
 interface SheetCells {
-    /**
-     * Puts [content], in the engine's syntax, into the cell [address] («B2») as one step of undo: `GoToCell` and
-     * `EnterString`. An empty one clears the cell.
-     */
-    fun enter(address: String, content: String)
+    /** Puts [content], in the engine's syntax, into the cell as one step of undo. An empty one clears it. */
+    fun enter(part: Int, address: String, content: String)
 
     /** The keypad's «Ввод» goes on to the cell under [address]. Comes after [enter]. */
-    fun moveDown(address: String)
+    fun moveDown(part: Int, address: String)
+
+    /** Clears the contents of a cell or a range («B2:B9»). */
+    fun clear(part: Int, address: String)
 }
 
 /** The state of the formula bar and of the input in it. Used from the main thread. */
@@ -43,31 +44,48 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
     var editing by mutableStateOf(false)
         private set
 
+    /** The sheet on screen, from 0. The grid sets it with [onPart] when it turns the sheet itself. */
+    var part by mutableIntStateOf(0)
+        private set
+
     /** Our keypad; else the system keyboard. */
     var numberPad by mutableStateOf(true)
 
     private var content by mutableStateOf("")
     private var shown by mutableStateOf<String?>(null)
 
-    /** The cell the input goes to, and what was in the field when it began. */
+    /** The cell the input goes to, its sheet, and what was in the field when it began. */
     private var target by mutableStateOf("")
+    private var targetPart by mutableIntStateOf(0)
     private var original by mutableStateOf("")
 
     /** The address the last tap put into the formula, and where. */
     private var picked: Pair<Int, String>? = null
 
-    /**
-     * The selection of the sheet changed, or its cell was computed anew. [content] is the input line of the cursor cell
-     * in the engine's syntax (`LOK_CALLBACK_CELL_FORMULA`), [shown] what the cell displays, if known: an error is
-     * recognized by it. While the user types nothing here changes: call [tapCell], and if it is refused [accept], before
-     * moving.
-     */
-    fun show(address: String, content: String = "", shown: String? = null) {
-        if (editing) return
+    // What the engine says, taken also while the user types: it does not say the same formula twice
+
+    fun onCell(address: String) {
+        if (address != this.address) shown = null
         this.address = address
-        this.content = content
-        this.shown = shown
     }
+
+    /** The input line of the cursor cell, a range's too. */
+    fun onFormula(text: String) {
+        content = text
+    }
+
+    /** What the cursor cell displays: an error is recognized by it. */
+    fun onShown(text: String) {
+        shown = text
+    }
+
+    fun onPart(part: Int) {
+        if (part != this.part) shown = null
+        this.part = part
+    }
+
+    /** The sheet of the formula being typed: its references without a sheet's name are on it. */
+    val formulaPart: Int get() = if (editing) targetPart else part
 
     private val range get() = ':' in address
 
@@ -99,6 +117,7 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
         if (address.isEmpty()) return
         if (!editing) {
             target = address.substringBefore(':')
+            targetPart = part
             original = formulas.toUser(content)
         }
         val now = text?.let(formulas::toUser) ?: original
@@ -118,26 +137,45 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
         if (!editing) return
         val text = input.text.toString()
         val cell = target
+        val sheet = targetPart
         editing = false
         picked = null
         if (text != original) {
             val done = formulas.finish(text)
+            cells.enter(sheet, cell, done)
+            // The workbook is back on the formula's sheet and cell
+            part = sheet
+            address = cell
             content = done
             shown = null
-            cells.enter(cell, done)
         }
-        if (down) cells.moveDown(cell)
+        if (down) {
+            cells.moveDown(sheet, cell)
+            part = sheet
+        }
+    }
+
+    /** «Очистить»: the selected cell or all of the range. */
+    fun clear() {
+        if (address.isEmpty()) return
+        cancel()
+        cells.clear(part, address)
+        content = ""
+        shown = null
     }
 
     /** Back: drops the input. False: there is none. */
     fun back(): Boolean = editing.also { if (it) cancel() }
 
     /**
-     * A cell or a range («B2», «Лист2.A1:B3») was touched in the sheet, or the drag over it went on. True: its address
-     * is in the formula now. False: the sheet should [accept] and select it.
+     * A cell or a range («B2», «A1:B3») was touched in the grid, or the drag over it went on; [sheet] is the name of the
+     * sheet on screen. True: the address is in the formula now. False: the grid should [accept] and select it.
      */
-    fun tapCell(reference: String): Boolean {
+    fun tapCell(cellsTouched: String, sheet: String? = null): Boolean {
         if (!editing) return false
+        val other = part != targetPart
+        if (other && sheet == null) return false
+        val reference = formulas.address(cellsTouched, sheet.takeIf { other })
         val text = input.text.toString()
         val cursor = input.selection.max
         // Still standing where the last tap put it

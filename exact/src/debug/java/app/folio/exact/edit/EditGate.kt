@@ -34,6 +34,7 @@ internal object EditGate {
 
     private const val REPORT = "edit-gate.txt"
     private const val WAITING = "GATE: WAITING"
+    private const val TRIES = 20
     private const val LETTERS = 30
     private const val TILE = 512
 
@@ -55,8 +56,15 @@ internal object EditGate {
     private lateinit var folder: File
     private lateinit var results: File
 
-    /** Runs once in the life of the process. True when the app should go to the background now. */
-    suspend fun measure(context: Context): Boolean = gate.withLock {
+    /** Turns true when the app should go to the background. */
+    val away = MutableStateFlow(false)
+
+    /** Runs once in the life of the process, whatever happens to the screen that asked for it. */
+    fun start(context: Context, orderOnly: Boolean) {
+        scope.launch { away.value = measure(context, orderOnly) }
+    }
+
+    private suspend fun measure(context: Context, orderOnly: Boolean): Boolean = gate.withLock {
         if (started) return@withLock false
         started = true
         results = checkNotNull(context.getExternalFilesDir(null))
@@ -74,6 +82,11 @@ internal object EditGate {
         results.listFiles { file -> file.name.startsWith("edit-gate") }?.forEach(File::delete)
         line("phone=${Build.MODEL} android=${Build.VERSION.RELEASE} abi=${Build.SUPPORTED_ABIS.first()}")
 
+        step("order") { order(context) }
+        if (orderOnly) {
+            line(if (failed) "GATE: FAIL" else "GATE: PASS")
+            return@withLock false
+        }
         step("docx") { word(context) }
         step("xlsx") { sheet(context) }
         step("pptx") { slides(context) }
@@ -102,9 +115,12 @@ internal object EditGate {
             session.type("я")
             val saved = File(folder, "background.docx")
             session.save(saved, "docx")
-            check(MARKER + "я" in textOf(saved)) { "the text typed before is lost" }
+            val text = textOf(saved)
+            val missing = listOf(MARKER, MARKER + "я").filter { it !in text }
+            check(missing.isEmpty()) { "not in the saved file: $missing" }
             line("background seconds=${away / 1000} alive=true type_and_save_ms=${ms(since)} ${memory(session.pid)}")
         }
+        step("background order") { wordOrder(session, "background") }
         session.close()
         line(if (failed) "GATE: FAIL" else "GATE: PASS")
     }
@@ -194,6 +210,119 @@ internal object EditGate {
         }
         waiting = session
         leftAt = SystemClock.elapsedRealtime()
+    }
+
+    // Order: whatever comes right before saving, or before something of another kind, must be in the file
+
+    /** [steps] on an empty place must leave [expected]. No waiting between them: that is the point. */
+    private class Case(val name: String, val expected: String, val steps: suspend OfficeSession.() -> Unit)
+
+    private val cases = listOf(
+        Case("type", "абв") { type("абв") },
+        Case("compose", "абв") { compose("абв", done = true) },
+        Case("composing", "абв") { compose("абв", done = false) },
+        Case("paste", "абв") { paste("абв") },
+        Case("type, compose", "абвг") { type("аб"); compose("вг", done = true) },
+        Case("compose, type", "абвг") { compose("аб", done = true); type("вг") },
+        Case("type, paste", "абвг") { type("аб"); paste("вг") },
+        Case("paste, type", "абвг") { paste("аб"); type("вг") },
+        Case("type, deleteAround", "аб") { type("абв"); deleteAround(1, 0) },
+        Case("type, deleteAround, type", "абг") { type("абв"); deleteAround(1, 0); type("г") },
+        Case("compose, deleteAround", "аб") { compose("абв", done = true); deleteAround(1, 0) },
+        Case("type, BACKSPACE, type", "абг") { type("абв"); key(OfficeKey.BACKSPACE); type("г") },
+        Case("type, LEFT, type", "авб") { type("аб"); key(OfficeKey.LEFT); type("в") },
+        Case("type, ENTER, type", "аб\nвг") { type("аб"); key(OfficeKey.ENTER); type("вг") },
+        Case("type, Bold, type", "абв") { type("аб"); run(Uno("Bold")); type("в"); run(Uno("Bold")) },
+        Case("type, select, Delete", "аб") { type("абв"); key(OfficeKey.LEFT, shift = true); run(Uno("Delete")) },
+        Case("paste, Undo", "") { paste("абв"); run(Uno("Undo")) },
+        Case("type, tap, type", "абв") {
+            type("аб")
+            tap(IntOffset(4_000, 4_000))
+            run(Uno("GoToEndOfDoc"))
+            type("в")
+        },
+    )
+
+    private suspend fun OfficeSession.paste(text: String) =
+        check(paste(OfficeSession.TEXT, text.toByteArray())) { "paste was refused" }
+
+    private suspend fun order(context: Context) {
+        val session = open(context, "text.docx")
+        wordOrder(session, "docx")
+        session.close()
+
+        val book = open(context, "sheet.xlsx")
+        tokens(book, "xlsx", "type, ENTER") { token ->
+            go(book, "G4")
+            book.type(token)
+            book.key(OfficeKey.ENTER)
+        }
+        tokens(book, "xlsx", "EnterString") { token ->
+            go(book, "G5")
+            enter(book, token)
+        }
+        book.close()
+
+        val slides = open(context, "slides.pptx")
+        Watch(slides).use { watch ->
+            val size = slides.size()
+            val at = IntOffset(size.width / 2, size.height / 6)
+            slides.setPart(1)
+            paint(slides, 1, IntRect(0, 0, size.width, size.height))
+            slides.tap(at)
+            watch.until<OfficeEvent.Object> { it.area != null } ?: error("a tap selected no object")
+            slides.tap(at, count = 2)
+            watch.until<OfficeEvent.Cursor> { it.visible && it.area != IntRect.Zero } ?: error("no cursor")
+        }
+        tokens(slides, "pptx", "type") { slides.type(it) }
+        tokens(slides, "pptx", "compose") { slides.compose(it, done = true) }
+        slides.close()
+    }
+
+    /** All [cases] at the end of a Word document, each [TRIES] times, and what the saved text ends with. */
+    private suspend fun wordOrder(session: OfficeSession, name: String) {
+        val saved = File(folder, "order.docx")
+        for ((number, case) in cases.withIndex()) {
+            var lost = 0
+            var example = ""
+            repeat(TRIES) { attempt ->
+                session.run(Uno("GoToEndOfDoc"))
+                session.key(OfficeKey.ENTER)
+                val start = "№$number-$attempt:"
+                session.compose(start, done = true)
+                case.steps(session)
+                session.save(saved, "docx")
+                val end = paragraphsOf(saved).trimEnd().takeLast(60)
+                // The engine may make the first letter a capital.
+                if (!end.endsWith(start + case.expected, ignoreCase = true)) {
+                    lost++
+                    example = "expected «$start${case.expected}», saved «…${end.takeLast(24)}»"
+                }
+                if (case.name == "composing") session.compose(case.expected, done = true)
+            }
+            result("$name order «${case.name}, save»", lost, example)
+        }
+    }
+
+    private suspend fun tokens(session: OfficeSession, format: String, name: String, put: suspend (String) -> Unit) {
+        val saved = File(folder, "order.$format")
+        var lost = 0
+        var example = ""
+        repeat(TRIES) { attempt ->
+            val token = "ж${attempt}щ"
+            put(token)
+            session.save(saved, format)
+            if (!textOf(saved).contains(token, ignoreCase = true)) {
+                lost++
+                example = "«$token» is not in the saved file"
+            }
+        }
+        result("$format order «$name, save»", lost, example)
+    }
+
+    private fun result(name: String, lost: Int, example: String) {
+        line("$name wrong=$lost of $TRIES")
+        if (lost > 0) fail("$name: $example")
     }
 
     // Measuring
@@ -313,6 +442,12 @@ internal object EditGate {
         suspend fun dirty(part: Int) = until<OfficeEvent.Dirty> { it.part == part || it.part < 0 }
         suspend fun cursor() = until<OfficeEvent.Cursor> { it.area != IntRect.Zero }?.area
         override fun close() = job.cancel()
+    }
+
+    /** The text of a Word document, a line for every paragraph. */
+    private fun paragraphsOf(file: File): String = ZipFile(file).use { zip ->
+        zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
+            .replace("</w:p>", "\n").replace(Regex("<[^>]*>"), "")
     }
 
     /** The text of all parts of a document without its tags. */

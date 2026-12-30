@@ -10,8 +10,8 @@ import android.widget.TextView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Gate C5: opening it runs [EditGate], then it goes to the background by itself for five minutes. Opened again after
@@ -38,9 +38,13 @@ class EditGateActivity : Activity() {
         }
         setContentView(scroll)
         scope.launch { EditGate.report.collect { text.text = it } }
+        // `am start … --ez order true` runs only the check of the order.
+        val orderOnly = intent.getBooleanExtra("order", false)
+        EditGate.start(applicationContext, orderOnly)
         scope.launch {
-            val waits = withContext(Dispatchers.Default) { EditGate.measure(applicationContext) }
-            if (waits) moveTaskToBack(true)
+            EditGate.away.first { it }
+            EditGate.away.value = false
+            moveTaskToBack(true)
         }
     }
 

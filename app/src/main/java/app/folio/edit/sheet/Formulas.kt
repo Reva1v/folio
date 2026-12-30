@@ -1,10 +1,15 @@
 package app.folio.edit.sheet
 
 /**
- * Formulas as the user types them (Russian names) and as the engine takes them (English names). Both sides use the same
- * punctuation: the engine is loaded with ru-RU, so arguments are split by «;» and a comma is the decimal one. Only
- * names of functions and error values change; strings, sheet names, brackets of table references and everything else
- * stay exactly as they were.
+ * Formulas as the user types them (Excel's Russian way) and as the engine takes them (LibreOffice). Both sides use the
+ * same punctuation: the engine is loaded with ru-RU, so arguments are split by «;» and a comma is the decimal one. What
+ * differs, and was seen in LibreOffice 26.2.7.3:
+ *
+ * - names of functions and error values: «СУММ» is `SUM`;
+ * - another sheet: «'Мой лист'!B2» is `$'Мой лист'.B2`, the other form gives `#NAME?`;
+ * - «ИСТИНА» and «ЛОЖЬ» are `TRUE()` and `FALSE()`, without brackets the engine does not know them.
+ *
+ * Strings, the names themselves of sheets, brackets of table references and everything else stay as they were.
  *
  * Plain Kotlin, no Android: the table of names comes in as text.
  */
@@ -68,10 +73,13 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
     fun isFormula(text: CharSequence): Boolean = text.startsWith("=") || text.startsWith("{=")
 
     /** The engine's text of a cell as the user sees it. */
-    fun toUser(text: String): String = translate(text, toEngine = false)
+    fun toUser(text: String): String = if (!isFormula(text)) text else sheetsToUser(names(text, toEngine = false))
 
     /** The user's text as the engine takes it. */
-    fun toEngine(text: String): String = translate(text, toEngine = true)
+    fun toEngine(text: String): String = if (!isFormula(text)) text else sheetsToEngine(names(text, toEngine = true))
+
+    /** What a tap on [cells] («B2», «A1:B3») puts into a formula; [sheet] is given for another sheet than its own. */
+    fun address(cells: String, sheet: String?): String = if (sheet == null) cells else "${excelName(sheet)}!$cells"
 
     /** What goes into the cell on «Принять»: a formula gets its missing quote and brackets and the engine's names. */
     fun finish(text: String): String {
@@ -84,12 +92,21 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
         return toEngine(done)
     }
 
-    private fun translate(text: String, toEngine: Boolean): String {
-        if (!isFormula(text)) return text
+    private fun names(text: String, toEngine: Boolean): String {
         val tokens = scan(text)
         return buildString {
-            tokens.forEachIndexed { i, token ->
+            var i = 0
+            while (i < tokens.size) {
+                val token = tokens[i]
                 val part = text.substring(token.start, token.end)
+                // «TRUE()» is shown as «ИСТИНА»
+                val brackets = if (!toEngine && token.kind == Kind.WORD) emptyCall(text, tokens, i) else null
+                val constant = if (brackets != null) byEnglish[key(part)]?.takeIf { it.english in CONSTANTS } else null
+                if (brackets != null && constant != null) {
+                    append(constant.russian)
+                    i = brackets + 1
+                    continue
+                }
                 append(
                     when (token.kind) {
                         Kind.WORD -> word(text, tokens, i, part, toEngine)
@@ -104,8 +121,19 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
                         else -> part
                     },
                 )
+                i++
             }
         }
+    }
+
+    /** The index of «)» when token [i] is followed by «()». */
+    private fun emptyCall(text: String, tokens: List<Token>, i: Int): Int? {
+        var at = i + 1
+        while (tokens.getOrNull(at)?.kind == Kind.SPACE) at++
+        if (tokens.getOrNull(at)?.isMark(text, '(') != true) return null
+        at++
+        while (tokens.getOrNull(at)?.kind == Kind.SPACE) at++
+        return at.takeIf { tokens.getOrNull(at)?.isMark(text, ')') == true }
     }
 
     private fun word(text: String, tokens: List<Token>, i: Int, part: String, toEngine: Boolean): String {
@@ -115,10 +143,127 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
         if (next != null && next.isMark(text, '(')) return from[key(part)]?.let(::other) ?: part
         // A sheet may be called «Истина»
         if (next != null && next.isMark(text, '!')) return part
-        // TRUE and FALSE may stand without brackets; other names without them are ranges the user has named
-        val function = from[key(part)] ?: return part
-        return if (function.english == "TRUE" || function.english == "FALSE") other(function) else part
+        // TRUE and FALSE may stand without brackets, the engine needs them; other names without them are named ranges
+        val function = (from[key(part)] ?: if (toEngine) byEnglish[key(part)] else null) ?: return part
+        if (function.english !in CONSTANTS) return part
+        return if (toEngine) "${function.english}()" else function.russian
     }
+
+    /** The name of the sheet when token [i] is one, written before «!» in the user's way. */
+    private fun sheetBefore(text: String, tokens: List<Token>, i: Int): String? {
+        val token = tokens[i]
+        if (token.kind != Kind.WORD && token.kind != Kind.SHEET) return null
+        if (tokens.getOrNull(i + 1)?.isMark(text, '!') != true) return null
+        // «'file:///…'#Лист» is a sheet of another file
+        if (tokens.getOrNull(i - 1)?.isMark(text, '#') == true) return null
+        val name = unquoted(text.substring(token.start, token.end))
+        if (token.kind == Kind.WORD) {
+            // «!» is also the engine's intersection of two ranges: a name like a cell has to be quoted as a sheet's
+            if (CELL_NAME.matches(name)) return null
+            if (tokens.previous(i)?.isMark(text, ':') == true && refPart(name) != null) return null
+        }
+        return name
+    }
+
+    /** «$B$2», «B», «2»: the column letters and the row digits, one of them at least. */
+    private fun refPart(part: String): Pair<String, String>? {
+        val match = CELL.matchEntire(part) ?: return null
+        val letters = match.groupValues[1]
+        val digits = match.groupValues[2]
+        return if (letters.isEmpty() && digits.isEmpty()) null else letters to digits
+    }
+
+    /** «Лист!B2» into «$Лист.B2»: a sheet in Excel's references never moves with a copy, hence «$». */
+    private fun sheetsToEngine(text: String): String {
+        val tokens = scan(text)
+        return buildString {
+            var i = 0
+            while (i < tokens.size) {
+                val name = sheetBefore(text, tokens, i)
+                val after = tokens.getOrNull(i + 2)
+                if (name != null && after != null && (after.kind == Kind.WORD || after.kind == Kind.NUMBER) &&
+                    refPart(text.substring(after.start, after.end)) != null
+                ) {
+                    append('$').append(engineName(name)).append('.')
+                    i += 2
+                } else {
+                    append(text, tokens[i].start, tokens[i].end)
+                    i++
+                }
+            }
+        }
+    }
+
+    /** An engine's reference with its sheet: [sheet] is null for «.B3», the second end of a range. */
+    private class Dotted(val sheet: String?, val cells: String, val next: Int)
+
+    private fun dotted(text: String, tokens: List<Token>, i: Int): Dotted? {
+        val token = tokens[i]
+        if (tokens.getOrNull(i - 1)?.isMark(text, '#') == true) return null
+        val part = text.substring(token.start, token.end)
+        val found = when (token.kind) {
+            Kind.WORD -> {
+                val dot = part.lastIndexOf('.')
+                if (dot < 0 || tokens.next(i)?.isMark(text, '(') == true) return null
+                Dotted(part.substring(0, dot).removePrefix("$").ifEmpty { null }, part.substring(dot + 1), i + 1)
+            }
+            Kind.SHEET -> {
+                val after = tokens.getOrNull(i + 1) ?: return null
+                val rows = tokens.getOrNull(i + 2)
+                when {
+                    after.kind == Kind.WORD && text[after.start] == '.' ->
+                        Dotted(unquoted(part), text.substring(after.start + 1, after.end), i + 2)
+                    // «'Лист'.1:3»
+                    after.isMark(text, '.') && rows?.kind == Kind.NUMBER ->
+                        Dotted(unquoted(part), text.substring(rows.start, rows.end), i + 3)
+                    else -> return null
+                }
+            }
+            else -> return null
+        }
+        val (letters, digits) = refPart(found.cells) ?: return null
+        // A column or a row alone is a reference only as an end of a range
+        if ((letters.isEmpty() || digits.isEmpty()) && tokens.next(found.next - 1)?.isMark(text, ':') != true &&
+            tokens.previous(i)?.isMark(text, ':') != true
+        ) return null
+        return found
+    }
+
+    /** «$Лист.A1:.B3» into «Лист!A1:B3». */
+    private fun sheetsToUser(text: String): String {
+        val tokens = scan(text)
+        return buildString {
+            /** The sheet of the reference just written, while only «:» has followed it. */
+            var sheet: String? = null
+            var i = 0
+            while (i < tokens.size) {
+                val token = tokens[i]
+                val found = dotted(text, tokens, i)
+                val ending = sheet != null && tokens.previous(i)?.isMark(text, ':') == true
+                if (found != null && (found.sheet != null || ending)) {
+                    val name = found.sheet
+                    if (name != null && !(ending && name.equals(sheet, ignoreCase = true))) append(excelName(name)).append('!')
+                    append(found.cells)
+                    sheet = name ?: sheet
+                    i = found.next
+                    continue
+                }
+                if (token.kind != Kind.SPACE && !token.isMark(text, ':')) sheet = null
+                append(text, token.start, token.end)
+                i++
+            }
+        }
+    }
+
+    private fun engineName(sheet: String) = if (ENGINE_PLAIN.matches(sheet) && plain(sheet)) sheet else quoted(sheet)
+
+    private fun excelName(sheet: String) = if (EXCEL_PLAIN.matches(sheet) && plain(sheet)) sheet else quoted(sheet)
+
+    /** Not to be taken for a cell or a constant. */
+    private fun plain(sheet: String) =
+        !CELL_NAME.matches(sheet) && !R1C1.matches(sheet) && byRussian[key(sheet)]?.english !in CONSTANTS && sheet.uppercase() !in CONSTANTS
+
+    private fun quoted(sheet: String) = "'" + sheet.replace("'", "''") + "'"
 
     /** The references of a formula in the order they stand, for colouring. */
     fun ranges(text: CharSequence): List<FormulaRef> {
@@ -162,15 +307,15 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
     private fun endpoint(text: String, tokens: List<Token>, i: Int): Endpoint? {
         val token = tokens.getOrNull(i) ?: return null
         var at = i
-        var sheet: String? = null
-        val separator = tokens.getOrNull(i + 1)
-        if ((token.kind == Kind.WORD || token.kind == Kind.SHEET) && separator != null && separator.isMark(text, '!')) {
-            sheet = unquoted(text.substring(token.start, token.end))
+        var sheet = sheetBefore(text, tokens, i)
+        if (sheet != null) {
             at = i + 2
         } else if (token.kind == Kind.SHEET) {
             sheet = unquoted(text.substring(token.start, token.end))
             at = i + 1
             if (tokens.getOrNull(at)?.let { text[it.start] } != '.') return null
+            // «'Лист'.1»: the dot before digits stands apart
+            if (tokens[at].kind == Kind.MARK) at++
         }
         val cell = tokens.getOrNull(at) ?: return null
         if (cell.kind != Kind.WORD && cell.kind != Kind.NUMBER) return null
@@ -181,10 +326,7 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
             if (dot > 0) sheet = part.substring(0, dot).removePrefix("$")
             part = part.substring(dot + 1)
         }
-        val match = CELL.matchEntire(part) ?: return null
-        val letters = match.groupValues[1]
-        val digits = match.groupValues[2]
-        if (letters.isEmpty() && digits.isEmpty()) return null
+        val (letters, digits) = refPart(part) ?: return null
         val column = if (letters.isEmpty()) null else letters.uppercase().fold(0) { n, c -> n * 26 + (c - 'A' + 1) }
         val row = if (digits.isEmpty()) null else digits.toInt()
         if (column != null && column > MAX_COLUMN || row != null && row !in 1..MAX_ROW) return null
@@ -310,7 +452,14 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
             tokens += Token(kind, i, end, closed)
             i = end
         }
-        fun isWord(c: Char) = c.isLetterOrDigit() || c == '_' || c == '.' || c == '$'
+        // An accent may stand apart from its letter in a sheet's name
+        fun isWord(c: Char) = c.isLetterOrDigit() || c == '_' || c == '.' || c == '$' || c.category in ACCENTS
+        /** The end of a name that stands before «!», or [from]. */
+        fun sheetRun(from: Int): Int {
+            var at = from
+            while (at < length && isWord(text[at])) at++
+            return if (text.getOrNull(at) == '!') at else from
+        }
         /** The end of a quoted part that opens at [from]; a doubled quote stands for itself. */
         fun quoted(from: Int, kind: Kind) {
             val quote = text[from]
@@ -347,6 +496,8 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
                     val error = errorNames.firstOrNull { text.startsWith(it, i, ignoreCase = true) }
                     if (error != null) add(Kind.ERROR, i + error.length) else add(Kind.MARK, i + 1)
                 }
+                // «2024!B2»
+                isWord(c) && sheetRun(i) > i -> add(Kind.WORD, sheetRun(i))
                 c.isDigit() -> {
                     var at = i
                     while (at < length && text[at].isDigit()) at++
@@ -381,6 +532,12 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
         const val MAX_COLUMN = 16_384
         const val MAX_ROW = 1_048_576
         private val CELL = Regex("\\$?([A-Za-z]{0,3})\\$?([0-9]{0,7})")
+        private val CELL_NAME = Regex("[A-Za-z]{1,3}[0-9]+")
+        private val R1C1 = Regex("(?i)R[0-9]*(C[0-9]*)?|C[0-9]*")
+        private val ENGINE_PLAIN = Regex("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*")
+        private val EXCEL_PLAIN = Regex("[\\p{L}_][\\p{L}\\p{M}\\p{N}_.]*")
+        private val ACCENTS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK)
+        private val CONSTANTS = setOf("TRUE", "FALSE")
         private const val BEFORE_ADDRESS = "=+-*/^&(;:<>{|~!.÷×−"
 
         /** Names are matched whatever their case, and «СЧЕТ» is «СЧЁТ». */
