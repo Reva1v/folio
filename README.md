@@ -56,7 +56,7 @@ Editing of Word documents, Excel spreadsheets and slides is written on a separat
 
 You need a phone with Android 12 or newer and a 64-bit ARM processor (`arm64-v8a`).
 
-1. Download `Folio-X.Y.Z.apk` from **[Releases](https://github.com/Reva1v/folio/releases)**. The first release is not published yet; until then, [build from source](#building-from-source).
+1. Download `Folio-X.Y.Z.apk` from **[Releases](https://github.com/Reva1v/folio/releases)**.
 2. Open the file. Android asks you to allow installing apps from this source (the browser or file manager you used); allow it.
 3. On first start, give Folio access to all files. The library needs it to find documents in Downloads, in your folders and in messengers' folders.
 
@@ -64,7 +64,15 @@ A file can also be opened from another app through «Открыть с помо�
 
 ## Updates
 
-Updating from GitHub releases inside the app is being written and will be part of the first release.
+Folio installs new versions from the releases of this repository.
+
+- Once a day, when the library is opened, it asks GitHub for the latest release. The request carries no account, no token and nothing about you or your phone; GitHub sees the network address it comes from, as any site does. The daily check can be turned off in the settings, and «Проверить сейчас» ("Check now") asks at once.
+- A newer version appears as a card in the library and in the settings, with its size and release notes. Nothing is downloaded until you press «Обновить» ("Update"). «Позже» ("Later") hides the card of that version.
+- The download goes on after a break in the connection and when you leave the app.
+- Before installing, Folio checks the file's size and SHA-256 against the release, its package name, that the version is higher, and that it is signed with the same certificate as the installed app.
+- The first time, Android asks you to allow installing apps from Folio and to confirm. The app closes while it is replaced; open it again. Nothing is installed while a file you are editing has unsaved changes.
+
+A build from source is signed with your own key, so the published releases cannot be installed over it.
 
 ## Usage
 
@@ -77,7 +85,7 @@ Files over 2 MB open for reading only in the text editor.
 
 ## Privacy
 
-Documents never leave the phone. The network will be used only by the update check, in a process of its own; the processes that open documents have no network access.
+Documents never leave the phone. Android is told to give network access only to the update process; the processes that open documents are denied it.
 
 ## Building from source
 
@@ -98,7 +106,7 @@ The build also works without the engine: the APK is much smaller and has no exac
 
 ## Architecture
 
-The library and the viewer are Compose screens. LibreOffice runs in a process of its own, so that its crash or lack of memory does not take the app down.
+The library and the viewer are Compose screens. LibreOffice runs in a process of its own, so that its crash or lack of memory does not take the app down. Updates are checked and downloaded in one more process, the only one given the network.
 
 ```mermaid
 flowchart LR
@@ -120,10 +128,10 @@ flowchart LR
 ## Project layout
 
 ```
-app/          the application: library, viewer, data, editing, theme
+app/          the application: library, viewer, data, editing, updates, theme
 exact/        the LibreOffice engine as a module; fetch-payload.ps1 installs its files
-tools/        build.ps1 (one Gradle build at a time), a generator of Russian function names
-specs/        specifications of the viewer, the exact view and editing
+tools/        build.ps1 (one Gradle build at a time), release.ps1 (publishes a release), a generator of Russian function names
+specs/        specifications of the viewer, the exact view, editing and updates
 docs/         plan, research, design sources
 ```
 
