@@ -117,8 +117,8 @@ Files: `edit/slides/`, `strings_edit_slides.xml`. Screens: SlEdit … SlLandKb.
 Files: `edit/create/`, `strings_edit_create.xml`, `assets/edit/new.*`, one call in `library/LibraryScreen.kt` after A5 is
 merged. Screens: LibPlus, LibNew.
 
-- [ ] I1 «+» and the menu. A note works at once.
-- [ ] I2 Empty docx, xlsx, pptx as assets, made by the probe's engine and opened in Microsoft Office on the PC.
+- [x] I1 «+» and the menu (note and text file now; the Office kinds appear with their editors). Not yet seen on a device.
+- [x] I2 Empty docx, xlsx, pptx as assets, made by the probe's engine and opened in Microsoft Office on the PC.
 
 ## J. Finish
 
