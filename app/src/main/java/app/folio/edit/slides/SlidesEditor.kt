@@ -249,11 +249,14 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
     }
 
     fun addSlide(layout: Int) = act { open ->
+        // What was typed goes in first: it is not a part of the new slide, and undo must not take both.
         leaveAll(open)
         val at = open.part
-        open.run(Uno("InsertPage"))
-        open.run(Uno("AssignLayout", mapOf("WhatLayout" to UnoArg.number(layout.toLong()))))
-        open.showPart(at + 1)
+        whole {
+            open.run(Uno("InsertPage"))
+            open.run(Uno("AssignLayout", mapOf("WhatLayout" to UnoArg.number(layout.toLong()))))
+            open.showPart(at + 1)
+        }
     }
 
     fun duplicateSlide() = act { open ->
@@ -299,10 +302,13 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
     fun copyObject() = act { open ->
         val from = open.target ?: return@act
         if (open.cursor != null) return@act
-        open.run(Uno("Copy"))
-        // The copy comes to the same place, where it cannot be told from the original.
-        open.run(Uno("Paste"))
-        transform(open, "TransformPosX" to from.area.left + COPY_SHIFT, "TransformPosY" to from.area.top + COPY_SHIFT)
+        // One undo takes the copy away whole: unmoved it would lie hidden on its original.
+        whole {
+            open.run(Uno("Copy"))
+            // The copy comes to the same place, where it cannot be told from the original.
+            open.run(Uno("Paste"))
+            transform(open, "TransformPosX" to from.area.left + COPY_SHIFT, "TransformPosY" to from.area.top + COPY_SHIFT)
+        }
     }
 
     fun deleteObject() = act { open ->
@@ -336,8 +342,10 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
             }
             act {
                 leaveAll(it)
-                it.run(Uno("InsertGraphic", mapOf("FileName" to UnoArg.text(Uri.fromFile(picture).toString()))))
-                makeRoomAround(it)
+                whole {
+                    it.run(Uno("InsertGraphic", mapOf("FileName" to UnoArg.text(Uri.fromFile(picture).toString()))))
+                    makeRoomAround(it)
+                }
             }
         }
     }
