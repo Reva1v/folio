@@ -47,6 +47,9 @@ internal class Sheet(val canvas: OfficeCanvasState) {
     var cursor by mutableStateOf(Block(0, 0, 0, 0))
         private set
 
+    /** The range as the engine last named it: indices do not move with the zoom, as its areas do. */
+    private var named: Block? = null
+
     /** The cursor as the engine last told it, for when a tap turned out to hit an object. */
     private var engineCursor = Block(0, 0, 0, 0)
 
@@ -252,7 +255,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
 
     fun on(event: OfficeEvent) {
         when (event) {
-            is OfficeEvent.Cell -> if (':' !in event.address) onCursor(event.address, event.area)
+            is OfficeEvent.Cell -> if (':' in event.address) onNamed(event.address) else onCursor(event.address, event.area)
             is OfficeEvent.CellRange -> onRange(event.area)
             is OfficeEvent.Object -> if (event.area != null && !held) {
                 cursor = engineCursor
@@ -289,11 +292,12 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         val (column, row) = Cells.parse(address) ?: return
         var right = column
         var bottom = row
-        // A merged cell is as large as its cursor.
+        // A merged cell is as large as its cursor. By the size alone: the place may be of the zoom before.
         val now = measure()
         if (now != null) {
-            right = maxOf(column, now.columns.at(area.right - MERGE_SLACK))
-            bottom = maxOf(row, now.rows.at(area.bottom - MERGE_SLACK))
+            val slack = SLACK_PIXELS / pixelsPerTwip(canvas.view.level)
+            right = across(now.columns, column, area.width - slack)
+            bottom = across(now.rows, row, area.height - slack)
         }
         cursor = Block(column, row, right, bottom)
         engineCursor = cursor
@@ -303,15 +307,37 @@ internal class Sheet(val canvas: OfficeCanvasState) {
     private fun onRange(area: IntRect?) {
         if (held) return
         val now = measure()
-        range = if (area == null || now == null) {
-            null
-        } else {
-            Block(
-                now.columns.at(area.left + MERGE_SLACK), now.rows.at(area.top + MERGE_SLACK),
-                now.columns.at(area.right - MERGE_SLACK), now.rows.at(area.bottom - MERGE_SLACK),
+        range = when {
+            area == null -> null
+            named != null -> named
+            now == null -> null
+            else -> Block(
+                now.columns.at(area.left + EDGE_SLACK), now.rows.at(area.top + EDGE_SLACK),
+                now.columns.at(area.right - EDGE_SLACK), now.rows.at(area.bottom - EDGE_SLACK),
             )
         }
         report()
+    }
+
+    /** The last of the visible ones from [first] that together are not longer than [length] twips. */
+    private fun across(axis: Axis, first: Int, length: Double): Int {
+        var last = first
+        while (axis.end(last) - axis.begin(first) < length) {
+            val next = axis.next(last, 1)
+            if (next == last) break
+            last = next
+        }
+        return last
+    }
+
+    private fun onNamed(address: String) {
+        if (held) return
+        named = Block.parse(address) ?: return
+        // The name of a new range may come after its area. A merged cell has a name of this kind too, but no area.
+        if (range != null) {
+            range = named
+            report()
+        }
     }
 
     private fun report() {
@@ -401,6 +427,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
     fun select(block: Block) {
         cursor = Block(block.left, block.top, block.left, block.top)
         range = if (block.single) null else block
+        named = range
         report()
         send(block)
     }
@@ -416,6 +443,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         val row = rowAt(screen.y)
         cursor = Block(column, row, column, row)
         range = null
+        named = null
         report()
         canvas.tap(androidx.compose.ui.unit.IntOffset(x.toInt().coerceAtLeast(0), y.toInt().coerceAtLeast(0)), 1)
     }
@@ -426,6 +454,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
     fun turned() {
         geometry = null
         measured++
+        named = null
         addressed = null
         sum = null
         average = null
@@ -450,7 +479,10 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         const val MOST_FROZEN = .6f
 
         /** The engine's areas end a twip or two before the next cell. */
-        const val MERGE_SLACK = 4.0
+        const val EDGE_SLACK = 4.0
+
+        /** How far two zooms may differ in the size of one cell. */
+        const val SLACK_PIXELS = 2.5
 
         const val COUNT_MOST = 200_000L
         const val COUNT_AFTER = 200L
