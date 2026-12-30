@@ -458,7 +458,7 @@
     switch (word) {
       case "password":
         return [
-          "This PDF needs a password",
+          "PDF с паролем",
           "The simple view, which this phone gets for PDFs, can't open a PDF that needs one."
         ];
       case "not-pdf":
@@ -469,13 +469,13 @@
         ];
       case "damaged":
         return [
-          "This PDF could not be read",
+          "PDF не удалось прочитать",
           "It may be damaged, or made in a way the simple view can't draw."
         ];
       case "unreadable":
         return [
-          "This PDF could not be read",
-          "Gander could not read the file it was given. Opening it again usually settles this."
+          "PDF не удалось прочитать",
+          "Попробуй открыть файл ещё раз."
         ];
       default:
         return ["Could not render this PDF", "Its renderer stopped."];

@@ -89,3 +89,12 @@ name closes a stage.
 - Stage 10: engines chosen (LibreOffice live editing for Office, PdfBox-Android for PDF, Compose for text), work goes in waves by
   `specs/003-editing/tasks.md` on `feat/editing`; defaults of the plan taken: one APK with the engine, "Править копию" first for
   complex files, old formats saved as they are. Worktree:
+
+## State on 2026-12-30, 23:00
+
+- Seen on the owner's S23+ and good: flings that add up, scroll handle, one page in the middle, page strip, find in a
+  300-page PDF, resume, search screen with the keyboard, «Точный» for docx, damaged PDF, xlsx with a password (the
+  card), old doc, file sheet.
+- Not seen: page grid by pinch (adb has one finger), opening from Telegram, rename, trash, print, tab animation.
+- Editing wave 1 runs in parallel: A `feat/editing`, B `feat/edit-text`, C `feat/edit-engine`, D `feat/edit-pdf`.
+  Builds go one at a time through `tools/build.ps1`.

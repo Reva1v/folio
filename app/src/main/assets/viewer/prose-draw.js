@@ -545,7 +545,7 @@ function vwProsePicture(prose, bytes, width, height, alt) {
   if (!type) {
     var box = document.createElement("span");
     box.className = "vw-nopicture";
-    box.textContent = "A picture in a format that cannot be shown here";
+    box.textContent = "Формат картинки не поддерживается";
     if (width > 24) box.style.width = vwProsePt(width);
     if (bytes && vwProseMetafileKind(bytes)) return vwProseMetafile(bytes, width, height, alt, box);
     return box;
