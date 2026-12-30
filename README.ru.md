@@ -14,6 +14,7 @@ PDF, Word, Excel, PowerPoint, Markdown и текстовые файлы откр
 ![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&logoColor=white)
+[![Лицензия](https://img.shields.io/badge/%D0%9B%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-blue)](LICENSE)
 
 </div>
 
@@ -149,6 +150,8 @@ docs/         план, исследование, исходники дизай�
 - [`CLAUDE.md`](CLAUDE.md) — правила работы с кодом
 
 ## Благодарности и лицензии
+
+Сам Folio распространяется по лицензии [MIT](LICENSE). Части, перечисленные ниже, сохраняют собственные лицензии.
 
 | Проект | Для чего | Лицензия |
 |---|---|---|
