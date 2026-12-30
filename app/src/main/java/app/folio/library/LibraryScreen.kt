@@ -67,6 +67,7 @@ import app.folio.data.Category
 import app.folio.data.DocFile
 import app.folio.data.Settings
 import app.folio.data.Sort
+import app.folio.edit.RecoveryOffer
 import app.folio.ui.Backdrop
 import app.folio.ui.Chip
 import app.folio.ui.Folio
@@ -143,6 +144,7 @@ fun LibraryScreen(
             onRename = { name, failed -> model.rename(file, name, failed) }, onDelete = { failed -> model.trash(file, failed) },
         )
     }
+    RecoveryOffer()
 }
 
 @Composable
