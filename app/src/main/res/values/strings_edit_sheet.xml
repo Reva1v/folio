@@ -55,7 +55,9 @@
     <string name="sheet_filled">Заполнено ячеек: %d</string>
     <string name="sheet_sum">Сумма %s</string>
     <string name="sheet_average">Среднее %1$s · Чисел %2$d</string>
+    <string name="sheet_average_only">Среднее %s</string>
     <string name="sheet_add">Добавить лист</string>
+    <string name="sheet_go_to">Перейти на лист «%s»</string>
     <string name="sheet_new_name">Лист %d</string>
     <string name="sheet_tabs">Листы</string>
     <string name="sheet_sort_menu">Сортировка и фильтр</string>

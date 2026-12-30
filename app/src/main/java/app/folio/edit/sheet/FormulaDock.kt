@@ -3,6 +3,20 @@
 package app.folio.edit.sheet
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -62,15 +76,19 @@ import app.folio.ui.glass
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 
+/** How wide the keypad or the panel is when it stands at the side of a screen on its side. */
+internal val SIDE_WIDTH = 316.dp
+
 /**
  * What stands at the bottom of the Excel editor, a whole `Editor.Tools()`: the explanation of an error, the formula bar
- * with hints and suggestions, and the keypad in the keyboard's place. [below] goes into the bar's card, for the tools
- * and the sheet tabs.
+ * with hints and suggestions, and the keypad or [other] in the keyboard's place; on a screen on its [side] they stand
+ * beside the bar, and only the bar counts as the height. [tail] ends the bar while nothing is typed, [below] goes into
+ * the bar's card, for the tools and the sheet tabs.
  */
 @Composable
 fun FormulaDock(
     bar: FormulaBar, modifier: Modifier = Modifier, other: (@Composable ColumnScope.() -> Unit)? = null,
-    below: @Composable ColumnScope.() -> Unit = {},
+    side: Boolean = false, tail: @Composable RowScope.() -> Unit = {}, below: @Composable ColumnScope.() -> Unit = {},
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val keypad = bar.editing && bar.numberPad
@@ -80,19 +98,46 @@ fun FormulaDock(
     } else {
         other
     }
-    ToolDock(modifier, panel) {
+    val bars: @Composable ColumnScope.() -> Unit = {
         if (other == null) bar.error?.let { ErrorCard(it) { bar.start() } }
         Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp))) {
             if (bar.editing) Hint(bar)
-            BarRow(bar)
+            BarRow(bar, tail)
             if (bar.editing) Suggestions(bar)
             below()
+        }
+    }
+    if (!side || panel == null) {
+        ToolDock(modifier, panel, bars)
+        return
+    }
+    val tall = if (keypad) KEYPAD_HEIGHT else PANEL_HEIGHT
+    val ground = if (keypad) Folio.keyboard else Folio.sheet
+    Layout(
+        {
+            ToolDock(bars = bars)
+            val shape = RoundedCornerShape(topStart = 22.dp)
+            Column(
+                Modifier.clip(shape).background(ground).border(1.dp, Folio.line, shape).navigationBarsPadding()
+                    .height(tall).padding(start = 3.dp, end = 3.dp, top = 8.dp),
+                content = panel,
+            )
+        },
+        modifier,
+    ) { measurables, constraints ->
+        val width = SIDE_WIDTH.roundToPx().coerceAtMost(constraints.maxWidth / 2)
+        val dock = measurables[0].measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth - width))
+        val stands = measurables[1].measure(Constraints.fixedWidth(width))
+        // The panel rises above what the bar takes, over the room left to the right of the sheet.
+        layout(constraints.maxWidth, dock.height) {
+            dock.place(0, 0)
+            stands.place(constraints.maxWidth - width, dock.height - stands.height)
         }
     }
 }
 
 @Composable
-private fun BarRow(bar: FormulaBar) = Row(
+private fun BarRow(bar: FormulaBar, tail: @Composable RowScope.() -> Unit) = Row(
     Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
     Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
 ) {
@@ -122,6 +167,7 @@ private fun BarRow(bar: FormulaBar) = Row(
         bar.summary?.let {
             Text(it, Modifier.padding(end = 8.dp), Folio.text, style = Type.small, textAlign = TextAlign.End)
         }
+        tail()
     }
 }
 
@@ -135,11 +181,8 @@ private fun Typing(bar: FormulaBar, style: androidx.compose.ui.text.TextStyle, m
         OutputTransformation {
             bar.formulas.ranges(asCharSequence()).forEachIndexed { i, reference ->
                 val colour = EditTokens.ranges[i % EditTokens.ranges.size]
-                val look = if (light) {
-                    SpanStyle(color = colour, background = colour.copy(alpha = .14f), fontWeight = FontWeight.SemiBold)
-                } else {
-                    SpanStyle(color = Color.White, background = colour, fontWeight = FontWeight.SemiBold)
-                }
+                // The ground behind them is drawn by the field, rounded as in the design.
+                val look = SpanStyle(color = if (light) colour else Color.White, fontWeight = FontWeight.SemiBold)
                 addStyle(look, reference.start, reference.end)
             }
         }
@@ -162,16 +205,47 @@ private fun Typing(bar: FormulaBar, style: androidx.compose.ui.text.TextStyle, m
             keyboard?.show()
         }
     }
+    var laid by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
+    val scroll = rememberScrollState()
     // With the keypad the field keeps its cursor and the system keyboard is never asked for
     InterceptPlatformTextInput({ request, next -> if (keypad) awaitCancellation() else next.startInputMethod(request) }) {
         BasicTextField(
             bar.input, modifier.focusRequester(focus), textStyle = style, inputTransformation = enter,
             outputTransformation = colouring, lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = !bar.formulas.isFormula(bar.input.text), showKeyboardOnFocus = !keypad),
-            cursorBrush = SolidColor(Folio.accentText),
+            cursorBrush = SolidColor(Folio.accentText), scrollState = scroll, onTextLayout = { laid = it },
+            decorator = { field ->
+                Box(Modifier.drawBehind { grounds(bar, laid?.invoke(), scroll.value, light) }) { field() }
+            },
         )
     }
 }
+
+/** The rounded grounds of the references, under their letters. */
+private fun DrawScope.grounds(bar: FormulaBar, laid: TextLayoutResult?, scrolled: Int, light: Boolean) {
+    val result = laid ?: return
+    val length = result.layoutInput.text.length
+    val aside = 2.dp.toPx()
+    val round = CornerRadius(5.dp.toPx())
+    clipRect(-aside, 0f, size.width + aside, size.height) {
+        bar.ranges.forEachIndexed { i, reference ->
+            if (reference.end > length || reference.start >= reference.end) return@forEachIndexed
+            val colour = EditTokens.ranges[i % EditTokens.ranges.size].let { if (light) it.copy(alpha = .14f) else it }
+            for (line in result.getLineForOffset(reference.start)..result.getLineForOffset(reference.end - 1)) {
+                val from = maxOf(reference.start, result.getLineStart(line))
+                val to = minOf(reference.end, result.getLineEnd(line))
+                val left = result.getHorizontalPosition(from, usePrimaryDirection = true)
+                val right = if (to == result.getLineEnd(line)) result.getLineRight(line)
+                else result.getHorizontalPosition(to, usePrimaryDirection = true)
+                val top = result.getLineTop(line) - scrolled
+                drawRoundRect(colour, Offset(left - aside, top), Size(right - left + 2 * aside, result.getLineBottom(line) - result.getLineTop(line)), round)
+            }
+        }
+    }
+}
+
+private val KEYPAD_HEIGHT = 250.dp
+private val PANEL_HEIGHT = 300.dp
 
 /** «СУММ(число1; число2; …) складывает числа» for the function around the cursor. */
 @Composable

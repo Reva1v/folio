@@ -1,6 +1,10 @@
 package app.folio.edit.sheet
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -41,20 +45,31 @@ internal fun SheetTools(editor: SheetEditor) {
     val sheet = editor.sheet
     val ui = editor.ui
     val sum = sheet.sum?.let { stringResource(R.string.sheet_sum, readable(it)) }
-    val average = sheet.average?.let { stringResource(R.string.sheet_average, readable(it), sheet.numbers) }
-    val summary = if (sheet.ranged && sum != null && sheet.numbers > 0) listOfNotNull(sum, average).joinToString("\n") else null
-    SideEffect { bar.summary = summary }
+    // A range too large to count its numbers shows the two the engine gives.
+    val average = sheet.average?.let {
+        if (sheet.numbers > 0) stringResource(R.string.sheet_average, readable(it), sheet.numbers)
+        else stringResource(R.string.sheet_average_only, readable(it))
+    }
+    val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val lines = if (land) "  ·  " else "\n"
+    val summary = if (sheet.ranged && average != null) listOfNotNull(sum, average).joinToString(lines) else null
+    val beside = land && (bar.editing && bar.numberPad || ui.format && !bar.editing)
+    SideEffect {
+        bar.summary = summary
+        ui.sidePanel = beside
+    }
     val panel: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? =
         if (ui.format && !bar.editing) {
             { FormatPanel(editor) }
         } else {
             null
         }
-    FormulaDock(bar, other = panel) {
+    // On a screen on its side the tools and the sheet's name end the bar, and only a typed formula brings the tabs.
+    FormulaDock(bar, other = panel, side = land, tail = { if (land && panel == null) Short(editor) }) {
         if (panel == null) {
-            if (!bar.editing) Tools(editor)
+            if (!bar.editing && !land) Tools(editor)
             // While a formula is typed, another sheet may be gone to for its cells.
-            if (!bar.editing || bar.formulas.isFormula(bar.input.text)) Tabs(editor)
+            if (!bar.editing && !land || bar.editing && bar.formulas.isFormula(bar.input.text)) Tabs(editor)
         }
     }
     SheetMenus(editor)
@@ -65,28 +80,41 @@ private fun Line() = Box(Modifier.fillMaxWidth().height(1.dp).background(Folio.l
 
 @Composable
 private fun Tools(editor: SheetEditor) {
-    val ui = editor.ui
     Line()
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        val each = Modifier.weight(1f).height(56.dp)
-        ToolButton(stringResource(R.string.sheet_tool_format), each, Icons.Fill, caption = true) {
-            ui.context = false
-            ui.fill = false
-            ui.format = true
-        }
-        ToolButton(stringResource(R.string.sheet_tool_insert), each, Icons.RowAdd, caption = true) {
-            ui.context = false
-            ui.menu = SheetMenu.INSERT
-        }
-        ToolButton(stringResource(R.string.sheet_tool_sum), each, Icons.Sigma, caption = true) { editor.autoSum() }
-        ToolButton(stringResource(R.string.sheet_tool_fill), each, Icons.FillDown, caption = true, on = ui.fill) {
-            ui.context = false
-            ui.fill = !ui.fill
-        }
-        ToolButton(stringResource(R.string.sheet_tool_filter), each, Icons.Filter, caption = true) {
-            ui.context = false
-            ui.menu = SheetMenu.SORT
-        }
+        ToolRow(editor, Modifier.weight(1f).height(56.dp), caption = true)
+    }
+}
+
+/** The sheet's name with its actions and the tools as icons, at the end of the bar of a screen on its side. */
+@Composable
+private fun Short(editor: SheetEditor) {
+    val canvas = editor.canvas ?: return
+    val name = canvas.parts.getOrNull(canvas.part)?.name ?: return
+    Box(Modifier.widthIn(max = 160.dp)) { Tab(name, on = false, up = true) { editor.openTab() } }
+    ToolRow(editor, Modifier.size(48.dp), caption = false)
+}
+
+@Composable
+private fun ToolRow(editor: SheetEditor, each: Modifier, caption: Boolean) {
+    val ui = editor.ui
+    ToolButton(stringResource(R.string.sheet_tool_format), each, Icons.Fill, caption = caption) {
+        ui.context = false
+        ui.fill = false
+        ui.format = true
+    }
+    ToolButton(stringResource(R.string.sheet_tool_insert), each, Icons.RowAdd, caption = caption) {
+        ui.context = false
+        ui.menu = SheetMenu.INSERT
+    }
+    ToolButton(stringResource(R.string.sheet_tool_sum), each, Icons.Sigma, caption = caption) { editor.autoSum() }
+    ToolButton(stringResource(R.string.sheet_tool_fill), each, Icons.FillDown, caption = caption, on = ui.fill) {
+        ui.context = false
+        ui.fill = !ui.fill
+    }
+    ToolButton(stringResource(R.string.sheet_tool_filter), each, Icons.Filter, caption = caption) {
+        ui.context = false
+        ui.menu = SheetMenu.SORT
     }
 }
 
@@ -112,7 +140,7 @@ private fun Tabs(editor: SheetEditor) {
 
 /** The chip of a sheet; the one on screen shows that it opens its actions. */
 @Composable
-private fun Tab(name: String, on: Boolean, onClick: () -> Unit) {
+private fun Tab(name: String, on: Boolean, up: Boolean = on, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     val ink = if (on) Folio.onAccent else Folio.text
     Box(
@@ -124,8 +152,11 @@ private fun Tab(name: String, on: Boolean, onClick: () -> Unit) {
                 .border(1.dp, if (on) Color.Transparent else Folio.line, shape).padding(horizontal = 14.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
-            Text(name, color = ink, style = Type.body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
-            if (on) Icon(Icons.Up, null, Modifier.size(16.dp), ink)
+            Text(
+                name, Modifier.weight(1f, fill = false), ink, style = Type.body,
+                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (up) Icon(Icons.Up, null, Modifier.size(16.dp), ink)
         }
     }
 }

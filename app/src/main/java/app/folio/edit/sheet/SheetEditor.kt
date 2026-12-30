@@ -306,7 +306,7 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             PaddingValues(
                 start = room.calculateStartPadding(direction) + heads.row.toDp(),
                 top = room.calculateTopPadding() + heads.column.toDp(),
-                end = room.calculateEndPadding(direction),
+                end = room.calculateEndPadding(direction) + if (ui.sidePanel) SIDE_WIDTH + 8.dp else 0.dp,
                 bottom = room.calculateBottomPadding(),
             )
         }
@@ -319,10 +319,11 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             }
             headsWere[0] = heads.row
         }
-        // What is being typed stays on the screen, also when the keyboard comes over it.
+        // The cell that is typed in or formatted stays on the screen when the keyboard or a panel comes over it.
         val bar = bar
-        LaunchedEffect(canvas, bar?.editing, padded.calculateBottomPadding()) {
-            if (bar == null) return@LaunchedEffect
+        LaunchedEffect(canvas, bar?.editing, ui.format, padded.calculateBottomPadding(), ui.sidePanel) {
+            // A finger may have scrolled elsewhere: only input and formatting bring the cell back.
+            if (bar == null || !bar.editing && !ui.format) return@LaunchedEffect
             val area = sheet.area(sheet.cursor) ?: return@LaunchedEffect
             val frozen = sheet.frozen()
             with(density) {
