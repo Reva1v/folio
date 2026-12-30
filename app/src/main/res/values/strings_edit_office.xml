@@ -23,6 +23,9 @@
     <string name="office_pivot">Сводные таблицы</string>
     <string name="office_slicers">Срезы</string>
     <string name="office_sparklines">Спарклайны</string>
+    <string name="office_charts">Оформление диаграмм</string>
+    <string name="office_threads">Обсуждения в комментариях</string>
+    <string name="office_picture_lost">Картинка не добавлена: редактор запустился заново. Вставьте её ещё раз</string>
     <string name="office_macros">Макросы</string>
     <string name="office_activex">Элементы ActiveX</string>
     <string name="office_video">Видео и звук</string>

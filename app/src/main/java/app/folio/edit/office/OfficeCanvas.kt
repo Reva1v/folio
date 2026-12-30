@@ -181,7 +181,7 @@ internal fun DrawScope.document(canvas: OfficeCanvasState, night: Boolean, caret
     // The highlight keeps the letters readable: darkens a light sheet, lightens a dark one.
     val mark = if (night) EditTokens.selectionNight else EditTokens.selection
     val blend = if (night) BlendMode.Screen else BlendMode.Multiply
-    val selection = canvas.selection
+    val selection = if (canvas.unmarked) TextSelection.None else canvas.selection
     // A spreadsheet that draws its own outline washes the selected cells itself.
     for (area in if (canvas.kind == OfficeKind.SHEET && !canvas.drawsCell) emptyList() else selection.areas) {
         val box = canvas.toScreen(area)
@@ -201,7 +201,7 @@ internal fun DrawScope.document(canvas: OfficeCanvasState, night: Boolean, caret
     }
 
     val cursor = canvas.cursor
-    if (cursor != null && caret && selection.isEmpty) {
+    if (cursor != null && caret && !canvas.unmarked && selection.isEmpty) {
         val box = canvas.toScreen(cursor)
         drawLine(EditTokens.caret, box.topLeft, Offset(box.left, box.bottom), EditSizes.caret.toPx())
     }

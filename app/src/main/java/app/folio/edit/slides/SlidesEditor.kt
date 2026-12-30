@@ -19,6 +19,7 @@ import app.folio.edit.office.OfficeCanvasState
 import app.folio.edit.office.OfficeEditor
 import app.folio.edit.office.OfficeGestures
 import app.folio.edit.office.OfficeTouch
+import app.folio.edit.office.lostPicture
 import app.folio.exact.edit.OfficeEvent
 import app.folio.exact.edit.OfficeException
 import app.folio.exact.edit.OfficeKey
@@ -333,9 +334,11 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
 
     fun insertPicture() {
         val open = canvas ?: return
-        open.scope.launch {
+        // Not the canvas's scope: it is cancelled when the engine dies under the picker, and nothing would be said.
+        host.scope.launch {
             val picked = host.pickImage() ?: return@launch
             val picture = uprightPicture(picked)
+            if (open.lostPicture(context)) return@launch
             if (picture == null) {
                 state.say(context.getString(R.string.slides_no_picture))
                 return@launch

@@ -377,7 +377,8 @@ line endings are kept line by line. Preview of Markdown is the existing web view
 ## Checks before editing (`Precheck`, in F, G, H; helper `ZipParts` in A)
 
 By names in the package: `diagrams/` SmartArt, `embeddings/` in slides, `pivotTables/`, `slicers/`, `vbaProject.bin`,
-`activeX/`, `media/` video, `_xmlsignatures/`, `extLst` with sparklines. Counted, not parsed, under 100 ms.
+`activeX/`, `media/` video, `_xmlsignatures/`, `extLst` with sparklines, `xl/charts/`, `xl/threadedComments/`; in slides
+`p14:section` (sections) and `a:tableStyleId` (table styles). Counted, not parsed, under 100 ms.
 
 ## Risks
 
@@ -409,6 +410,14 @@ owner (after wave 2: adds it itself, one line).
 | Slides | `InsertPage`, `DuplicatePage`, `DeletePage`, `NotesMode` and back with `setMode(0)`; order: `setPart(the slide)`, then `moveSelectedParts(position)`: the current slide always moves too; undone by `Undo`; `AssignLayout` {WhatLayout: long 0 title, 1 title and content, 3 two contents, 19 title only, 20 blank}. Notes: `OfficeSession.notes`/`setNotes` (`exact/probe/notes.py`); `presentation()` has them without line breaks |
 | Objects | `Text?CreateDirectly:bool=true`, `Line?CreateDirectly:bool=true`, `BasicShapes.rectangle`, `BasicShapes.ellipse`, `ArrowShapes.right-arrow` with {CreateDirectly: "true"}; `FillColor`, `XLineColor` {same name: long, -1 none}; `Forward`, `Backward`, `BringToFront`, `SendToBack`, `Grow`, `Shrink`, `Copy`, `Paste` (at the same place) |
 | Moving objects | drag: `setGraphicSelection(0, from)`, `(1, to)`, a handle of the frame resizes. Exact: `TransformDialog` {TransformPosX, TransformPosY} or with {TransformWidth, TransformHeight}, twips; turning alone: {TransformRotationDeltaAngle: 1/100 degree, TransformRotationX, TransformRotationY}. Never all together |
+
+Search (probe, 369 pages): a «find all» is one piece of work that nothing can stop, 27 000 finds took 27 s; one find takes
+7 ms (common letters) to 60 ms (a word met once). `SearchStartPointX/Y` is passed over while something is selected:
+send `GoToStartOfDoc` first. A search from a start point does not go round to the start of the document. Replace all of
+about 90 000 places leaves no undo step and empties the undo list. A text export (`saveAs` «txt») of a document that
+ends with a table never ends.
+
+Speaker notes: emptying the box makes no undo step, see `clearNotes` in `OpenDocument`.
 
 All of them were run once more in package C and their effect seen in the undo list or in the state. `Forward` and
 `BringToFront` were run on an object that was already on top. Also in the catalogue: `SubScript`, `SuperScript`,
