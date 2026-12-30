@@ -1,6 +1,7 @@
 package app.folio.edit.pdf
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -144,8 +145,12 @@ private fun PdfMark.moved(dx: Float, dy: Float, shape: PageShape): PdfMark = whe
 /** Carries a box, a note or a signature with the finger. [from] is where the finger took it. */
 internal class Move(private val editor: PdfEditor, private val mark: PdfMark, private val from: Place) : DragHandler {
     private var moved: PdfMark? = null
+    private val began = editor.onScreen(from)
+    private val slop = 8 * editor.context.resources.displayMetrics.density
 
     override fun move(at: Offset) {
+        // A tap that trembles moves nothing
+        if (moved == null && began != null && (at - began).getDistance() < slop) return
         val to = editor.place(at, from.index) ?: return
         editor.finishTyping()
         editor.selected = mark.id
@@ -154,7 +159,13 @@ internal class Move(private val editor: PdfEditor, private val mark: PdfMark, pr
     }
 
     override fun end() {
-        moved?.let { editor.change(ChangeMark(it)) }
+        val now = moved
+        if (now != null) {
+            editor.change(ChangeMark(now))
+        } else if (editor.selected == mark.id && mark !is Signature) {
+            // The frame takes the finger before the page does: its tap is the second one on the words
+            editor.startTyping(mark.id)
+        }
         editor.live = null
     }
 
@@ -334,7 +345,8 @@ internal fun NoteCard(editor: PdfEditor, mark: Note, page: OnScreen, width: Int,
                 )
             }
             .wrapContentSize(Alignment.TopStart, unbounded = true)
-            .width(220.dp).shadow(6.dp, shape).clip(shape).background(EditTokens.note).padding(12.dp),
+            .width(220.dp).shadow(6.dp, shape).clip(shape).background(EditTokens.note)
+            .clickable { if (!typing) editor.startTyping(mark.id) }.padding(12.dp),
     ) {
         val hint = stringResource(R.string.pdf_note_hint)
         if (typing) {

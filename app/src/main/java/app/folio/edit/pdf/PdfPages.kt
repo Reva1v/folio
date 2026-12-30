@@ -265,6 +265,8 @@ internal fun PageGrid(editor: PdfEditor, room: PaddingValues) {
             GridCells.Fixed(3), Modifier.fillMaxSize(), grid,
             PaddingValues(start = 12.dp, end = 12.dp, top = room.calculateTopPadding() + 4.dp, bottom = room.calculateBottomPadding() + 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            // Or the finger that carries a page would scroll the grid instead
+            userScrollEnabled = lifted == null,
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(stringResource(R.string.pdf_pages_hint), Modifier.padding(horizontal = 6.dp), Folio.textDim, style = Type.body)

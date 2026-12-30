@@ -20,6 +20,7 @@ import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
 import com.tom_roush.pdfbox.util.Matrix
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.util.Calendar
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.UUID
@@ -138,6 +139,7 @@ class PdfWriter(private val font: ByteArray) {
                 } else {
                     // A full save cuts the font down by itself, an appended one has to be asked
                     write.subsetFont()
+                    write.date()
                     write.changed.forEach { it.isNeedToBeUpdated = true }
                     target.outputStream().buffered().use { document.saveIncremental(it, write.changed) }
                 }
@@ -261,6 +263,19 @@ class PdfWriter(private val font: ByteArray) {
 
         fun subsetFont() {
             loaded?.takeIf { it.willBeSubset() }?.subset()
+        }
+
+        /**
+         * The date of the change, as a new object. It is also what keeps an appended save sound: PdfBox takes the
+         * trailer's /Size from the highest number it writes, which without a new object is too small for the file.
+         */
+        fun date() {
+            val trailer = document.document.trailer
+            val old = trailer.getDictionaryObject(COSName.INFO) as? COSDictionary
+            val info = if (old == null) COSDictionary() else COSDictionary(old)
+            info.setDate(COSName.getPDFName("ModDate"), Calendar.getInstance())
+            trailer.setItem(COSName.INFO, info)
+            changed.add(info)
         }
 
         fun moveNote(dict: COSDictionary, note: Note, shape: PageShape, turn: Int) {

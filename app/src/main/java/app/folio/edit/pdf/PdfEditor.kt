@@ -315,6 +315,14 @@ internal class PdfEditor(val host: EditHost) : Editor {
         return place(at, index)
     }
 
+    /** Where a place is on the screen now. */
+    fun onScreen(place: Place): Offset? {
+        val pages = view ?: return null
+        val scale = pages.scale(place.index)
+        val seen = place.point.turned(place.shape.width, place.shape.height, place.ref.turn)
+        return Offset(seen.x * scale - pages.x, pages.top(place.index) + seen.y * scale - pages.y)
+    }
+
     /** The same place as the engine that shows the page counts it. */
     fun onShown(place: Place): PointF {
         val seen = place.point.turned(place.shape.width, place.shape.height, place.ref.turn)
