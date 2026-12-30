@@ -116,3 +116,13 @@ name closes a stage.
 - Also good: eraser, form fields and check boxes, a password PDF offers a copy only.
 - Not seen: moving pages, two fingers while drawing, saving into another
   app's file, conflict and low space sheets, the formula bar.
+
+## State on 2026-12-31, 00:25
+
+- Gate C5 passed on the S23+. Key to tile, median / p95 in ms: docx 21 / 26, xlsx 15 / 18, pptx 14 / 17. Opening 0.7-0.9 s, the first
+  document after a start 1.9 s; saving 62-160 ms; engine 109-242 MB PSS; alive after five minutes in the background.
+- The lost letter: on Android Word keeps typed letters in a buffer for up to 20 ms, which save, paste and commands did not read. Fixed in
+  `OpenDocument.kt`; 40 checks of 20 rounds each, none wrong (before the fix 20 of 20 were).
+- The canvas (E, debug build 1c541d2) seen on the phone: docx, xlsx and pptx are edited and saved. Microsoft Word shows the same 84
+  pages, tables, fonts and margins before and after; Excel keeps the formulas. The saved pptx was not opened in PowerPoint yet.
+- Next: E finishes, then F, G and H in parallel, then J.
