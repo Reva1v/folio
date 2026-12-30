@@ -64,11 +64,11 @@ as described in `plan.md`. Screens: PdfEdit … PdfPagesDel.
 - [x] D1 `PdfModel`, operations, undo; the overlay on `PagesState`; one finger draws, two scroll.
 - [x] D2 Marker, underline, strike-out by text; pen with three widths; eraser.
 - [x] D3 `PdfWriter`: marks with appearances, incremental saving, own font. Then «Сохранить» works: show it to the owner.
-- [ ] D4 Signature: drawing, keeping, placing, moving, resizing.
-- [ ] D5 Text box, note.
-- [ ] D6 Form fields and check boxes, moving to the next field from the keyboard.
-- [ ] D7 Pages: turn, delete, reorder, add from a file, save apart; the viewer reopens the result.
-- [ ] D8 Marks already in the file: read, erase. Signed and encrypted files: warning, copy only.
+- [x] D4 Signature: drawing, keeping, placing, moving, resizing.
+- [x] D5 Text box, note.
+- [x] D6 Form fields and check boxes, moving to the next field from the keyboard.
+- [x] D7 Pages: turn, delete, reorder, add from a file, save apart; the viewer reopens the result.
+- [x] D8 Marks already in the file: read, erase. Signed and encrypted files: warning, copy only.
 
 ## E. Office canvas
 
