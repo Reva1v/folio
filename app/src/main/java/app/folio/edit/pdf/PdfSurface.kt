@@ -64,7 +64,7 @@ import app.folio.viewer.pdf.PagesActions
 import app.folio.viewer.pdf.PagesState
 import app.folio.viewer.pdf.PagesView
 import app.folio.viewer.pdf.ScrollHandle
-import kotlin.math.abs
+import app.folio.viewer.pdf.flyingFast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -191,7 +191,7 @@ private fun Sheets(editor: PdfEditor, shown: Shown, room: PaddingValues, night: 
 
     if (pages.scrolls && typing == null) {
         ScrollHandle(
-            { pages.progress }, stringResource(R.string.page_of, pages.current + 1, pages.count), true, abs(pages.speed) > 1500,
+            { pages.progress }, stringResource(R.string.page_of, pages.current + 1, pages.count), true, flyingFast(pages),
             PaddingValues(top = room.calculateTopPadding() + 8.dp, bottom = room.calculateBottomPadding() + 8.dp),
             onHeld = { pages.held = it }, onMove = pages::moveToProgress,
         )
