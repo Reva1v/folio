@@ -52,7 +52,13 @@ class ConversionService : Service() {
         val reply = message.replyTo ?: return
         val input = File(message.data.getString(Protocol.INPUT) ?: return)
         val output = File(message.data.getString(Protocol.OUTPUT) ?: return)
+        // Ends before the request is taken, and the app sends it again to a new process.
+        if (broken) {
+            Process.killProcess(Process.myPid())
+            return
+        }
         main.removeCallbacks(idle)
+        main.removeCallbacks(exit)
         jobs++
         // In case the app is gone and cannot end a conversion that never returns.
         main.postDelayed(stuck, STUCK_MILLIS)
@@ -88,7 +94,7 @@ class ConversionService : Service() {
         send(reply, Protocol.DONE, data = result)
         jobs--
         // A start or an allocation that failed leaves the engine in an unknown state: the next document gets a new one.
-        val broken = failure?.reason == Reason.MEMORY || failure?.reason == Reason.UNAVAILABLE
+        broken = failure?.reason == Reason.MEMORY || failure?.reason == Reason.UNAVAILABLE
         if (broken) main.postDelayed(exit, EXIT_DELAY_MILLIS)
         else if (jobs == 0) main.postDelayed(idle, IDLE_MILLIS)
     }
@@ -117,5 +123,6 @@ class ConversionService : Service() {
         val worker = Executors.newSingleThreadExecutor { Thread(null, it, "lok", 16L shl 20) }
 
         var jobs = 0
+        var broken = false
     }
 }
