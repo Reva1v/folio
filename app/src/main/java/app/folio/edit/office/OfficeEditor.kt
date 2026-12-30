@@ -96,6 +96,12 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
 
     protected open fun gestures(canvas: OfficeCanvasState): OfficeGestures = OfficeTouch(canvas)
 
+    /** Puts into the document what the editor still holds outside it: before saving, undo and redo. */
+    protected open suspend fun flush() {}
+
+    /** An undo or a redo has been carried out. */
+    protected open fun stepped() {}
+
     /** Drawn over the document, in pixels of the canvas; read states of [canvas] to be drawn again when they change. */
     protected open fun DrawScope.drawOver(canvas: OfficeCanvasState) {}
 
@@ -194,6 +200,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         // Saving would close the cell under the typing fingers: the draft waits until it is closed.
         if (open.cellOpen) throw EditException(EditFailure.UNAVAILABLE)
         try {
+            flush()
             open.session.save(target, target.extension.lowercase(), password)
         } catch (e: OfficeException) {
             Log.w("FolioEdit", "not written: ${e.failure}")
@@ -237,7 +244,15 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     private fun command(name: String) {
         val open = canvas ?: return
         open.commitCell()
-        open.scope.launch { open.run(Uno(name)) }
+        open.scope.launch {
+            try {
+                flush()
+            } catch (e: OfficeException) {
+                Log.w("FolioEdit", "not flushed: ${e.failure}")
+            }
+            open.run(Uno(name))
+            stepped()
+        }
     }
 
     override fun back(): Boolean {

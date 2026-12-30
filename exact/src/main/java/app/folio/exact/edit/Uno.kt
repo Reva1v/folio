@@ -92,6 +92,9 @@ object UnoCatalog {
 
         // Slides and objects
         plain("InsertPage", "DuplicatePage", "DeletePage")
+        // 0 title slide, 1 title and content, 3 two contents, 19 title only, 20 blank
+        with("AssignLayout", "WhatLayout")
+        plain("Grow", "Shrink", "Copy", "Paste")
         plain("Text?CreateDirectly:bool=true", "Line?CreateDirectly:bool=true")
         for (shape in listOf("BasicShapes.rectangle", "BasicShapes.ellipse", "ArrowShapes.right-arrow")) {
             with(shape, "CreateDirectly")

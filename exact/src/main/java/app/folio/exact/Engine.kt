@@ -32,7 +32,10 @@ internal object Engine {
      * [folder] in noBackupFilesDir is the engine's data directory and user profile, [scratch] in cacheDir its temporary
      * files. Two processes must not share them.
      */
-    fun start(context: Context, folder: String = "exact-engine", scratch: String = "exact/engine-tmp") {
+    fun start(
+        context: Context, folder: String = "exact-engine", scratch: String = "exact/engine-tmp",
+        settings: Map<Pair<String, String>, String> = emptyMap(),
+    ) {
         if (office != null) return
         val payload = Payload.read(context) ?: throw ExactViewException(Reason.UNAVAILABLE, "no engine in this build")
         val home = File(context.noBackupFilesDir, folder)
@@ -41,6 +44,7 @@ internal object Engine {
         if (starting.exists()) home.deleteRecursively()
         starting.createNewFile()
         install(context, payload, home)
+        writeSettings(home, settings)
 
         val temporary = File(context.cacheDir, scratch)
         temporary.deleteRecursively()
@@ -112,6 +116,28 @@ internal object Engine {
         File(home, "cache").mkdirs()
         writeFontConfig(home)
         ready.writeText(stamp)
+    }
+
+    /**
+     * Puts [settings], values by node path and property name, into the profile before LibreOffice reads it. What the
+     * profile has already stays.
+     */
+    private fun writeSettings(home: File, settings: Map<Pair<String, String>, String>) {
+        if (settings.isEmpty()) return
+        val file = File(home, "user/registrymodifications.xcu")
+        val old = if (file.isFile) file.readText() else ""
+        val missing = settings.entries.filterNot { "oor:name=\"${it.key.second}\"" in old }
+        if (missing.isEmpty()) return
+        val items = missing.joinToString("") { (key, value) ->
+            "<item oor:path=\"${key.first}\"><prop oor:name=\"${key.second}\" oor:op=\"fuse\"><value>$value</value></prop></item>\n"
+        }
+        val end = "</oor:items>"
+        file.parentFile?.mkdirs()
+        file.writeText(
+            if (end in old) old.replace(end, items + end)
+            else "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<oor:items xmlns:oor=\"http://openoffice.org/2001/registry\" " +
+                "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n$items$end\n",
+        )
     }
 
     /**

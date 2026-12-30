@@ -58,7 +58,7 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
 
     private fun start() {
         if (office != 0L) return
-        Engine.start(context, folder = "edit-engine", scratch = "edit-engine-tmp")
+        Engine.start(context, folder = "edit-engine", scratch = "edit-engine-tmp", settings = SETTINGS)
         System.loadLibrary("folio_lok")
         LokBridge.listener = this
         val handle = LibreOfficeKit.getLibreOfficeKitHandle()
@@ -233,6 +233,9 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
                     it.switchMode(values[0])
                     null
                 }
+                EditProtocol.PRESENTATION -> LokBridge.presentationInfo(it.handle)
+                EditProtocol.NOTES_READ -> it.notes(values[0])
+                EditProtocol.NOTES_WRITE -> if (it.setNotes(values[0], bytes)) TRUE else FALSE
                 else -> error("unknown operation $operation")
             }
         })
@@ -334,6 +337,9 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
     private companion object {
         const val TAG = "FolioEdit"
         const val EDITABLE_SECONDS = 10L
+
+        /** The frame around the text of an object, painted into the tiles under our own frame: as pale as it gets. */
+        val SETTINGS = mapOf(("/org.openoffice.Office.Common/Drawinglayer" to "TransparentSelectionPercent") to "90")
 
         /** Red lines under words need dictionaries, which are not here, and cost time. */
         const val RENDERING = """{".uno:SpellOnline":{"type":"boolean","value":"false"}}"""
