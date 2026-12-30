@@ -11,13 +11,16 @@ object FileCheck {
     fun passes(file: File, name: String): Boolean = runCatching {
         if (!file.isFile) return false
         when (Format.extensionOf(name)) {
-            "docx", "docm", "dotx" -> zipWith(file, "word/document.xml")
-            "xlsx", "xlsm", "xltx" -> zipWith(file, "xl/workbook.xml")
+            "docx" -> zipWith(file, "word/document.xml") || encrypted(file)
+            "docm", "dotx" -> zipWith(file, "word/document.xml")
+            "xlsx" -> zipWith(file, "xl/workbook.xml") || encrypted(file)
+            "xlsm", "xltx" -> zipWith(file, "xl/workbook.xml")
             "xlsb" -> zipWith(file, "xl/workbook.bin")
-            "pptx", "ppsx", "pptm", "potx" -> zipWith(file, "ppt/presentation.xml")
+            "pptx" -> zipWith(file, "ppt/presentation.xml") || encrypted(file)
+            "ppsx", "pptm", "potx" -> zipWith(file, "ppt/presentation.xml")
             "odt", "ods", "odp", "ott" -> zipWith(file, "content.xml")
             "pdf" -> pdf(file)
-            "doc", "dot", "xls", "ppt", "pps", "pot" -> starts(file, byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte()))
+            "doc", "dot", "xls", "ppt", "pps", "pot" -> starts(file, OLE)
             "rtf" -> starts(file, "{\\rtf".toByteArray())
             "fodt" -> file.length() > 0
             // Text, under whatever name; it may be empty, when everything was deleted
@@ -25,7 +28,13 @@ object FileCheck {
         }
     }.getOrDefault(false)
 
-    private fun zipWith(file: File, part: String) = ZipFile(file).use { it.getEntry(part) != null }
+    private val OLE = byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte())
+
+    /** A package under a password is an OLE2 file; the engine never writes one for a package without it. */
+    private fun encrypted(file: File) = starts(file, OLE)
+
+    private fun zipWith(file: File, part: String) =
+        !starts(file, OLE) && ZipFile(file).use { it.getEntry(part) != null }
 
     private fun starts(file: File, head: ByteArray): Boolean = file.inputStream().use { input ->
         val read = ByteArray(head.size)
