@@ -6,6 +6,9 @@ internal object Protocol {
     const val CONVERT = 1
     const val CANCEL = 2
 
+    /** Memory is needed for editing: end now, unless a document is being converted. */
+    const val FINISH_IF_IDLE = 3
+
     // Back to the app: the request has arrived (arg1 is the engine's pid), the engine is up and reads the
     // document, the outcome.
     const val ACCEPTED = 10

@@ -48,10 +48,10 @@ Files: `edit/text/`, `strings_edit_text.xml`. Screens: MdEdit, MdNoKb, MdView.
 
 Files: everything in `exact/`; `strings` none. May change `Engine.kt` only to take the home folder as a parameter.
 
-- [ ] C1 `lok_bridge.cpp`, CMake, Java declarations; UTF-8 bytes both ways; the build passes without the payload.
-- [ ] C2 `EditService` in `:edit`, AIDL, the thread with priorities, tile pool in `SharedMemory`.
-- [ ] C3 `OfficeSession`, `OfficeEvent` with parsers of all payloads, `UnoCatalog` from the table in `plan.md`.
-- [ ] C4 The seven demands of `plan.md`; password; death of the process as `died`; save with a check.
+- [x] C1 `lok_bridge.cpp`, CMake, Java declarations; UTF-8 bytes both ways; the build passes without the payload.
+- [x] C2 `EditService` in `:edit`, AIDL, the thread with priorities, tile pool in `SharedMemory`.
+- [x] C3 `OfficeSession`, `OfficeEvent` with parsers of all payloads, `UnoCatalog` from the table in `plan.md`.
+- [x] C4 The seven demands of `plan.md`; password; death of the process as `died`; save with a check.
 - [ ] C5 **Gate.** A debug-only activity on the owner's phone: open docx, xlsx, pptx, type 30 letters, save, reopen. Write
   down in `status.md`: opening time, key to painted tile (median, 95%), memory (`dumpsys meminfo`), and whether the
   process survives 5 minutes in the background. Median over 150 ms or a crash: stop wave 3 and report.

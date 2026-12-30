@@ -23,6 +23,7 @@ class ConversionService : Service() {
             Protocol.CONVERT -> accept(message)
             // LibreOffice cannot be interrupted: ending the process is the only way to stop it.
             Protocol.CANCEL -> Process.killProcess(Process.myPid())
+            Protocol.FINISH_IF_IDLE -> if (jobs == 0) idle.run()
         }
         true
     })
