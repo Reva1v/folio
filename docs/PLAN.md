@@ -126,3 +126,11 @@ name closes a stage.
 - The canvas (E, debug build 1c541d2) seen on the phone: docx, xlsx and pptx are edited and saved. Microsoft Word shows the same 84
   pages, tables, fonts and margins before and after; Excel keeps the formulas. The saved pptx was not opened in PowerPoint yet.
 - Next: E finishes, then F, G and H in parallel, then J.
+
+## State on 2026-12-31, 01:15
+
+- F, G and H are written and merged on `try/office-all` (not in `main`: nothing of them was seen on a device). Test app:
+  `folio-wt-engine/app/build/folio-office-all-3.apk`, installs beside Folio as `app.folio.debug`.
+- An independent review of that branch for lost or damaged data is running; its findings are fixed before the merge into `main`.
+- In `main` and not on the phone yet: the page number shows only in fast flight, neighbour pages are sharp earlier (288347f).
+- Waiting for the phone: that scrolling, then Word, Excel, slides with files checked in Microsoft Office.

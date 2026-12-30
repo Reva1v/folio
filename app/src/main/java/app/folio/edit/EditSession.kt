@@ -118,6 +118,10 @@ class EditSession private constructor(override val context: Context, private val
     var entered by mutableStateOf(false)
         private set
 
+    init {
+        open += this
+    }
+
     val name: String get() = meta.name
 
     /** The folder of the file on the phone; null when it is another app's. */
@@ -560,6 +564,7 @@ class EditSession private constructor(override val context: Context, private val
     private fun finish(with: EditEnd, keep: Boolean = false) {
         if (ended) return
         ended = true
+        open -= this
         autosave?.cancel()
         if (!keep && !meta.replacing) draft.saved()?.delete()
         dismiss()
@@ -623,6 +628,11 @@ class EditSession private constructor(override val context: Context, private val
     companion object {
         /** Outlives the session: closing an editor and clearing its draft must finish. */
         private val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+        private val open = mutableSetOf<EditSession>()
+
+        /** Some file being edited holds changes that are not saved: nothing may end the app now. Main thread. */
+        val unsaved: Boolean get() = open.any { it.changed || it.saving }
 
         /** Starts editing [file]. Null when the draft folder cannot be made. */
         fun start(context: Context, file: OpenedFile, factory: EditorFactory): EditSession? = runCatching {

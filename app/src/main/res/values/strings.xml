@@ -36,7 +36,7 @@
     <string name="empty_favourites">Нажми на звезду у файла, и он появится здесь.</string>
     <string name="access_title">Все документы телефона в одном месте</string>
     <string name="access_detail">Чтобы найти PDF, Word, Excel и слайды в загрузках, папках и Telegram, Folio нужен доступ к файлам.</string>
-    <string name="access_private">Файлы остаются на телефоне. Folio работает без интернета, аккаунта и рекламы.</string>
+    <string name="access_private">Файлы остаются на телефоне и никуда не отправляются. Без аккаунта и рекламы.</string>
     <string name="access_button">Разрешить доступ к файлам</string>
     <string name="access_given">Разрешён</string>
     <string name="access_missing">Не разрешён</string>
