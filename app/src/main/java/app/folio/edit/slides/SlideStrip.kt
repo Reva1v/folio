@@ -103,7 +103,7 @@ internal fun SlideStrip(
     val at by rememberUpdatedState(step)
     val landing by rememberUpdatedState(to)
 
-    LaunchedEffect(canvas.part, step) {
+    LaunchedEffect(canvas.part, step, length) {
         if (from >= 0 || length == 0) return@LaunchedEffect
         val start = canvas.part * step
         if (start < scroll.value || start + step + before > scroll.value + length) {

@@ -13,7 +13,7 @@ import app.folio.edit.office.OfficeFiles
 import app.folio.edit.office.debugOffice
 import app.folio.ui.Icons
 import java.io.File
-import java.util.zip.ZipException
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -54,7 +54,7 @@ object SlidesEditors : EditorFactory {
                 if (turning > 0) add(ComplexPart(Icons.Duplicate, R.string.slides_transitions, turning))
             }
         }
-    } catch (_: ZipException) {
+    } catch (_: IOException) {
         // Under a password: there is nothing to look into, and only a copy is saved anyway.
         emptyList()
     }

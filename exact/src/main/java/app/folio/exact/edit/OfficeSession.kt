@@ -212,7 +212,9 @@ class OfficeSession private constructor(
 
     /**
      * Slides: the speaker notes of the slide [part], with its line breaks; null when its notes page has no box for them.
-     * The engine goes to the notes pages and back, unseen by [events]; text being edited on a slide is left.
+     * The engine goes to the notes pages and back, unseen by [events]; text being edited on a slide is left. After it,
+     * as after [setNotes], the pictures of the slide on the screen must be painted anew: the engine forgets what was
+     * painted and would not tell of its changes any more.
      */
     suspend fun notes(part: Int): String? = call(EditProtocol.NOTES_READ, intArrayOf(part))?.decodeToString()
 

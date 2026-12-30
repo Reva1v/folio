@@ -240,8 +240,6 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
             LokBridge.setPart(handle, back)
             fence()
             muted = false
-            // The engine forgot what was painted: it would not report changes of the slide any more.
-            event(Lok.INVALIDATE_TILES, "EMPTY, $back, 0".toByteArray())
         }
     }
 

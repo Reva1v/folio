@@ -22,7 +22,9 @@ import org.json.JSONObject
  * The engine tells the notes of all slides at once, but without their line breaks; the exact text is fetched from the
  * notes page, only when it is not known already.
  */
-internal class SlideNotes(private val canvas: OfficeCanvasState, private val edited: () -> Unit) {
+internal class SlideNotes(
+    private val canvas: OfficeCanvasState, private val edited: () -> Unit, private val noBox: () -> Unit,
+) {
     val field = TextFieldState()
 
     /** The slide (its hash) whose notes the field holds, null while there is none. */
@@ -67,6 +69,7 @@ internal class SlideNotes(private val canvas: OfficeCanvasState, private val edi
                     ""
                 } else {
                     val exact = canvas.session.notes(index)
+                    repaint()
                     if (exact == null) canType = false
                     else if (exact.isEmpty()) prompts.add(said)
                     exact ?: said
@@ -93,11 +96,14 @@ internal class SlideNotes(private val canvas: OfficeCanvasState, private val edi
             val index = canvas.parts.indexOfFirst { it.hash == of }
             if (index < 0) return
             attempt {
-                if (canvas.session.setNotes(index, text)) {
+                val written = canvas.session.setNotes(index, text)
+                repaint()
+                if (written) {
                     kept = text
                     known[of] = said(of) to text
                 } else {
                     writable = false
+                    noBox()
                 }
             }
         }
@@ -111,6 +117,9 @@ internal class SlideNotes(private val canvas: OfficeCanvasState, private val edi
             outdated++
         }
     }
+
+    /** The slide is as it was, but the engine tells of its changes only for what is painted since. */
+    private fun repaint() = canvas.tiles.dirty(canvas.part, null)
 
     private suspend fun said(of: String): String {
         val json = canvas.session.presentation() ?: return ""

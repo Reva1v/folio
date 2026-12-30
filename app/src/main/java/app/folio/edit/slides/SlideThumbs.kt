@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.IntRect
 import app.folio.edit.office.OfficeCanvasState
 import app.folio.exact.edit.OfficeException
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -58,7 +59,7 @@ internal class SlideThumbs(private val canvas: OfficeCanvasState, private val wi
     private suspend fun work() {
         while (true) {
             // A slide without a picture first.
-            val slide = wanted.firstOrNull { it !in pictures } ?: wanted.firstOrNull { it in old } ?: return
+            val slide = nearest { it !in pictures } ?: nearest { it in old } ?: return
             val quiet = if (slide in pictures) STALE_QUIET else NEW_QUIET
             val left = maxOf(changedAt, touchedAt) + quiet - SystemClock.uptimeMillis()
             if (left > 0 || canvas.held || canvas.dragging || canvas.speed != 0f) {
@@ -67,6 +68,14 @@ internal class SlideThumbs(private val canvas: OfficeCanvasState, private val wi
             }
             paint(slide)
         }
+    }
+
+    /** The wanted slide closest to the one on the screen that [needs] a picture. */
+    private fun nearest(needs: (String) -> Boolean): String? {
+        val parts = canvas.parts
+        val here = canvas.part
+        return parts.indices.filter { parts[it].hash in wanted && needs(parts[it].hash) }
+            .minByOrNull { abs(it - here) }?.let { parts[it].hash }
     }
 
     private suspend fun paint(slide: String) {

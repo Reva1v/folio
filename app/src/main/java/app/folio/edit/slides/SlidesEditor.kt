@@ -26,6 +26,7 @@ import app.folio.exact.edit.Uno
 import app.folio.exact.edit.UnoArg
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -58,13 +59,13 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
 
     /** What is done to the slides and objects, one thing after another. */
     private val turn = Mutex()
-    private var part = 0
     private var enteredAt = 0L
+    private var steppedAt = 0L
 
     override fun onOpened(canvas: OfficeCanvasState) {
         val density = context.resources.displayMetrics.density
         thumbs = SlideThumbs(canvas, (THUMB_WIDTH * density).roundToInt())
-        notes = SlideNotes(canvas, ::edited)
+        notes = SlideNotes(canvas, ::edited) { state.say(context.getString(R.string.slides_notes_none)) }
     }
 
     override fun onEvent(event: OfficeEvent) {
@@ -78,31 +79,52 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
 
     override fun onPartChanged(index: Int) {
         panel = false
-        // What was drawn last on the slide that was left.
-        thumbs?.changed(part)
-        part = index
+        // Undo and redo go to the slide they change.
+        if (SystemClock.uptimeMillis() - steppedAt < STEPPED_MILLIS) thumbs?.changed(index)
     }
 
     override fun gestures(canvas: OfficeCanvasState): OfficeGestures = SlideTouch(canvas)
 
+    /**
+     * The first tap chooses an object and the second types into it. The engine by itself opens a text at once when the
+     * tap falls on its letters: that is taken back.
+     */
     private inner class SlideTouch(canvas: OfficeCanvasState) : OfficeTouch(canvas) {
+        private var choosing: Job? = null
+
         override fun tap(at: IntOffset, count: Int) {
             thumbs?.touchedAt = SystemClock.uptimeMillis()
             endNote()
             panel = false
+            choosing?.cancel()
             val target = canvas.target
+            val again = target != null && target.area.contains(at)
             when {
                 // A second tap on the chosen object types into it, at the place of the tap.
-                canvas.cursor == null && target != null && target.holdsText && target.area.contains(at) -> {
+                canvas.cursor == null && again && target.holdsText -> {
                     canvas.menu = false
                     typeInto(at)
                 }
                 else -> {
+                    val fresh = canvas.cursor == null && !again
                     // A single tap would leave the highlight of the old selection behind: a key clears it.
                     if (canvas.cursor != null && count == 1 && !canvas.selection.isEmpty) canvas.key(OfficeKey.END)
                     super.tap(at, count)
+                    if (fresh && count == 1) choosing = canvas.scope.launch { stayOutOfText() }
                 }
             }
+        }
+
+        override fun hold(at: IntOffset) {
+            choosing?.cancel()
+            val fresh = canvas.cursor == null
+            super.hold(at)
+            if (fresh) choosing = canvas.scope.launch { stayOutOfText() }
+        }
+
+        private suspend fun stayOutOfText() {
+            withTimeoutOrNull(CHOSEN_MILLIS) { snapshotFlow { canvas.cursor }.filterNotNull().first() } ?: return
+            canvas.key(OfficeKey.ESCAPE)
         }
     }
 
@@ -151,7 +173,8 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
 
     override fun stepped() {
         val open = canvas ?: return
-        thumbs?.changed(-1)
+        steppedAt = SystemClock.uptimeMillis()
+        thumbs?.changed(open.part)
         open.scope.launch { notes?.forget() }
     }
 
@@ -363,7 +386,11 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
         /** How far a copy stands from its original, in twips. */
         private const val COPY_SHIFT = 600
         private const val ENTER_MILLIS = 700L
+
+        /** By this time the engine has said that the tap opened a text. */
+        private const val CHOSEN_MILLIS = 300L
         private const val PLACED_MILLIS = 1_500L
+        private const val STEPPED_MILLIS = 2_000L
     }
 }
 
