@@ -55,6 +55,8 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
             domStorageEnabled = false
             allowFileAccess = false
             allowContentAccess = false
+            // The app holds INTERNET for its updates; a document must never use it, whatever the manifest denies
+            blockNetworkLoads = true
             builtInZoomControls = true
             displayZoomControls = false
             useWideViewPort = true
@@ -150,7 +152,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = server.respond(request)
 
-        /** Links in a document lead nowhere: the app has no network. */
+        /** Links in a document lead nowhere: a document has no network. */
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.host != HOST
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

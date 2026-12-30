@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Обновления</string>
+    <string name="update_auto">Проверять обновления</string>
+    <string name="update_auto_detail">Раз в день при открытии библиотеки. На GitHub уходит только вопрос о последней версии</string>
+    <string name="update_installed">Версия %1$s</string>
+    <string name="update_check">Проверить сейчас</string>
+    <string name="update_checking">Проверяю…</string>
+    <string name="update_latest">Установлена последняя версия</string>
+    <string name="update_available">Доступна версия %1$s</string>
+    <string name="update_now">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_install">Установить</string>
+    <string name="update_progress">%1$s из %2$s</string>
+    <string name="update_installing">Устанавливаю…</string>
+    <string name="update_confirm">Подтверди установку в системном окне</string>
+    <string name="update_done">Folio обновлён до %1$s</string>
+    <string name="update_channel">Обновления</string>
+    <string name="update_downloading">Folio: загрузка обновления</string>
+    <string name="update_finish_editing">Сначала сохрани правки или закрой файл, который редактируешь: при установке приложение закроется.</string>
+    <string name="update_need_permission">Без разрешения на установку приложений из Folio обновиться не получится.</string>
+    <string name="update_no_apk">В релизе %1$s нет файла приложения.</string>
+    <string name="update_no_apk_here">В этом релизе нет файла приложения.</string>
+    <string name="update_no_digest">GitHub не дал контрольную сумму файла, проверить его нечем. Обновление не установлено.</string>
+    <string name="update_problem_network">Нет связи с GitHub. Проверь интернет.</string>
+    <string name="update_problem_limit">GitHub временно не отвечает: слишком много запросов из этой сети. Попробуй через час.</string>
+    <string name="update_problem_server">GitHub ответил ошибкой. Попробуй позже.</string>
+    <string name="update_problem_answer">Ответ GitHub не удалось прочитать.</string>
+    <string name="update_problem_address">Загрузка увела на посторонний адрес и остановлена.</string>
+    <string name="update_problem_space">Не хватает свободного места.</string>
+    <string name="update_problem_broken">Файл обновления повреждён и удалён. Скачай ещё раз.</string>
+    <string name="update_problem_interrupted">Загрузка прервалась. Нажми ещё раз, она продолжится.</string>
+    <string name="update_other_app">Скачанный файл оказался другим приложением и удалён.</string>
+    <string name="update_not_newer">Скачанная версия не новее установленной и удалена.</string>
+    <string name="update_other_signature">Файл подписан другим ключом и удалён. Такое обновление не установить.</string>
+    <string name="update_cancelled">Установка отменена.</string>
+    <string name="update_blocked">Телефон запретил установку.</string>
+    <string name="update_conflict">Мешает установленное приложение с другой подписью.</string>
+    <string name="update_incompatible">Эта версия не подходит этому телефону.</string>
+    <string name="update_failed">Не удалось установить обновление.</string>
+</resources>

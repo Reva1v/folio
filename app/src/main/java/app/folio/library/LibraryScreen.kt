@@ -80,6 +80,8 @@ import app.folio.ui.Segments
 import app.folio.ui.TextSegments
 import app.folio.ui.Type
 import app.folio.ui.glass
+import app.folio.update.UpdateCard
+import app.folio.update.UpdateHost
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -147,6 +149,7 @@ fun LibraryScreen(
         )
     }
     RecoveryOffer()
+    UpdateHost()
 }
 
 @Composable
@@ -199,6 +202,7 @@ private fun LibraryPage(state: LibraryState, settings: Settings, model: LibraryM
                     Chip(stringResource(R.string.filter_all), state.choice.category == null) { model.choose { it.copy(category = null) } }
                     Category.entries.forEach { c -> Chip(categoryName(c), state.choice.category == c) { model.choose { it.copy(category = c) } } }
                 }
+                UpdateCard(Modifier.padding(top = 10.dp))
             }
         }
         if (state.reading.isNotEmpty()) {

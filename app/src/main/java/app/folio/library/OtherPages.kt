@@ -60,6 +60,7 @@ import app.folio.ui.TextSegments
 import app.folio.ui.Type
 import app.folio.ui.glass
 import app.folio.ui.panel
+import app.folio.update.UpdateSettings
 import dev.chrisbanes.haze.HazeState
 
 @Composable
@@ -219,13 +220,7 @@ fun SettingsPage(settings: Settings, access: Boolean, model: LibraryModel, onAcc
     Section(R.string.place_documents)
     Column(Modifier.fillMaxWidth().panel().padding(horizontal = 14.dp, vertical = 6.dp)) {
         Setting(stringResource(R.string.settings_night), stringResource(R.string.settings_night_detail)) {
-            Switch(
-                settings.night, { on -> model.set { it.copy(night = on) } },
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = Folio.accent, checkedThumbColor = Folio.onAccent, uncheckedTrackColor = Folio.surfaceStrong,
-                    uncheckedThumbColor = Folio.textDim, uncheckedBorderColor = Folio.line,
-                ),
-            )
+            Toggle(settings.night) { on -> model.set { it.copy(night = on) } }
         }
     }
     Section(R.string.settings_engine)
@@ -239,15 +234,16 @@ fun SettingsPage(settings: Settings, access: Boolean, model: LibraryModel, onAcc
             Icon(Icons.Right, null, Modifier.size(20.dp), Folio.textDim)
         }
     }
+    UpdateSettings()
     Section(R.string.settings_licenses)
     Text(stringResource(R.string.settings_licenses_detail), color = Folio.textDim, style = Type.small, fontSize = 13.sp, lineHeight = 18.sp)
 }
 
 @Composable
-private fun Section(title: Int) = Text(stringResource(title), Modifier.padding(top = 18.dp, bottom = 8.dp), Folio.text, style = Type.medium)
+internal fun Section(title: Int) = Text(stringResource(title), Modifier.padding(top = 18.dp, bottom = 8.dp), Folio.text, style = Type.medium)
 
 @Composable
-private fun Setting(title: String, detail: String? = null, control: @Composable () -> Unit) = Row(
+internal fun Setting(title: String, detail: String? = null, control: @Composable () -> Unit) = Row(
     Modifier.fillMaxWidth().heightIn(min = 56.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
     Column(Modifier.weight(1f)) {
@@ -256,3 +252,12 @@ private fun Setting(title: String, detail: String? = null, control: @Composable 
     }
     control()
 }
+
+@Composable
+internal fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) = Switch(
+    on, onChange,
+    colors = SwitchDefaults.colors(
+        checkedTrackColor = Folio.accent, checkedThumbColor = Folio.onAccent, uncheckedTrackColor = Folio.surfaceStrong,
+        uncheckedThumbColor = Folio.textDim, uncheckedBorderColor = Folio.line,
+    ),
+)
