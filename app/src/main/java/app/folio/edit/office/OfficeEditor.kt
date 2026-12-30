@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -64,7 +65,9 @@ import kotlinx.coroutines.launch
  *
  * A subclass makes what it needs for the document in [onOpened], hears every event of the session in [onEvent] (there is
  * one collector, do not start another), hears of another sheet or slide in [onPartChanged], gives its own touches in
- * [gestures] and puts its tools in [Tools]. What it changes past the canvas it reports with [edited].
+ * [gestures], draws over the document in [drawOver], puts heads or thumbnails around it in [Surface] and its tools in
+ * [Tools]. What it changes past the canvas it reports with [edited]. Another sheet or slide is shown with
+ * [OfficeCanvasState.showPart], commands go through [OfficeCanvasState.run].
  */
 open class OfficeEditor(protected val host: EditHost) : Editor {
     final override val state = EditorState()
@@ -92,6 +95,20 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     protected open fun onPartChanged(index: Int) {}
 
     protected open fun gestures(canvas: OfficeCanvasState): OfficeGestures = OfficeTouch(canvas)
+
+    /** Drawn over the document, in pixels of the canvas; read states of [canvas] to be drawn again when they change. */
+    protected open fun DrawScope.drawOver(canvas: OfficeCanvasState) {}
+
+    /**
+     * The document itself. A subclass may put things around or over it: it passes [modifier] (focus and keyboard) on to
+     * [OfficeCanvas] and widens [room] by what it covers.
+     */
+    @Composable
+    protected open fun Surface(
+        canvas: OfficeCanvasState, room: PaddingValues, night: Boolean, touches: OfficeGestures, modifier: Modifier,
+    ) {
+        OfficeCanvas(canvas, room, night, touches, modifier) { drawOver(canvas) }
+    }
 
     /** The document was changed: the shell keeps a draft and asks before leaving. */
     fun edited() {
@@ -265,7 +282,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { open.commitCell() }
         val keys = Modifier.officeKeyboard(open, open.typing)
         val touches = remember(open) { gestures(open) }
-        OfficeCanvas(
+        Surface(
             open, room, night, touches,
             // The shell takes the focus away before it asks about saving: an open cell is closed first.
             modifier.onFocusChanged { if (!it.hasFocus) open.commitCell() }.then(keys),
