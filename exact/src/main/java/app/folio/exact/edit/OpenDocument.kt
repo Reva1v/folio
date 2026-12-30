@@ -44,6 +44,9 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
     val editable = CompletableFuture<Boolean>()
 
     private var pending = Pending.NOTHING
+
+    /** Letters may still lie in Word's own buffer, see [flushTyped]. */
+    private var typed = false
     private var parts = ""
 
     private val lock = Object()
@@ -59,13 +62,15 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
     fun type(text: String) = text.forEach { character ->
         if (character == '\n') key(OfficeKey.ENTER.code)
         else {
-            beforeInput()
+            beforeInput(typing = true)
             LokBridge.key(handle, character.code, 0)
+            typed = kind == OfficeKind.TEXT
         }
     }
 
     fun key(code: Int) {
         if (pending == Pending.COMMAND) settle()
+        flushTyped()
         LokBridge.key(handle, 0, code)
         pending = Pending.KEY
     }
@@ -97,14 +102,28 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
 
     fun forget(request: Int) = synchronized(lock) { commands.values.forEach { it.remove(request) } }
 
-    private fun beforeInput() {
+    private fun beforeInput(typing: Boolean = false) {
         if (pending > Pending.INPUT) settle()
+        if (!typing) flushTyped()
         pending = Pending.INPUT
+    }
+
+    /**
+     * On Android, Word keeps a typed letter in a buffer for up to 20 ms while any event waits in its queue, and ours
+     * always does (SwEditWin::KeyInput, AndroidSalInstance::AnyInput). Neither saving nor pasting nor a command looks
+     * there, so the letter was missing from the file. Any key that is not a letter empties the buffer; the key 0 does
+     * nothing else.
+     */
+    private fun flushTyped() {
+        if (!typed) return
+        typed = false
+        LokBridge.key(handle, 0, 0)
     }
 
     /** Before a command and before what acts at once: waits until all that was sent has been carried out. */
     fun settle() {
         if (pending == Pending.NOTHING) return
+        flushTyped()
         // The first answer: the key was read. The second: the command it became was carried out.
         repeat(if (pending == Pending.KEY) 2 else 1) { fence() }
         pending = Pending.NOTHING

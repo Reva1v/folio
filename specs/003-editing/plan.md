@@ -285,6 +285,11 @@ sealed interface OfficeEvent {
 13. A document opened with a password is saved without it.
 14. The displayed value of a cell has no callback. The session reads it (about 1 ms on the PC) after the cell changes and
     after every command, and sends `Shown`, not while a range is selected or a cell is being typed in.
+15. On Android, Word keeps typed letters (`type`) in a buffer for up to 20 ms while any event waits in its queue; saving,
+    pasting, commands and composition do not look there. Letters typed right before saving were missing from the file, and
+    «аб» typed before «вг» pasted became «вгаб». On the PC the buffer is emptied at once, so only the phone shows it. The
+    session now sends the key 0 after typed letters, which empties the buffer and does nothing else
+    (`OpenDocument.flushTyped`, `exact/probe/typed_buffer.py`). The gate step «order» covers it.
 
 `OfficeFailure`: `ENGINE_DIED`, `MEMORY`, `DAMAGED`, `PASSWORD`, `UNAVAILABLE` as in `EditFailure`, and `READ_ONLY` (the
 document is protected against changes), `NOT_SAVED` (the document is still open).
