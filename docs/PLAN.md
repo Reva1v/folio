@@ -1,0 +1,44 @@
+# Plan
+
+Folio is the owner's main file viewer on Android: PDF, Word, Excel, PowerPoint and everything around them
+opens on the phone, offline, in a beautiful dark glass interface.
+
+The skills `stages` and `projects-progress` parse the table below: keep the heading `## Этапы` and the
+row format. Stage names are in Russian, up to 44 characters with the number, no brackets; ✅ after the
+name closes a stage.
+
+## Этапы
+
+### MVP
+
+| # | Этап | Contents and spec |
+|---|---|---|
+| 1 | Основа проекта | Gradle, Compose, theme tokens, debug APK that installs |
+| 2 | Просмотр документов | PDF, Word, Excel, PowerPoint, text, Markdown; zoom, find, night mode; `specs/001-viewer-mvp/` |
+| 3 | Библиотека файлов | All files on the phone, recents, favourites, search, filters, sorting, grid and list, thumbnails |
+| 4 | Основной просмотрщик в системе | «Открыть с помощью» from messengers, mail and browser; share, print, resume reading position |
+| 5 | Проверка на телефоне | Owner's real files on the real phone; fix what breaks |
+
+### Идеальный продукт
+
+| # | Этап | Contents and spec |
+|---|---|---|
+| 6 | Дизайн из Claude Design | Apply the owner's design to every screen, motion, tablet and landscape |
+| 7 | Точный вид через LibreOffice | LibreOfficeKit converts to PDF in a separate process, cached; button «Точный вид» |
+| 8 | Больше форматов | EPUB, ODT/ODS/ODP, RTF, old DOC/XLS/PPT, archives, photos, video, audio |
+| 9 | Удобства чтения | Tabs for open files, bookmarks, table of contents, page thumbnails, home screen shortcut |
+| 10 | Тесты и мутанты | Unit, screenshot and device tests for all the code, mutation check, CI |
+| 11 | Релиз | Release signing, README in 3 languages, GitHub Release, updates over the installed app |
+
+## Done means
+
+- MVP: a file tapped in a messenger opens in Folio, and the owner keeps it as the default viewer.
+- Product: the owner's difficult documents look right in «Точный вид», and the test gates are green.
+
+## Decisions
+
+- 2026-12-30: own Compose app that reuses Gander's web viewers (MIT), not a fork: Gander's interface is
+  Android Views, and the interface is what we want to be different. Details: `docs/research.md`.
+- 2026-12-30: two Office engines: fast (web) first, exact (LibreOfficeKit) in stage 7.
+- 2026-12-30: code first, tests and mutants together in stage 10 (owner's request, for speed).
+- 2026-12-30: the owner's phone runs Android 15 or newer.
