@@ -14,7 +14,7 @@ object WordEditors : EditorFactory {
     private val extensions = setOf("docx", "docm", "doc", "odt", "rtf")
 
     override fun edits(name: String, format: Format) =
-        false
+        Format.extensionOf(name) in extensions && OfficeFiles.available
 
     override suspend fun check(context: Context, file: File): Precheck = OfficeFiles.check(context, file)
 

@@ -89,10 +89,10 @@ Files: `edit/office/`, `strings_edit_office.xml`.
 
 Files: `edit/word/`, `strings_edit_word.xml`. Screens: WordEdit … WordNightNoKb.
 
-- [ ] F1 Typing, the tool bar with states from the engine. Show it to the owner.
-- [ ] F2 Panels «Текст» and «Абзац»; styles by name, fonts of the document and of the phone.
-- [ ] F3 Insert: picture, table, link, page break. Tools inside a table.
-- [ ] F4 Find and replace.
+- [x] F1 Typing, the tool bar with states from the engine. Show it to the owner. Not yet seen on a device.
+- [x] F2 Panels «Текст» and «Абзац»; styles by name, fonts of the document and of the phone. Not yet seen on a device.
+- [x] F3 Insert: picture, table, link, page break. Tools inside a table. Not yet seen on a device.
+- [x] F4 Find and replace. Not yet seen on a device.
 
 ## G. Excel
 

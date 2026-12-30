@@ -35,6 +35,7 @@ import app.folio.exact.edit.Uno
 import app.folio.exact.edit.UnoArg
 import app.folio.ui.Icons
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -213,13 +214,13 @@ internal class WordEditor(host: EditHost) : OfficeEditor(host) {
         if (open.target != null && open.cursor == null) open.key(OfficeKey.ESCAPE)
     }
 
-    private fun insert(command: Uno, keyboard: Boolean = true, said: Int? = null) {
+    private fun insert(command: Uno, keyboard: Boolean = true, then: suspend (OfficeCanvasState) -> Unit = {}) {
         val open = canvas ?: return
         question = null
         panel = WordPanel.NONE
         leaveObject(open)
         open.scope.launch {
-            if (open.run(command) && said != null) state.say(host.context.getString(said), undo = true)
+            if (open.run(command)) then(open)
             if (keyboard) open.showKeyboard()
         }
     }
@@ -250,8 +251,13 @@ internal class WordEditor(host: EditHost) : OfficeEditor(host) {
             // frame, so the keyboard stays away.
             insert(
                 Uno("InsertGraphic", mapOf("FileName" to UnoArg.text(Uri.fromFile(ready).toString()))),
-                keyboard = false, said = R.string.word_picture_added,
-            )
+                keyboard = false,
+            ) {
+                state.say(host.context.getString(R.string.word_picture_added), undo = true)
+                // Its frame comes a moment after the answer; a picture put below the screen is brought into view.
+                delay(SETTLED_MILLIS)
+                it.target?.let { picture -> it.reveal(picture.area) }
+            }
         }
     }
 
@@ -333,6 +339,13 @@ internal class WordEditor(host: EditHost) : OfficeEditor(host) {
         LaunchedEffect(open) {
             snapshotFlow { open.keyboardAsked }.drop(1).collect { panel = WordPanel.NONE }
         }
+        // The panel may stand where the keyboard did not: the line under the cursor stays in sight.
+        LaunchedEffect(open, panel) {
+            if (panel != WordPanel.NONE) {
+                delay(SETTLED_MILLIS)
+                open.cursor?.let { open.reveal(it) }
+            }
+        }
         val content: (@Composable ColumnScope.() -> Unit)? = when (panel) {
             WordPanel.NONE -> null
             WordPanel.FORMAT -> {
@@ -360,5 +373,6 @@ internal class WordEditor(host: EditHost) : OfficeEditor(host) {
 
     private companion object {
         const val MOST_PREFILLED = 100
+        const val SETTLED_MILLIS = 300L
     }
 }
