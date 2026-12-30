@@ -118,6 +118,9 @@ class EditSession private constructor(override val context: Context, private val
         private set
 
     val name: String get() = meta.name
+
+    /** The folder of the file on the phone; null when it is another app's. */
+    val folder: String? get() = meta.path?.let { File(it).parent }
     val target: SaveTarget get() = meta.target
 
     val changed: Boolean get() = editor?.let { recovered || it.state.revision != cleanRevision } == true
@@ -227,6 +230,8 @@ class EditSession private constructor(override val context: Context, private val
         scope.launch {
             val work = draft.newWork(saved.extension)
             try {
+                // The right to write into another app's file does not outlive the process that was given it
+                if (old.target is SaveTarget.Provider) meta = meta.copy(target = store.target(file, null))
                 withContext(Dispatchers.IO) { FileInputStream(saved).use { SaveStore.copy(it, work) } }
                 open(work)
             } catch (e: IOException) {
@@ -330,6 +335,12 @@ class EditSession private constructor(override val context: Context, private val
     /** «Готово». */
     fun done() {
         if (saving || ended) return
+        val now = editor
+        // Not open yet, or being restarted: leave only when there is no draft to lose
+        if (now == null || now.state.loading) {
+            if (draft.saved() == null) leave(null)
+            return
+        }
         when {
             !changed -> leave(null)
             meta.target is SaveTarget.CopyOnly || meta.target is SaveTarget.NewFile -> askCopy()
@@ -340,11 +351,20 @@ class EditSession private constructor(override val context: Context, private val
     fun back() {
         if (saving) return
         val now = editor
-        when {
-            now == null -> leave(null)
-            !now.state.loading && now.back() -> Unit
-            else -> done()
+        if (now == null || now.state.loading || !now.back()) done()
+    }
+
+    /** «Вернуться к правке», Back or a tap outside: the sheet goes and nothing else happens. */
+    fun dismiss() {
+        val asked = when (val now = sheet) {
+            is EditSheet.Copy -> now.ask
+            is EditSheet.NoSpace -> now.ask
+            is EditSheet.Error -> now.ask
+            else -> null
         }
+        sheet = null
+        // An editor waiting in saveAside must hear that nothing was saved
+        asked?.done?.complete(false)
     }
 
     /** Ends editing without saving. */
@@ -353,8 +373,8 @@ class EditSession private constructor(override val context: Context, private val
         finish(EditEnd(uri))
     }
 
-    /** The editor could not go on: what is in the draft stays there. */
-    fun closeBroken() {
+    /** Editing cannot begin or go on: what is in a draft stays there. */
+    fun giveUp() {
         sheet = null
         finish(EditEnd(null), keep = draft.saved() != null)
     }
@@ -417,6 +437,10 @@ class EditSession private constructor(override val context: Context, private val
     private suspend fun saved(print: Fingerprint) {
         recovered = false
         cleanRevision = draftRevision
+        // Whole again, whichever way it was written; and nothing left to offer should the process die now
+        meta = meta.copy(replacing = false)
+        runCatching { draft.write(meta) }
+        draft.saved()?.delete()
         val path = (meta.target as? SaveTarget.OnPhone)?.path
         val uri = if (path == null) meta.uri else store.scan(path) ?: Uri.fromFile(File(path))
         runCatching { moveRecord(meta.name, meta.original.size, print.size) }
@@ -454,11 +478,6 @@ class EditSession private constructor(override val context: Context, private val
         )
         val first = own?.takeIf { folder -> usual.none { it.first == folder } }?.let { CopyFolder(it, it.name) }
         return listOfNotNull(first) + usual.map { CopyFolder(it.first, context.getString(it.second)) }
-    }
-
-    fun cancelCopy(ask: CopyAsk) {
-        sheet = null
-        ask.done?.complete(false)
     }
 
     /** [folder] null: the system picker asks where. */
@@ -512,11 +531,13 @@ class EditSession private constructor(override val context: Context, private val
         return name
     }
 
+    /** [keep]: the draft stays on the disk and is offered at the next start. */
     private fun finish(with: EditEnd, keep: Boolean = false) {
         if (ended) return
         ended = true
         autosave?.cancel()
-        sheet = null
+        if (!keep && !meta.replacing) draft.saved()?.delete()
+        dismiss()
         waiting?.complete(null)
         val closing = editor
         end = with

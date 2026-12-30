@@ -51,7 +51,7 @@ import app.folio.ui.panel
 fun EditSheets(session: EditSession) {
     val sheet = session.sheet ?: return
     val context = LocalContext.current
-    val back = SheetAction(stringResource(R.string.edit_keep_editing)) { session.sheet = null }
+    val back = SheetAction(stringResource(R.string.edit_keep_editing)) { session.dismiss() }
     val stay = SheetAction(stringResource(R.string.edit_stay)) { session.leave(null) }
 
     @Composable
@@ -88,13 +88,13 @@ fun EditSheets(session: EditSession) {
                 copyAction(),
                 SheetAction(stringResource(R.string.edit_dont_save), Tone.DANGER) { session.sheet = EditSheet.Discard },
             ),
-            { session.sheet = null }, text = stringResource(R.string.edit_save_ask_text, session.name), icon = Icons.Save,
+            { session.dismiss() }, text = stringResource(R.string.edit_save_ask_text, session.name), icon = Icons.Save,
         )
 
         EditSheet.Discard -> ActionSheet(
             stringResource(R.string.edit_discard_ask),
             listOf(SheetAction(stringResource(R.string.edit_discard), Tone.DANGER) { session.leave(null) }, back),
-            { session.sheet = null }, text = stringResource(R.string.edit_discard_text), icon = Icons.Broken, danger = true,
+            { session.dismiss() }, text = stringResource(R.string.edit_discard_text), icon = Icons.Broken, danger = true,
         )
 
         is EditSheet.Copy -> CopySheet(session, sheet.ask)
@@ -106,7 +106,7 @@ fun EditSheets(session: EditSession) {
                 SheetAction(stringResource(R.string.edit_conflict_replace)) { session.save(force = true) },
                 SheetAction(stringResource(R.string.edit_conflict_theirs), Tone.DANGER) { session.takeTheirs() },
             ),
-            { session.sheet = null }, text = stringResource(R.string.edit_conflict_text), icon = Icons.Duplicate,
+            { session.dismiss() }, text = stringResource(R.string.edit_conflict_text), icon = Icons.Duplicate,
             lines = listOf(
                 SheetLine(Icons.Edit, stringResource(R.string.edit_yours), timeText(System.currentTimeMillis())),
                 SheetLine(Icons.External, stringResource(R.string.edit_theirs), if (sheet.theirs > 0) timeText(sheet.theirs) else ""),
@@ -124,22 +124,26 @@ fun EditSheets(session: EditSession) {
                 },
                 back,
             ),
-            { session.sheet = null },
+            { session.dismiss() },
             text = stringResource(R.string.edit_no_space_text, Formatter.formatShortFileSize(context, sheet.missing)),
             icon = Icons.Broken, danger = true,
         )
 
         is EditSheet.Error -> ActionSheet(
             stringResource(R.string.edit_failed),
-            listOf(SheetAction(stringResource(R.string.edit_retry), Tone.MAIN) { retry(session, sheet.ask) }, copyAction(), back),
-            { session.sheet = null },
+            // A file of the editor's own has no other copy than itself
+            listOfNotNull(
+                SheetAction(stringResource(R.string.edit_retry), Tone.MAIN) { retry(session, sheet.ask) },
+                if (sheet.ask?.source == null) copyAction() else null, back,
+            ),
+            { session.dismiss() },
             text = stringResource(if (sheet.intact) R.string.edit_failed_text else R.string.edit_failed_broken),
             icon = Icons.Broken, danger = true,
         )
 
         is EditSheet.Broken -> ActionSheet(
             stringResource(R.string.edit_broken),
-            listOf(SheetAction(stringResource(R.string.edit_close)) { session.closeBroken() }), { session.closeBroken() },
+            listOf(SheetAction(stringResource(R.string.edit_close)) { session.giveUp() }), { session.giveUp() },
             text = stringResource(
                 when (sheet.failure) {
                     EditFailure.ENGINE_DIED -> R.string.edit_broken_engine
@@ -153,11 +157,11 @@ fun EditSheets(session: EditSession) {
         )
 
         EditSheet.Properties -> ActionSheet(
-            session.name, listOf(SheetAction(stringResource(R.string.edit_close)) { session.sheet = null }),
-            { session.sheet = null }, text = session.editor?.state?.info?.takeIf { it.isNotEmpty() },
+            session.name, listOf(SheetAction(stringResource(R.string.edit_close)) { session.dismiss() }),
+            { session.dismiss() }, text = session.editor?.state?.info?.takeIf { it.isNotEmpty() },
             lines = listOf(
                 SheetLine(Icons.File, stringResource(R.string.edit_size), Formatter.formatShortFileSize(context, session.file.size)),
-                SheetLine(Icons.Folder, session.file.doc?.folder ?: stringResource(R.string.edit_elsewhere)),
+                SheetLine(Icons.Folder, session.folder ?: stringResource(R.string.edit_elsewhere)),
             ),
         )
     }
@@ -191,10 +195,13 @@ private fun CopySheet(session: EditSession, ask: CopyAsk) {
     val fresh = session.target is SaveTarget.NewFile && ask.source == null
     val save = stringResource(if (fresh) R.string.edit_save else R.string.edit_save_copy)
     val focus = LocalFocusManager.current
+    // Where «Готово» leads straight here, this sheet also has to offer the way out
+    val only = ask.source == null && (session.target is SaveTarget.CopyOnly || session.target is SaveTarget.NewFile)
+    val drop = SheetAction(stringResource(R.string.edit_dont_save), Tone.DANGER) { session.sheet = EditSheet.Discard }
     ActionSheet(
         stringResource(if (fresh) R.string.edit_new_save else R.string.edit_save_copy),
-        listOf(SheetAction(save, Tone.MAIN) { session.saveCopy(ask, name, folder) }),
-        { session.cancelCopy(ask) },
+        listOfNotNull(SheetAction(save, Tone.MAIN) { session.saveCopy(ask, name, folder) }, if (only) drop else null),
+        { session.dismiss() },
         text = stringResource(if (fresh) R.string.edit_new_text else R.string.edit_copy_text),
         icon = if (fresh) Icons.Save else Icons.Duplicate,
     ) {

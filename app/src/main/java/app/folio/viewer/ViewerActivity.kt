@@ -13,6 +13,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
@@ -27,6 +28,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -59,6 +62,7 @@ import app.folio.edit.UndoMessage
 import app.folio.exact.ExactView
 import app.folio.exact.ExactViewException
 import app.folio.library.FileSheet
+import app.folio.ui.Folio
 import app.folio.ui.FolioTheme
 import app.folio.ui.Motion
 import kotlinx.coroutines.CoroutineScope
@@ -143,6 +147,13 @@ class ViewerActivity : ComponentActivity() {
                     if (menu && doc != null) Menu(doc) { menu = false }
                 }
                 if (session != null) {
+                    // The copy of a big file takes a while; Back gives up on it
+                    if (!session.entered && session.sheet == null && session.end == null) {
+                        BackHandler { session.giveUp() }
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(Modifier.size(40.dp), Folio.accent)
+                        }
+                    }
                     DisposableEffect(session) {
                         session.pickers = pickers
                         onDispose { session.pickers = null }
