@@ -23,6 +23,9 @@ interface Editor {
     fun undo()
     fun redo()
 
+    /** What is still being typed goes into the document: before «Готово», a copy, undo and redo. */
+    fun commit() {}
+
     /** Back was pressed: closes a panel, a selection, a mode. False when there is nothing left to close. */
     fun back(): Boolean = false
 

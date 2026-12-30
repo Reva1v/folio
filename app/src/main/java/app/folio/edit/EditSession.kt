@@ -363,6 +363,7 @@ class EditSession private constructor(override val context: Context, private val
             if (draft.saved() == null) leave(null)
             return
         }
+        now.commit()
         when {
             !changed -> leave(null)
             meta.target is SaveTarget.CopyOnly || meta.target is SaveTarget.NewFile -> askCopy()
@@ -481,6 +482,7 @@ class EditSession private constructor(override val context: Context, private val
 
     /** Opens the copy sheet for the document itself. */
     fun askCopy() {
+        editor?.commit()
         val suggested = if (meta.target is SaveTarget.NewFile) {
             outName
         } else {
