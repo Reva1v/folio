@@ -244,6 +244,7 @@ sealed interface OfficeEvent {
     class Object(val area: IntRect?, val angle: Int, val json: String) : OfficeEvent
     class Cell(val address: String, val area: IntRect) : OfficeEvent
     class Formula(val text: String) : OfficeEvent
+    class Shown(val text: String) : OfficeEvent                        // what the current cell displays: «#DIV/0!»
     class CellRange(val area: IntRect?, val fillHandle: IntRect?) : OfficeEvent
     class State(val command: String, val value: String) : OfficeEvent  // ".uno:Bold" to "true"
     class Found(val json: String) : OfficeEvent
@@ -269,6 +270,28 @@ sealed interface OfficeEvent {
    Keep to the argument sets in the table below.
 7. Load with `Language=ru-RU` (`documentLoadWithOptions`): decimal comma, «;» between arguments. Function names stay
    English in this build.
+
+**Found while writing package C** (Linux probe, `exact/probe`):
+
+8. Keys, taps, composition and commands are carried out later, on the engine's own thread; paste, selection, tiles and
+   saving act at once. Without waiting they change places: in 1-4 of 25 tries a paste landed before the letter typed
+   before it, and so did a command. `OpenDocument.settle` sends a harmless command (`ModifiedStatus`) and waits for its
+   answer, 0.1-0.4 ms on the PC. So input and commands are one queue in the order of the calls, not two.
+9. A composition ends with `LOK_EXT_TEXTINPUT_END` = 2. The first probe used 1, which does nothing.
+10. `setPartMode` takes 1 for notes, `getEditMode` and tiles say 2. `setMode(0 or 2)` of the session hides this.
+11. `moveSelectedParts(n)` puts slides after n, so `moveParts(before)` sends `before - 1`.
+12. An open chart (double tap) takes every command and answers none, so `run` returns false after 10 s: leave the chart
+    with `ESCAPE`. Dialogs that the engine opens are closed at once.
+13. A document opened with a password is saved without it.
+14. The displayed value of a cell has no callback. The session reads it (about 1 ms on the PC) after the cell changes and
+    after every command, and sends `Shown`, not while a range is selected or a cell is being typed in.
+
+`OfficeFailure`: `ENGINE_DIED`, `MEMORY`, `DAMAGED`, `PASSWORD`, `UNAVAILABLE` as in `EditFailure`, and `READ_ONLY` (the
+document is protected against changes), `NOT_SAVED` (the document is still open).
+
+Cells, tried with `EnterString`: an empty value clears the cell; add-in functions work by their English names (`WORKDAY`,
+`NETWORKDAYS`, `EDATE`, `EOMONTH`, `CONVERT`); `TRUE` without brackets is `#NAME?`, `TRUE()` works; another sheet is
+`=Sheet.B2`, while `=Sheet!B2` and `='Sheet'!B2` are `#NAME?`; `01.02.2026` and `10%` are read as numbers.
 
 ### Commands known to work
 
@@ -375,15 +398,13 @@ owner (after wave 2: adds it itself, one line).
 | Letters | `Bold`, `Italic`, `Underline`, `Strikeout`, `Color` {Color: long}, `CharBackColor` {CharBackColor: long} (not `BackColor`, it did nothing), `CharFontName` {CharFontName.FamilyName: string}, `FontHeight` {FontHeight.Height: float} |
 | Paragraphs | `LeftPara`, `CenterPara`, `RightPara`, `JustifyPara`, `SpacePara1`, `SpacePara15`, `SpacePara2`, `IncrementIndent`, `DecrementIndent`, `DefaultBullet`, `DefaultNumbering`, `StyleApply` {Style: string, FamilyName: "ParagraphStyles"} with English names («Heading 1», «Standard»), the list comes from `ask(".uno:StyleApply")` |
 | Word inserts | `InsertTable` {Columns, Rows: long}, `InsertRowsAfter/Before`, `InsertColumnsAfter/Before`, `DeleteRows`, `DeleteColumns`, `DeleteTable`, `InsertPagebreak`, `SetHyperlink` {Hyperlink.Text, Hyperlink.URL} |
-| Cells | `GoToCell` {ToPoint: "B2" or "B2:B10"}, `EnterString` {StringName: string}, `ClearContents`, `AutoFill` {EndCell: "B8"}, `FillDown`, `MergeCells`, `ToggleMergeCells`, `BackgroundColor` {BackgroundColor: long}, `BorderOuter`, `AlignLeft/HorizontalCenter/Right`, `NumberFormatDecimal/Currency/Percent/Date`, `NumberFormatIncDecimals`, `NumberFormatDecDecimals`, `NumberFormatValue` {NumberFormatValue: code} |
+| Cells | `GoToCell` {ToPoint: "B2" or "B2:B10"}, `EnterString` {StringName: string}, `ClearContents`, `AutoFill` {EndCell: "B8"}, `FillDown`, `MergeCells`, `ToggleMergeCells` (over more than one filled cell they ask in a dialog, which is closed: clear the others first), `BackgroundColor` {BackgroundColor: long}, `SetBorderStyle` {OuterBorder, InnerBorder: `[]any` of `BorderLine2`, see `exact/probe/commands.py`} (not `BorderOuter`, it did nothing), `AlignLeft/HorizontalCenter/Right`, `NumberFormatDecimal/Currency/Percent/Date`, `NumberFormatIncDecimals`, `NumberFormatDecDecimals`, `NumberFormatValue` {NumberFormatValue: code} |
 | Rows, columns | `InsertRowsBefore`, `InsertRowsAfter`, `InsertColumnsBefore`, `InsertColumnsAfter`, `DeleteRows`, `DeleteColumns`, `HideRow`, `HideColumn`, `ShowRow`, `ShowColumn`, `SortAscending`, `SortDescending`, `DataSort` {ByRows, HasHeader: boolean, Col1: long from 1, Ascending1: boolean}, `DataFilterAutoFilter` |
 | Sheets (Index counts from 1) | `Insert` {Name, Index}, `Name` {Name, Index}, `Remove` {Index}, `DuplicateSheet`, `Move` {Copy: "false", UseCurrentDocument: "true", Index: before which}; `Hide` hides the current sheet and ignores its argument, so `setPart` first; `Show` {aTableName} |
 | Slides | `InsertPage`, `DuplicatePage`, `DeletePage`, `NotesMode` and back with `setMode(0)`; order: `setPart(the slide)`, then `moveSelectedParts(position)`: the current slide always moves too; undone by `Undo` |
 | Objects | `Text?CreateDirectly:bool=true`, `Line?CreateDirectly:bool=true`, `BasicShapes.rectangle`, `BasicShapes.ellipse`, `ArrowShapes.right-arrow` with {CreateDirectly: "true"}; `FillColor`, `XLineColor` {same name: long}; `Forward`, `Backward`, `BringToFront`, `SendToBack` |
 | Moving objects | drag: `setGraphicSelection(0, from)`, `(1, to)`, a handle of the frame resizes. Exact: `TransformDialog` {TransformPosX, TransformPosY} or with {TransformWidth, TransformHeight}, twips; turning alone: {TransformRotationDeltaAngle: 1/100 degree, TransformRotationX, TransformRotationY}. Never all together |
 
-Not tried one by one, only their neighbours: `DeleteColumns`, `DeleteTable`, `InsertColumns*`, `Show*`, `HideColumn`,
-`DecrementIndent`, `NumberFormatDecDecimals`, `Backward` on an object with others above it, `SendToBack`, `SpacePara1/2`, `AlignLeft/Right`.
-Accepted by the engine, but our run did not prove the effect (no state came back or the target did not suit): `FillColor`,
-`XLineColor` (sent to a line, check on a shape), `Forward`, `Backward`, `SetHyperlink`, `BorderOuter`, `AlignHorizontalCenter`,
-`NumberFormatValue`, `FillDown`, `MergeCells`, `HideRow`, `DataFilterAutoFilter`, `InsertPagebreak`, `DefaultNumbering`.
+All of them were run once more in package C and their effect seen in the undo list or in the state. `Forward` and
+`BringToFront` were run on an object that was already on top. Also in the catalogue: `SubScript`, `SuperScript`,
+`ResetAttributes`, `GoToStartOfDoc`, `GoToEndOfDoc`.

@@ -10,7 +10,7 @@ import org.libreoffice.kit.Office
 import java.io.File
 import java.nio.file.Files
 
-/** LibreOfficeKit inside the `:exact` process. It can start once per process; all calls come from one thread. */
+/** LibreOfficeKit inside the `:exact` and `:edit` processes. It can start once per process; all calls come from one thread. */
 internal object Engine {
     private const val TAG = "Exact"
 
@@ -28,18 +28,21 @@ internal object Engine {
     private var office: Office? = null
     private var passwordAsked = false
 
-    fun start(context: Context) {
+    /**
+     * [folder] in noBackupFilesDir is the engine's data directory and user profile, [scratch] in cacheDir its temporary
+     * files. Two processes must not share them.
+     */
+    fun start(context: Context, folder: String = "exact-engine", scratch: String = "exact/engine-tmp") {
         if (office != null) return
         val payload = Payload.read(context) ?: throw ExactViewException(Reason.UNAVAILABLE, "no engine in this build")
-        // The engine's data directory and user profile.
-        val home = File(context.noBackupFilesDir, "exact-engine")
-        val starting = File(context.noBackupFilesDir, "exact-engine.starting")
+        val home = File(context.noBackupFilesDir, folder)
+        val starting = File(context.noBackupFilesDir, "$folder.starting")
         // A start that died half way may have left a broken profile behind: begin from nothing.
         if (starting.exists()) home.deleteRecursively()
         starting.createNewFile()
         install(context, payload, home)
 
-        val temporary = File(context.cacheDir, "exact/engine-tmp")
+        val temporary = File(context.cacheDir, scratch)
         temporary.deleteRecursively()
         temporary.mkdirs()
         Os.setenv("HOME", File(home, "cache").path, true)

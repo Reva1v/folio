@@ -1,7 +1,5 @@
 package app.folio.exact
 
-import android.app.ActivityManager
-import android.app.ApplicationExitInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -21,7 +19,6 @@ import android.util.Log
 import app.folio.exact.ExactViewException.Reason
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -204,23 +201,7 @@ class ExactView(context: Context) {
     /** Why Android says the engine process is gone. */
     private suspend fun reasonOfDeath(death: Outcome.Died): Reason {
         val fallback = if (death.started) Reason.DAMAGED else Reason.UNAVAILABLE
-        if (death.pid == 0) return fallback
-        val activities = app.getSystemService(ActivityManager::class.java)
-        // The record appears a moment after the process is gone.
-        repeat(20) {
-            val exit = activities.getHistoricalProcessExitReasons(app.packageName, death.pid, 1).firstOrNull()
-            if (exit != null) {
-                Log.w("Exact", "engine process ended: $exit")
-                val memory = exit.reason == ApplicationExitInfo.REASON_LOW_MEMORY ||
-                    exit.reason == ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE ||
-                    // Phones whose low memory killer does not report itself.
-                    exit.reason == ApplicationExitInfo.REASON_SIGNALED && exit.status == OsConstants.SIGKILL ||
-                    exit.description?.contains("OutOfMemory") == true
-                return if (memory) Reason.MEMORY else fallback
-            }
-            delay(100)
-        }
-        return fallback
+        return if (death.pid != 0 && endedForMemory(app, death.pid)) Reason.MEMORY else fallback
     }
 
     private companion object {

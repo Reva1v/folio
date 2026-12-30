@@ -6,5 +6,10 @@
             android:name=".ConversionService"
             android:exported="false"
             android:process=":exact" />
+        <!-- Not the same process: a conversion is stopped by ending it. -->
+        <service
+            android:name=".edit.EditService"
+            android:exported="false"
+            android:process=":edit" />
     </application>
 </manifest>
