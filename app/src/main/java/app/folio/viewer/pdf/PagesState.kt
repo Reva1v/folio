@@ -116,7 +116,15 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
         keepPlace { points.fill(Size(first.width, first.height)) }
         for (start in 0 until count step 50) {
             val part = document.getPageInfos(start until minOf(start + 50, count))
-            keepPlace { part.forEach { points[it.pageNum] = Size(it.width, it.height) } }
+            keepPlace {
+                for (info in part) {
+                    val size = Size(info.width, info.height)
+                    if (points[info.pageNum] == size) continue
+                    points[info.pageNum] = size
+                    previews.remove(info.pageNum)
+                    pages.remove(info.pageNum)
+                }
+            }
         }
     }
 
@@ -282,7 +290,8 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
     }
 
     private fun next(): Job1? {
-        if (width == 0 || tops[count] == 0f) return null
+        // Before the first size is known every page has no height, and would be drawn as one line
+        if (width == 0 || pageHeight(0) == 0f) return null
         val seen = visible
         fun lacks(page: Int, kind: Kind) = page to kind !in failed && when (kind) {
             Kind.PREVIEW -> picture(page) == null
