@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
+import app.folio.exact.edit.OfficeCellContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -26,6 +27,9 @@ interface SheetCells {
 
     /** Clears the contents of a cell or a range («B2:B9»). */
     fun clear(part: Int, address: String)
+
+    /** [answer] gets the current cell as it is after all that was asked before; null when the workbook is silent. */
+    fun read(answer: (OfficeCellContent?) -> Unit)
 }
 
 /** The state of the formula bar and of the input in it. Used from the main thread. */
@@ -62,16 +66,74 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
     /** The address the last tap put into the formula, and where. */
     private var picked: Pair<Int, String>? = null
 
+    /**
+     * [content] is the cell's only while [confirmed] has caught up with [doubts]: every move to another cell and every
+     * change makes it doubtful, until the workbook has said what the cell holds.
+     */
+    private var doubts = 0
+    private var confirmed = 0
+    private var asking = false
+
+    /**
+     * Input into [cell] that waits for that answer, with what is to stand in the field; [typed] came from the keys. It
+     * begins only if that answer is about the same cell.
+     */
+    private class Waiting(val cell: String, val text: String?, val typed: Boolean)
+
+    private var waiting: Waiting? = null
+
+    /** The workbook's cursor is on [address] while the bar shows another cell: the grid should follow it. */
+    var onElsewhere: (address: String) -> Unit = {}
+
+    /** Input into an array formula was asked for: it would be turned into text. */
+    var onArray: () -> Unit = {}
+
     // What the engine says, taken also while the user types: it does not say the same formula twice
 
     fun onCell(address: String) {
-        if (address != this.address) shown = null
+        if (address == this.address) return
         this.address = address
+        shown = null
+        refresh()
     }
 
     /** The input line of the cursor cell, a range's too. */
     fun onFormula(text: String) {
         content = text
+        refresh()
+    }
+
+    /** What the cell holds may not be what the bar shows any more. */
+    fun refresh() {
+        doubts++
+        ask()
+    }
+
+    private fun ask() {
+        // While the user types, the field is what counts: asked again when the input ends.
+        if (asking || editing || address.isEmpty()) return
+        asking = true
+        val at = doubts
+        cells.read { cell ->
+            asking = false
+            if (at != doubts) ask() else if (cell != null) told(cell, at)
+        }
+    }
+
+    private fun told(cell: OfficeCellContent, at: Int) {
+        // Another sheet is on its way.
+        if (cell.part != part || cell.address.isEmpty()) return
+        // By the first cell: a merged cell is named as its range by the engine and as one cell by the bar.
+        if (cell.address.substringBefore(':') != address.substringBefore(':')) {
+            onElsewhere(cell.address)
+            return
+        }
+        content = cell.formula
+        confirmed = at
+        waiting?.let {
+            waiting = null
+            if (it.cell == address.substringBefore(':')) start(it.text, it.typed)
+        }
     }
 
     /** What the cursor cell displays: an error is recognized by it. */
@@ -80,8 +142,11 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
     }
 
     fun onPart(part: Int) {
-        if (part != this.part) shown = null
+        if (part == this.part) return
         this.part = part
+        shown = null
+        waiting = null
+        refresh()
     }
 
     /** The sheet of the formula being typed: its references without a sheet's name are on it. */
@@ -111,11 +176,27 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
 
     /**
      * Begins input into the cell (of a range, into its cursor cell). [text] replaces what is there, «=SUM(B2:B5)» of the
-     * «Сумма» button for one.
+     * «Сумма» button for one; [typed], keys of a real keyboard. Right after a move the input begins when the workbook
+     * has said what the cell holds, never with what the cell before held.
      */
-    fun start(text: String? = null) {
+    fun start(text: String? = null, typed: Boolean = false) {
         if (address.isEmpty()) return
         if (!editing) {
+            if (confirmed != doubts) {
+                val cell = address.substringBefore(':')
+                val before = waiting?.takeIf { it.typed && it.cell == cell }?.text.orEmpty()
+                // Enter or F2 behind a letter that still waits must not throw the letter away.
+                if (text != null || before.isEmpty()) {
+                    waiting = Waiting(cell, if (typed) before + text.orEmpty() else text, typed)
+                }
+                ask()
+                return
+            }
+            // Sent back with or without its braces it would be another thing.
+            if (content.startsWith("{=")) {
+                onArray()
+                return
+            }
             target = address.substringBefore(':')
             targetPart = part
             original = formulas.toUser(content)
@@ -131,14 +212,17 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
     var onEnded: (sheet: Int, cell: String) -> Unit = { _, _ -> }
 
     fun cancel() {
+        waiting = null
         if (!editing) return
         editing = false
         picked = null
+        refresh()
         onEnded(targetPart, target)
     }
 
     /** Ends input. The cell is written only if the text changed. */
     fun accept(down: Boolean = false) {
+        waiting = null
         if (!editing) return
         val text = input.text.toString()
         val cell = target
@@ -158,6 +242,8 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
             cells.moveDown(sheet, cell)
             part = sheet
         }
+        // What the workbook took need not be what was typed, and a protected sheet takes nothing.
+        refresh()
         onEnded(sheet, if (down) "" else cell)
     }
 
@@ -168,6 +254,7 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
         cells.clear(part, address)
         content = ""
         shown = null
+        refresh()
     }
 
     /** Back: drops the input. False: there is none. */

@@ -27,4 +27,5 @@
     <string name="office_activex">Элементы ActiveX</string>
     <string name="office_video">Видео и звук</string>
     <string name="office_signature">Электронная подпись</string>
+    <string name="office_history_end">Дальше отменить нельзя: это действие помнится не целиком</string>
 </resources>

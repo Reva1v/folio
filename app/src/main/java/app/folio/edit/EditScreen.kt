@@ -60,6 +60,8 @@ import app.folio.ui.Type
 import app.folio.ui.glass
 import kotlinx.coroutines.delay
 
+private const val SLOW_MILLIS = 400L
+
 /** The editor's document under the editing bar, with the editor's tools at the bottom. */
 @Composable
 fun EditScreen(session: EditSession, night: Boolean, onNight: (Boolean) -> Unit) {
@@ -104,14 +106,17 @@ fun EditScreen(session: EditSession, night: Boolean, onNight: (Boolean) -> Unit)
         )
 
         val message = editor?.state?.message
-        if (editor != null && message != null) {
+        // «Отменить» takes back the latest change: once that is not the one the message names, the message goes.
+        if (editor != null && message != null && (!message.undo || message.revision == editor.state.revision)) {
             LaunchedEffect(message) {
                 delay(Motion.TOAST_STAYS.toLong())
                 if (editor.state.message === message) editor.state.message = null
             }
             val undo = {
-                editor.undo()
                 editor.state.message = null
+                // As the button at the top: what is still being typed goes in first, and is then the latest change.
+                editor.commit()
+                if (editor.state.revision == message.revision) editor.undo()
             }
             UndoMessage(
                 message.text, if (message.undo) undo else null,
@@ -119,13 +124,26 @@ fun EditScreen(session: EditSession, night: Boolean, onNight: (Boolean) -> Unit)
             )
         }
 
-        // Nothing is touched while the file is being written
-        if (session.saving) {
+        // Nothing is touched while the file is being written, nor while an action of several steps runs
+        val busy = (editor?.state?.busy ?: 0) > 0
+        if (session.saving || busy) {
+            // Most actions are over before the eye would see the wheel.
+            var slow by remember { mutableStateOf(false) }
+            LaunchedEffect(busy) {
+                slow = false
+                if (busy) {
+                    delay(SLOW_MILLIS)
+                    slow = true
+                }
+            }
             Box(
                 Modifier.fillMaxSize().pointerInput(Unit) {
                     awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
                 },
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                if (slow) CircularProgressIndicator(color = Folio.accentText)
+            }
         }
 
         if (menu && editor != null) {

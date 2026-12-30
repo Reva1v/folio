@@ -1,5 +1,6 @@
 package app.folio.edit.sheet
 
+import app.folio.exact.edit.OfficeCellContent
 import app.folio.exact.edit.OfficeEvent
 import app.folio.exact.edit.OfficeException
 import app.folio.exact.edit.OfficeSession
@@ -7,6 +8,7 @@ import app.folio.exact.edit.Uno
 import app.folio.exact.edit.UnoArg
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -24,6 +26,20 @@ class SessionCells(
     override fun moveDown(part: Int, address: String) = at(part, below(address))
 
     override fun clear(part: Int, address: String) = at(part, address, Uno("ClearContents"))
+
+    override fun read(answer: (OfficeCellContent?) -> Unit) {
+        // Not at once: what the caller sends after this in the same turn of the main thread goes first.
+        scope.launch(Dispatchers.Main) {
+            answer(
+                try {
+                    session.cell()
+                } catch (error: OfficeException) {
+                    failed(error)
+                    null
+                },
+            )
+        }
+    }
 
     /** Turns to the sheet, goes to [address], then does [command] there. */
     private fun at(part: Int, address: String, command: Uno? = null) {

@@ -209,6 +209,9 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
     /** Another sheet or slide is on the screen. */
     var onPartChanged: (Int) -> Unit = {}
 
+    /** An action runs that nothing may get into: keys are not taken. Touches do not get this far. */
+    var busy: () -> Boolean = { false }
+
     /**
      * A spreadsheet is laid out anew for the zoom of its tiles, and cells far from the first one move with it. Called
      * when the tiles change from [from] twips each to [to], with the [offset] in the new zoom: returns the offset that

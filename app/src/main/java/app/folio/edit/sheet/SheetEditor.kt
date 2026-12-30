@@ -57,6 +57,7 @@ import app.folio.ui.Icons
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,12 +85,6 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     var heads = HeadSizes(0f, 0f)
         private set
 
-    /** An action that took several steps of the engine: undo and redo take them all. */
-    private class Steps(val revision: Long, val count: Int)
-
-    private var done: Steps? = null
-    private var undone: Steps? = null
-
     override fun onOpened(canvas: OfficeCanvasState) {
         canvas.drawsCell = false
         val sheet = Sheet(canvas)
@@ -107,6 +102,9 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             val cells = SessionCells(canvas.session, canvas.scope) { Log.w("FolioEdit", "the cell was not written", it) }
             val made = FormulaBar(formulas, Counted(cells))
             made.onEnded = ::ended
+            // Only while the grid shows the sheet of that cell.
+            made.onElsewhere = { if (canvas.part == made.part) sheet.adopt(it) }
+            made.onArray = { state.say(host.context.getString(R.string.sheet_array_formula)) }
             made.onPart(canvas.part)
             made.onFormula(canvas.formula)
             bar = made
@@ -116,18 +114,71 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     }
 
     /** What [SessionCells] does past the canvas counts as a change. */
-    private inner class Counted(private val cells: SessionCells) : SheetCells {
-        override fun enter(part: Int, address: String, content: String) {
-            cells.enter(part, address, content)
-            edited()
-        }
+    private inner class Counted(private val cells: SessionCells) : SheetCells by cells {
+        override fun enter(part: Int, address: String, content: String) =
+            writeCell(part) { cells.enter(part, address, content) }
 
-        override fun moveDown(part: Int, address: String) = cells.moveDown(part, address)
+        override fun clear(part: Int, address: String) = writeCell(part) { cells.clear(part, address) }
+    }
 
-        override fun clear(part: Int, address: String) {
-            cells.clear(part, address)
+    /**
+     * [send] sends one write to the sheet [part] before it returns. A protected sheet takes nothing into a locked cell
+     * and says so in a dialog that nobody sees: what was not taken is told.
+     */
+    private fun writeCell(part: Int, send: () -> Unit) {
+        val open = canvas
+        if (open == null || open.parts.getOrNull(part)?.locked != true) {
+            send()
             edited()
+            return
         }
+        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (makesStep(send)) edited() else refused(part)
+        }
+    }
+
+    /** Nothing was changed on [part]: said when the reason is its protection. */
+    private fun refused(part: Int) {
+        if (canvas?.parts?.getOrNull(part)?.locked == true) state.say(host.context.getString(R.string.sheet_protected))
+    }
+
+    /**
+     * [action] on the sheet [part], whole (see [whole]). What it returns is said with «Отменить» when the workbook did
+     * change; an empty string for a change that needs no words, null when nothing was to be changed.
+     */
+    fun carryOut(part: Int, action: suspend (OfficeCanvasState) -> String?) {
+        val open = canvas ?: return
+        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var said: String? = null
+            val steps = whole {
+                // Never on another sheet than the one the finger was on.
+                if (open.part != part) open.showPart(part)
+                said = action(open)
+            }
+            val words = said ?: return@launch
+            if (steps == 0) refused(part) else if (words.isNotEmpty()) state.say(words, undo = true)
+        }
+    }
+
+    /** A format of the panel, for what is selected. */
+    fun format(command: Uno) {
+        val open = canvas ?: return
+        val part = open.part
+        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (open.parts.getOrNull(part)?.locked != true) {
+                open.run(command)
+            } else {
+                var sent: Job? = null
+                if (!makesStep { sent = launch(start = CoroutineStart.UNDISPATCHED) { open.run(command) } }) refused(part)
+                sent?.join()
+            }
+            // Wrapped and larger text makes rows higher.
+            sheet.reload()
+        }
+    }
+
+    override fun stepped() {
+        bar?.refresh()
     }
 
     override fun onEvent(event: OfficeEvent) {
@@ -142,12 +193,15 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     }
 
     override fun onPartChanged(index: Int) {
+        // It asked about cells of the sheet that was on the screen.
+        ui.merge = null
         ui.context = false
         ui.fill = false
         ui.fillTo = null
         ui.menu = null
         sheet.turned()
         bar?.onPart(index)
+        bar?.refresh()
     }
 
     /** Input is over: back to the sheet of the formula, where Excel would be. */
@@ -157,9 +211,12 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             sheet.repeat()
             return
         }
+        // Before whatever action ended the input, not into it.
         open.scope.launch {
-            open.showPart(part)
-            if (cell.isNotEmpty()) sheet.goto(cell)
+            queued {
+                open.showPart(part)
+                if (cell.isNotEmpty()) sheet.goto(cell)
+            }
         }
     }
 
@@ -167,34 +224,15 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
         bar?.accept()
     }
 
-    // Undo
-
-    /** Marks what was just done as one action of [count] steps. */
-    fun grouped(count: Int) {
-        done = if (count > 1) Steps(state.revision, count) else null
-    }
-
-    override fun undo() {
-        val group = done?.takeIf { it.revision == state.revision } ?: return super.undo()
-        done = null
-        undone = Steps(group.revision + group.count, group.count)
-        command("Undo", group.count)
-    }
-
-    override fun redo() {
-        val group = undone?.takeIf { it.revision == state.revision } ?: return super.redo()
-        undone = null
-        done = Steps(group.revision + group.count, group.count)
-        command("Redo", group.count)
-    }
-
     // Selecting and input
 
-    fun startTyping(text: String? = null) {
+    fun startTyping(text: String? = null, typed: Boolean = false) {
         ui.context = false
         ui.fill = false
         ui.format = false
-        bar?.start(text)
+        // Input is the next change: «Отменить» of an earlier one must not stand over it.
+        if (state.message?.undo == true) state.message = null
+        bar?.start(text, typed)
     }
 
     /** A touch of [block] while a formula is typed: true when its address went into the formula. */
@@ -223,26 +261,27 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     fun resizeColumn(column: Int, twips: Float) {
         val open = canvas ?: return
         val hundredths = (twips * 2540f / 1440f).roundToInt().coerceIn(1, 0xFFFF)
-        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        carryOut(open.part) { canvas ->
             val args = mapOf(
                 "ColumnWidth" to UnoArg("unsigned short", hundredths.toString()),
                 "Column" to UnoArg.number(column + 1L),
             )
-            open.run(Uno("ColumnWidth", args))
+            canvas.run(Uno("ColumnWidth", args))
             sheet.reload()
+            ""
         }
     }
 
     fun fill(source: Block, to: Block) {
         val open = canvas ?: return
         ui.fill = false
-        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        carryOut(open.part) { canvas ->
             sheet.goto(source.address)
-            open.run(Uno("AutoFill", mapOf("EndCell" to UnoArg.text(Cells.name(to.right, to.bottom)))))
+            canvas.run(Uno("AutoFill", mapOf("EndCell" to UnoArg.text(Cells.name(to.right, to.bottom)))))
             sheet.select(to)
             val added = (to.right - to.left + 1L) * (to.bottom - to.top + 1) -
                 (source.right - source.left + 1L) * (source.bottom - source.top + 1)
-            state.say(host.context.getString(R.string.sheet_filled, added), undo = true)
+            host.context.getString(R.string.sheet_filled, added)
         }
     }
 
@@ -376,6 +415,8 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     /** A real keyboard: a letter on a selected cell replaces it, as in Excel. */
     private fun hardwareKey(canvas: OfficeCanvasState, event: KeyEvent): Boolean {
         val bar = bar ?: return false
+        // Taken and dropped, under the veil that says the workbook is busy.
+        if (state.busy > 0) return true
         if (bar.editing || event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isMetaPressed) return false
         val arrow = when (event.key) {
             Key.DirectionUp -> OfficeKey.UP
@@ -398,7 +439,7 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
         }
         val code = event.utf16CodePoint
         if (code == 0 || Character.isISOControl(code)) return false
-        startTyping(String(Character.toChars(code)))
+        startTyping(String(Character.toChars(code)), typed = true)
         return true
     }
 
@@ -421,11 +462,19 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             ui.context = false
             canvas.scope.launch { action() }
         }
+        // Pasting may take several steps, and on a protected sheet none.
+        fun change(action: suspend () -> Unit) {
+            ui.context = false
+            carryOut(canvas.part) {
+                action()
+                ""
+            }
+        }
         val copied = stringResource(R.string.sheet_copied)
         val actions = listOf(
-            ContextAction(stringResource(R.string.office_cut)) { run { clipboard.cut() } },
+            ContextAction(stringResource(R.string.office_cut)) { change { clipboard.cut() } },
             ContextAction(stringResource(R.string.office_copy)) { run { if (clipboard.copy()) state.say(copied) } },
-            ContextAction(stringResource(R.string.office_paste)) { run { clipboard.paste() } },
+            ContextAction(stringResource(R.string.office_paste)) { change { clipboard.paste() } },
             ContextAction(stringResource(R.string.sheet_tool_fill)) {
                 ui.context = false
                 ui.fill = true

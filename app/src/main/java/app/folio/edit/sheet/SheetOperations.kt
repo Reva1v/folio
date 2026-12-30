@@ -4,25 +4,27 @@ import app.folio.R
 import app.folio.edit.office.OfficeCanvasState
 import app.folio.exact.edit.Uno
 import app.folio.exact.edit.UnoArg
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
 
 // Rows and columns, sorting and filtering, merging and the sheets themselves. All of it is what the engine does with
 // its own commands on what is selected.
 
-/** Closes what is open and does [action] with the engine, its commands in the order of the calls. */
-private fun SheetEditor.act(action: suspend (OfficeCanvasState) -> Unit) {
+/** Closes what is open and does [action] whole: see [SheetEditor.carryOut] for what it returns. */
+private fun SheetEditor.act(action: suspend (OfficeCanvasState) -> String?) {
     val canvas = canvas ?: return
+    // The sheet the menu was opened on, before the input that ends here turns back to its own.
+    val part = canvas.part
     bar?.accept()
     ui.menu = null
     ui.renaming = false
     ui.context = false
     ui.fill = false
-    canvas.scope.launch(start = CoroutineStart.UNDISPATCHED) { action(canvas) }
+    carryOut(part, action)
 }
 
-private fun SheetEditor.say(text: Int, vararg values: Any, undo: Boolean = true) =
-    state.say(context.getString(text, *values), undo)
+private fun SheetEditor.words(text: Int, vararg values: Any): String = context.getString(text, *values)
+
+/** What needs no «Отменить»: nothing was changed. */
+private fun SheetEditor.say(text: Int, vararg values: Any) = state.say(context.getString(text, *values))
 
 // Rows and columns
 
@@ -36,6 +38,7 @@ internal fun SheetEditor.insertRows(after: Boolean) {
             sheet.refreeze(sheet.frozenColumnCount, frozen + block.bottom - block.top + 1)
         }
         sheet.reload()
+        ""
     }
 }
 
@@ -49,6 +52,7 @@ internal fun SheetEditor.insertColumns(after: Boolean) {
             sheet.refreeze(frozen + block.right - block.left + 1, sheet.frozenRowCount)
         }
         sheet.reload()
+        ""
     }
 }
 
@@ -61,7 +65,7 @@ internal fun SheetEditor.deleteRows() {
         if (block.top < frozen) sheet.refreeze(sheet.frozenColumnCount, frozen - (minOf(block.bottom + 1, frozen) - block.top))
         sheet.reload()
         val count = block.bottom - block.top + 1
-        if (count == 1) say(R.string.sheet_row_deleted) else say(R.string.sheet_rows_deleted, count)
+        if (count == 1) words(R.string.sheet_row_deleted) else words(R.string.sheet_rows_deleted, count)
     }
 }
 
@@ -74,7 +78,7 @@ internal fun SheetEditor.deleteColumns() {
         if (block.left < frozen) sheet.refreeze(frozen - (minOf(block.right + 1, frozen) - block.left), sheet.frozenRowCount)
         sheet.reload()
         val count = block.right - block.left + 1
-        if (count == 1) say(R.string.sheet_column_deleted) else say(R.string.sheet_columns_deleted, count)
+        if (count == 1) words(R.string.sheet_column_deleted) else words(R.string.sheet_columns_deleted, count)
     }
 }
 
@@ -84,7 +88,8 @@ internal fun SheetEditor.hideRows() {
         sheet.goto(block.address)
         canvas.run(Uno("HideRow"))
         sheet.reload()
-        if (block.top == block.bottom) say(R.string.sheet_row_hidden) else say(R.string.sheet_rows_hidden, block.bottom - block.top + 1)
+        if (block.top == block.bottom) words(R.string.sheet_row_hidden)
+        else words(R.string.sheet_rows_hidden, block.bottom - block.top + 1)
     }
 }
 
@@ -94,7 +99,7 @@ internal fun SheetEditor.hideColumns() {
         sheet.goto(block.address)
         canvas.run(Uno("HideColumn"))
         sheet.reload()
-        say(R.string.sheet_column_hidden)
+        words(R.string.sheet_column_hidden)
     }
 }
 
@@ -104,9 +109,9 @@ internal fun SheetEditor.showAll() {
         sheet.goto(Block(0, 0, Cells.LAST_COLUMN, Cells.LAST_ROW).address)
         canvas.run(Uno("ShowRow"))
         canvas.run(Uno("ShowColumn"))
-        grouped(2)
         sheet.select(back)
         sheet.reload()
+        ""
     }
 }
 
@@ -122,7 +127,7 @@ internal fun SheetEditor.sort(ascending: Boolean) {
         canvas.run(Uno(if (ascending) "SortAscending" else "SortDescending"))
         sheet.select(back)
         sheet.reload()
-        say(R.string.sheet_sorted, Cells.column(back.left))
+        words(R.string.sheet_sorted, Cells.column(back.left))
     }
 }
 
@@ -152,7 +157,7 @@ private fun SheetEditor.filter(keep: (values: List<String>) -> (String) -> Boole
     val back = sheet.selection
     act { canvas ->
         val column = back.left
-        val used = sheet.geometry?.rows?.indexOfSize(canvas.size.height.toLong()) ?: return@act
+        val used = sheet.geometry?.rows?.indexOfSize(canvas.size.height.toLong()) ?: return@act null
         val last = used.coerceAtMost(FILTER_MOST - 1)
         sheet.held = true
         // The head is the first filled cell of the column; the table ends where its first columns end.
@@ -172,7 +177,10 @@ private fun SheetEditor.filter(keep: (values: List<String>) -> (String) -> Boole
             sheet.held = false
             sheet.select(back)
         }
-        if (head == null) return@act say(R.string.sheet_nothing_hidden, undo = false)
+        if (head == null) {
+            say(R.string.sheet_nothing_hidden)
+            return@act null
+        }
         val fits = keep(lines.drop(1))
         val runs = ArrayList<IntRange>()
         var from = -1
@@ -184,16 +192,17 @@ private fun SheetEditor.filter(keep: (values: List<String>) -> (String) -> Boole
                 from = -1
             }
         }
-        if (runs.isEmpty()) return@act say(R.string.sheet_nothing_hidden, undo = false)
-        if (runs.size > RUNS_MOST) return@act say(R.string.sheet_too_scattered, undo = false)
+        if (runs.isEmpty() || runs.size > RUNS_MOST) {
+            say(if (runs.isEmpty()) R.string.sheet_nothing_hidden else R.string.sheet_too_scattered)
+            return@act null
+        }
         for (run in runs) {
             sheet.goto(Block(0, run.first, 0, run.last).address)
             canvas.run(Uno("HideRow"))
         }
-        grouped(runs.size)
         sheet.select(back)
         sheet.reload()
-        say(R.string.sheet_rows_hidden, runs.sumOf { it.count() })
+        words(R.string.sheet_rows_hidden, runs.sumOf { it.count() })
     }
 }
 
@@ -213,7 +222,7 @@ internal fun SheetEditor.clearCells() {
     act { canvas ->
         sheet.goto(block.address)
         canvas.run(Uno("ClearContents"))
-        say(R.string.sheet_cleared)
+        words(R.string.sheet_cleared)
     }
 }
 
@@ -227,14 +236,17 @@ internal fun SheetEditor.toggleMerge() {
             canvas.run(Uno("ToggleMergeCells"))
             sheet.select(Block(block.left, block.top, block.left, block.top))
             sheet.reload()
+            ""
         }
         return
     }
     if ((block.right - block.left + 1L) * (block.bottom - block.top + 1) > MERGE_MOST) return
     act { _ ->
         sheet.goto(block.address)
-        val filled = sheet.selectedText()?.split('\n', '\t')?.count { it.isNotBlank() } ?: return@act
+        val filled = sheet.selectedText()?.split('\n', '\t')?.count { it.isNotBlank() } ?: return@act null
+        // The merge waits for its turn behind this question to the engine.
         if (filled > 1) ui.merge = block else merge(block)
+        null
     }
 }
 
@@ -242,11 +254,8 @@ internal fun SheetEditor.toggleMerge() {
 internal fun SheetEditor.merge(block: Block) {
     ui.merge = null
     act { canvas ->
-        var steps = 0
         suspend fun clear(part: Block) {
-            if (sheet.textOf(part).isBlank()) return
-            canvas.run(Uno("ClearContents"))
-            steps++
+            if (sheet.textOf(part).isNotBlank()) canvas.run(Uno("ClearContents"))
         }
         sheet.held = true
         try {
@@ -262,10 +271,9 @@ internal fun SheetEditor.merge(block: Block) {
         }
         sheet.goto(block.address)
         canvas.run(Uno("MergeCells"))
-        grouped(steps + 1)
         sheet.select(Block(block.left, block.top, block.left, block.top))
         sheet.reload()
-        say(R.string.sheet_merged)
+        words(R.string.sheet_merged)
     }
 }
 
@@ -277,6 +285,7 @@ private suspend fun SheetEditor.turn(canvas: OfficeCanvasState, index: Int) {
     canvas.tiles.dirty(-1, null)
     sheet.turned()
     bar?.onPart(index)
+    bar?.refresh()
 }
 
 internal fun SheetEditor.renameSheet(name: String) {
@@ -290,16 +299,20 @@ internal fun SheetEditor.renameSheet(name: String) {
     }
     val taken = canvas.parts.any { it.name.equals(wanted, ignoreCase = true) }
     if (wanted.isEmpty() || wanted.length > NAME_MOST || taken || wanted.any { it in FORBIDDEN }) {
-        say(R.string.sheet_bad_name, undo = false)
+        say(R.string.sheet_bad_name)
         return
     }
-    act { it.run(Uno("Name", mapOf("Name" to UnoArg.text(wanted), "Index" to UnoArg.number(part + 1L)))) }
+    act {
+        it.run(Uno("Name", mapOf("Name" to UnoArg.text(wanted), "Index" to UnoArg.number(part + 1L))))
+        ""
+    }
 }
 
 internal fun SheetEditor.duplicateSheet() = act { canvas ->
     val part = canvas.part
     canvas.run(Uno("DuplicateSheet"))
     turn(canvas, part + 1)
+    ""
 }
 
 internal fun SheetEditor.moveSheet(step: Int) {
@@ -318,6 +331,7 @@ internal fun SheetEditor.moveSheet(step: Int) {
         )
         it.run(Uno("Move", args))
         turn(it, to)
+        ""
     }
 }
 
@@ -331,14 +345,14 @@ internal fun SheetEditor.hideSheet() {
     val next = canvas.beside(part)
     if (next == null) {
         ui.menu = null
-        say(R.string.sheet_only_one, undo = false)
+        say(R.string.sheet_only_one)
         return
     }
     val name = canvas.parts[part].name
     act {
         it.run(Uno("Hide"))
         turn(it, next)
-        say(R.string.sheet_was_hidden, name)
+        words(R.string.sheet_was_hidden, name)
     }
 }
 
@@ -348,14 +362,14 @@ internal fun SheetEditor.deleteSheet() {
     val next = canvas.beside(part)
     if (next == null) {
         ui.menu = null
-        say(R.string.sheet_only_one, undo = false)
+        say(R.string.sheet_only_one)
         return
     }
     val name = canvas.parts[part].name
     act {
         it.run(Uno("Remove", mapOf("Index" to UnoArg.number(part + 1L))))
         turn(it, if (next > part) next - 1 else next)
-        say(R.string.sheet_deleted, name)
+        words(R.string.sheet_deleted, name)
     }
 }
 
@@ -364,16 +378,7 @@ internal fun SheetEditor.showSheet(index: Int) {
     act {
         it.run(Uno("Show", mapOf("aTableName" to UnoArg.text(name))))
         turn(it, index)
-    }
-}
-
-/** A format of the panel, for what is selected. */
-internal fun SheetEditor.format(command: Uno) {
-    val canvas = canvas ?: return
-    canvas.scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        canvas.run(command)
-        // Wrapped and larger text makes rows higher.
-        sheet.reload()
+        ""
     }
 }
 

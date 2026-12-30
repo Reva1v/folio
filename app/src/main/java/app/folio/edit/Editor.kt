@@ -3,6 +3,7 @@ package app.folio.edit
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,15 +53,23 @@ class EditorState {
     var failure by mutableStateOf<EditFailure?>(null)
     /** What [say] asked to show. The shell sets it back to null when the message has gone. */
     var message by mutableStateOf<EditMessage?>(null)
+    /** How many actions run or wait that must not be interrupted: the shell takes no touches meanwhile. */
+    var busy by mutableIntStateOf(0)
 
-    /** «Страница 3 удалена» with «Отменить», which calls undo(). */
+    /**
+     * «Страница 3 удалена» with «Отменить», which calls undo(). Said after the change it names: the next change takes
+     * the message away, undo would no longer take back what it says.
+     */
     fun say(text: String, undo: Boolean = false) {
-        message = EditMessage(text, undo)
+        message = EditMessage(text, undo, revision)
     }
 }
 
-/** A new object for every call, so that the same words said twice are shown twice. */
-class EditMessage(val text: String, val undo: Boolean)
+/**
+ * A new object for every call, so that the same words said twice are shown twice. [revision] is of the document as it
+ * was told about.
+ */
+class EditMessage(val text: String, val undo: Boolean, val revision: Long)
 
 class EditMenuItem(val icon: ImageVector, val title: Int, val danger: Boolean = false, val run: () -> Unit)
 

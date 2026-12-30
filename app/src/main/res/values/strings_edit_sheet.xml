@@ -141,4 +141,10 @@
     <string name="sheet_no_borders">Без границ</string>
     <string name="sheet_all_borders">Все границы</string>
     <string name="sheet_decimals">Знаков после запятой</string>
+    <string name="sheet_protected">Лист защищён: здесь изменить нельзя</string>
+    <string name="sheet_array_formula">Это формула массива: изменить её здесь нельзя</string>
+    <string name="sheet_sum_written">Сумма записана в %s</string>
+    <string name="sheet_sums_written">Суммы записаны в строку %d</string>
+    <string name="sheet_sum_nothing">Складывать нечего</string>
+    <string name="sheet_sum_no_room">Для суммы не нашлось пустых ячеек</string>
 </resources>

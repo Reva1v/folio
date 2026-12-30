@@ -56,8 +56,17 @@ import app.folio.ui.Message
 import app.folio.ui.Type
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * The common half of the Word, Excel and slides editors: opens the document in the engine, shows it on the canvas with
@@ -67,7 +76,8 @@ import kotlinx.coroutines.launch
  * one collector, do not start another), hears of another sheet or slide in [onPartChanged], gives its own touches in
  * [gestures], draws over the document in [drawOver], puts heads or thumbnails around it in [Surface] and its tools in
  * [Tools]. What it changes past the canvas it reports with [edited]. Another sheet or slide is shown with
- * [OfficeCanvasState.showPart], commands go through [OfficeCanvasState.run].
+ * [OfficeCanvasState.showPart], commands go through [OfficeCanvasState.run]. What takes more than one command goes
+ * through [whole]: nothing else gets in between, and one undo takes it back.
  */
 open class OfficeEditor(protected val host: EditHost) : Editor {
     final override val state = EditorState()
@@ -82,6 +92,10 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     private var password: String? = null
     private var death: Job? = null
     private var openedAt = 0L
+
+    /** One thing at a time with the document: a whole action, an undo, a redo, a saving. */
+    private val queue = Mutex()
+    private val groups = UndoGroups()
 
     /** Why there is no document to show: a string resource, or 0 when a password is asked for. */
     private var locked by mutableStateOf<Int?>(null)
@@ -146,6 +160,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         val opened = OfficeCanvasState(session, Density(host.context))
         opened.onEdited = ::edited
         opened.onPartChanged = ::onPartChanged
+        opened.busy = { state.busy > 0 }
         try {
             onOpened(opened)
             opened.listen(::handle)
@@ -202,8 +217,11 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         // Saving would close the cell under the typing fingers: the draft waits until it is closed.
         if (open.cellOpen) throw EditException(EditFailure.UNAVAILABLE)
         try {
-            flush()
-            open.session.save(target, target.extension.lowercase(), password)
+            // Not in the middle of an action: half of it must not get into the file.
+            queue.withLock {
+                flush()
+                open.session.save(target, target.extension.lowercase(), password)
+            }
         } catch (e: OfficeException) {
             Log.w("FolioEdit", "not written: ${e.failure}")
             throw EditException(shellFailure(e.failure), e)
@@ -237,24 +255,100 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         onEvent(event)
     }
 
+    // Actions and undo
+
+    /** Runs [action] after what runs now; touches and keys are refused until it is done. */
+    protected suspend fun <T> queued(action: suspend () -> T): T {
+        state.busy++
+        try {
+            return queue.withLock { action() }
+        } finally {
+            state.busy--
+        }
+    }
+
+    /**
+     * Carries [action] out as one action of the user, whole: its commands reach the engine with nothing between them,
+     * and one undo takes all of them back. Returns how many steps of the engine it made, zero when nothing changed.
+     */
+    protected suspend fun whole(action: suspend () -> Unit): Int {
+        val open = canvas ?: return 0
+        return queued {
+            open.input.commit()
+            val before = steps(open, UNDO)
+            action()
+            val after = steps(open, UNDO)
+            if (before == null || after == null) 0 else groups.note(before, after)
+        }
+    }
+
+    /**
+     * For what is one command: [send] sends it before returning. True when it made a step, false when the engine did
+     * not do it. The questions around it are sent at once too, so the order of all that goes to the engine holds.
+     */
+    protected suspend fun makesStep(send: () -> Unit): Boolean = coroutineScope {
+        val open = canvas ?: return@coroutineScope false
+        val before = async(start = CoroutineStart.UNDISPATCHED) { steps(open, UNDO) }
+        send()
+        val after = async(start = CoroutineStart.UNDISPATCHED) { steps(open, UNDO) }
+        val old = before.await()?.firstOrNull()
+        val new = after.await()?.firstOrNull()
+        new != null && new != old
+    }
+
+    /** The engine's list of steps of [command], the one it would take next first; null when it does not answer. */
+    private suspend fun steps(open: OfficeCanvasState, command: String): List<String>? {
+        val answer = try {
+            open.session.ask(command) ?: return null
+        } catch (e: OfficeException) {
+            Log.w("FolioEdit", "no list of steps", e)
+            return null
+        }
+        return withContext(Dispatchers.Default) {
+            try {
+                // Nothing to undo comes as an empty string instead of a list.
+                val list = JSONObject(answer).optJSONArray("actions")
+                // The name of a step may change later, the moment it was made does not.
+                val moments = List(list?.length() ?: 0) { list!!.getJSONObject(it).getString("dateTime") }
+                // What can be done again is listed the other way round: the next one comes last.
+                if (command == REDO) moments.asReversed() else moments
+            } catch (e: JSONException) {
+                Log.w("FolioEdit", "the engine told something else than its steps", e)
+                null
+            }
+        }
+    }
+
     // The shell
 
-    override fun undo() = command("Undo")
+    override fun undo() = step(back = true)
 
-    override fun redo() = command("Redo")
+    override fun redo() = step(back = false)
 
-    /** [times] more than one: what the user saw as one action took several steps of the engine. */
-    protected fun command(name: String, times: Int = 1) {
+    private fun step(back: Boolean) {
         val open = canvas ?: return
         open.commitCell()
         open.scope.launch {
-            try {
-                flush()
-            } catch (e: OfficeException) {
-                Log.w("FolioEdit", "not flushed: ${e.failure}")
+            queued {
+                try {
+                    flush()
+                } catch (e: OfficeException) {
+                    Log.w("FolioEdit", "not flushed: ${e.failure}")
+                }
+                // While a text of a slide is open, undo works on its letters, and the list is not of them.
+                val times = if (open.kind == OfficeKind.SLIDES && open.cursor != null) {
+                    1
+                } else {
+                    val list = steps(open, if (back) UNDO else REDO) ?: return@queued
+                    if (back) groups.undo(list) else groups.redo(list)
+                }
+                if (times == 0) {
+                    state.say(host.context.getString(R.string.office_history_end))
+                    return@queued
+                }
+                repeat(times) { open.run(Uno(if (back) "Undo" else "Redo")) }
+                stepped()
             }
-            repeat(times) { open.run(Uno(name)) }
-            stepped()
         }
     }
 
@@ -364,5 +458,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         /** Decides the decimal comma and the «;» between arguments. */
         const val LOCALE = "ru-RU"
         const val ENABLED = "enabled"
+        const val UNDO = ".uno:Undo"
+        const val REDO = ".uno:Redo"
     }
 }

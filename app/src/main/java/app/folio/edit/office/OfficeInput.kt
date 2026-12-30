@@ -86,6 +86,8 @@ class OfficeInput internal constructor(private val canvas: OfficeCanvasState) {
     /** A key of a real keyboard, or one the screen keyboard sends as such. False when it is not for the document. */
     internal fun press(event: KeyEvent): Boolean {
         if (event.isCtrlPressed || event.isMetaPressed) return false
+        // Taken and dropped, under the veil that says the document is busy.
+        if (canvas.busy()) return true
         val key = KEYS[event.keyCode]
         val char = event.unicodeChar
         val handled = key != null || (char != 0 && Character.isValidCodePoint(char) && !Character.isISOControl(char))

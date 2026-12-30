@@ -432,6 +432,22 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         send(block)
     }
 
+    /**
+     * The engine's cursor is on [address] and the grid shows another cell: the grid follows, so that what is shown is
+     * what gets changed. By the first cell: a range may be a merged cell, and a real one the engine tells by itself.
+     */
+    fun adopt(address: String) {
+        if (held) return
+        val block = Block.parse(address) ?: return
+        cursor = Block(block.left, block.top, block.left, block.top)
+        engineCursor = cursor
+        range = null
+        named = null
+        // Said again even if the grid was here already: it is the bar that stands elsewhere.
+        addressed = null
+        report()
+    }
+
     fun send(block: Block) {
         canvas.scope.launch(start = CoroutineStart.UNDISPATCHED) { goto(block.address) }
     }
@@ -444,8 +460,8 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         cursor = Block(column, row, column, row)
         range = null
         named = null
-        report()
         canvas.tap(androidx.compose.ui.unit.IntOffset(x.toInt().coerceAtLeast(0), y.toInt().coerceAtLeast(0)), 1)
+        report()
     }
 
     suspend fun goto(address: String): Boolean = canvas.run(Uno("GoToCell", mapOf("ToPoint" to UnoArg.text(address))))
