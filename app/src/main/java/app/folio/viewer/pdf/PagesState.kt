@@ -312,9 +312,13 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
                 if (!good && !area.isEmpty && page to Kind.PATCH !in failed) return Job1(page, Kind.PATCH, zoom, area)
             }
         }
+        // The neighbours are sharp before they come into sight, unless the pages fly
+        if (calm) {
+            val near = if (speed < 0) listOf(seen.first - 1, seen.last + 1) else listOf(seen.last + 1, seen.first - 1)
+            near.find { it in 0 until count && lacks(it, Kind.PAGE) }?.let { return Job1(it, Kind.PAGE) }
+        }
         val ahead = if (speed < 0) seen.first - 1 downTo seen.first - 4 else seen.last + 1..seen.last + 4
         ahead.find { it in 0 until count && lacks(it, Kind.PREVIEW) }?.let { return Job1(it, Kind.PREVIEW) }
-        if (calm) listOf(seen.last + 1, seen.first - 1).find { it in 0 until count && lacks(it, Kind.PAGE) }?.let { return Job1(it, Kind.PAGE) }
         return null
     }
 

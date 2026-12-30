@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +51,6 @@ import app.folio.ui.MainButton
 import app.folio.viewer.OpenedFile
 import app.folio.viewer.ViewerCommands
 import app.folio.viewer.ViewerState
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -167,7 +165,7 @@ private fun Pages(
     Box(Modifier.fillMaxSize()) {
         PagesView(pages, actions, Modifier.fillMaxSize().onSizeChanged { size = it }.graphicsLayer { colorFilter = if (night) nightFilter else null }, over = marks)
         pages.pick?.let { Copy(pages, it, context) }
-        val moving by remember { derivedStateOf { abs(pages.speed) > 1500 } }
+        val moving = flyingFast(pages)
         if (pages.scrolls) {
             val handleRoom = PaddingValues(top = room.calculateTopPadding() + 8.dp, bottom = room.calculateBottomPadding() + 170.dp)
             ScrollHandle(

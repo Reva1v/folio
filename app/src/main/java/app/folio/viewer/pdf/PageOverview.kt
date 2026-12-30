@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,8 +57,10 @@ import app.folio.R
 import app.folio.ui.Folio
 import app.folio.ui.Icons
 import app.folio.ui.Type
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /** All pages as small pictures, three in a row. */
@@ -89,10 +93,36 @@ fun PageOverview(count: Int, current: Int, room: PaddingValues, picture: suspend
         }
         if (count > 12) {
             ScrollHandle(
-                { grid.firstVisibleItemIndex / (count - 1f) }, stringResource(R.string.page_of, grid.firstVisibleItemIndex + 1, count), true, grid.isScrollInProgress, room,
+                { grid.firstVisibleItemIndex / (count - 1f) }, stringResource(R.string.page_of, grid.firstVisibleItemIndex + 1, count), true, false, room,
             ) { part -> scope.launch { grid.scrollToItem((part * (count - 1)).roundToInt()) } }
         }
     }
+}
+
+/**
+ * True from a really fast fling until the pages have come to rest. A slow one never sets it, and the pause lasts over the
+ * next touch, so that nothing flickers between flings.
+ */
+@Composable
+fun flyingFast(pages: PagesState): Boolean {
+    var fast by remember(pages) { mutableStateOf(false) }
+    LaunchedEffect(pages) {
+        snapshotFlow {
+            val speed = abs(pages.speed)
+            when {
+                speed > 3f * pages.height -> 2
+                speed > 0f -> 1
+                else -> 0
+            }
+        }.collectLatest {
+            if (it == 2) fast = true
+            if (it == 0) {
+                delay(800)
+                fast = false
+            }
+        }
+    }
+    return fast
 }
 
 /** A handle at the right edge that is taken with a finger and runs through the whole document. */
@@ -112,7 +142,7 @@ fun ScrollHandle(progress: () -> Float, label: String, shown: Boolean, moving: B
                         .wrapContentSize(unbounded = true, align = Alignment.TopEnd),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
-                    if (held || moving) {
+                    AnimatedVisibility(held || moving, enter = fadeIn(), exit = fadeOut()) {
                         Text(
                             label, Modifier.padding(end = 60.dp).clip(CircleShape).background(Color(0xF2141618)).border(1.dp, Color(0x33FFFFFF), CircleShape)
                                 .padding(horizontal = 18.dp, vertical = 10.dp),
