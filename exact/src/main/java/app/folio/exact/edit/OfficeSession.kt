@@ -207,6 +207,21 @@ class OfficeSession private constructor(
         call(EditProtocol.SET_MODE, intArrayOf(mode))
     }
 
+    /** Slides: JSON about every slide, with «uniqueID» (the hash of its [OfficePart]) and «notes» without line breaks. */
+    suspend fun presentation(): String? = call(EditProtocol.PRESENTATION)?.decodeToString()
+
+    /**
+     * Slides: the speaker notes of the slide [part], with its line breaks; null when its notes page has no box for them.
+     * The engine goes to the notes pages and back, unseen by [events]; text being edited on a slide is left. After it,
+     * as after [setNotes], the pictures of the slide on the screen must be painted anew: the engine forgets what was
+     * painted and would not tell of its changes any more.
+     */
+    suspend fun notes(part: Int): String? = call(EditProtocol.NOTES_READ, intArrayOf(part))?.decodeToString()
+
+    /** Slides: writes [text] over the notes of the slide [part], as one step of undo. False when there is no box. */
+    suspend fun setNotes(part: Int, text: String): Boolean =
+        call(EditProtocol.NOTES_WRITE, intArrayOf(part), data = text.toByteArray())?.firstOrNull() == 1.toByte()
+
     /**
      * Writes the document as [format] («docx», «xlsx», …) to the new file [to] and checks that something is there. A
      * document that was opened with a password is written without it unless [password] is given here: then the file

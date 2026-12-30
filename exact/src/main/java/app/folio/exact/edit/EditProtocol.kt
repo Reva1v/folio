@@ -23,6 +23,9 @@ internal object EditProtocol {
     const val MOVE_PARTS = 27
     const val SET_MODE = 28
     const val SAVE = 29
+    const val PRESENTATION = 30
+    const val NOTES_READ = 31
+    const val NOTES_WRITE = 32
 
     /** An event of ours beside LibreOffice's: the parts have changed, the payload is the current one. */
     const val PARTS_CHANGED = 1000

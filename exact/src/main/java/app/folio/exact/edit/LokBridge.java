@@ -52,6 +52,8 @@ final class LokBridge {
 
     static native byte[] partInfo(long document, int part);
 
+    static native byte[] presentationInfo(long document);
+
     static native void selectPart(long document, int part, boolean selected);
 
     static native void moveSelectedParts(long document, int after);

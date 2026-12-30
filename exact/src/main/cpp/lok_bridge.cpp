@@ -174,6 +174,11 @@ LOK(jbyteArray, partInfo)(JNIEnv* env, jclass, jlong handle, jint part) {
     return take(env, document(handle)->pClass->getPartInfo(document(handle), part));
 }
 
+/** JSON about all slides: the only place where the speaker notes can be read without leaving the slide view. */
+LOK(jbyteArray, presentationInfo)(JNIEnv* env, jclass, jlong handle) {
+    return take(env, document(handle)->pClass->getPresentationInfo(document(handle)));
+}
+
 LOK(void, selectPart)(JNIEnv*, jclass, jlong handle, jint part, jboolean selected) {
     document(handle)->pClass->selectPart(document(handle), part, selected ? 1 : 0);
 }

@@ -191,6 +191,92 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
         mode = LokBridge.editMode(handle)
     }
 
+    // Speaker notes: LibreOffice edits them on notes pages of their own, so they are read and written there and the
+    // app sees nothing of the trip (exact/probe/notes.py).
+
+    /** While on the notes pages: what the engine says about cursors, frames and pictures is not for the app. */
+    @Volatile private var muted = false
+    @Volatile private var picked = ""
+
+    fun notes(part: Int): ByteArray? = onNotes(part, reading = true) {
+        selectAll()
+        LokBridge.selected(handle, PLAIN) ?: ByteArray(0)
+    }
+
+    fun setNotes(part: Int, text: ByteArray): Boolean = onNotes(part, reading = false) {
+        selectAll()
+        if (text.isEmpty()) {
+            key(OfficeKey.DELETE.code)
+        } else {
+            LokBridge.paste(handle, PLAIN, text)
+        }
+        true
+    } == true
+
+    /** Runs [action] with the cursor in the notes of [part]; null when there are none to be in. */
+    private fun <T> onNotes(part: Int, reading: Boolean, action: () -> T): T? {
+        settle()
+        val back = LokBridge.part(handle)
+        muted = true
+        try {
+            LokBridge.setPartMode(handle, 1)
+            mode = LokBridge.editMode(handle)
+            LokBridge.setPart(handle, part)
+            fence()
+            val steps = undoSteps()
+            if (!enterNotes()) return null
+            val result = action()
+            leaveText()
+            // Entering an empty box counts as a step (it takes the «Click to add Notes» away): reading takes it back.
+            if (reading && undoSteps() > steps) {
+                LokBridge.command(handle, UNDO.toByteArray(), null)
+                pending = Pending.COMMAND
+                settle()
+            }
+            return result
+        } finally {
+            LokBridge.setPartMode(handle, 0)
+            mode = LokBridge.editMode(handle)
+            LokBridge.setPart(handle, back)
+            fence()
+            muted = false
+        }
+    }
+
+    /** The notes box is the object of the notes page that is not the picture of the slide. */
+    private fun enterNotes(): Boolean {
+        repeat(NOTES_OBJECTS) {
+            picked = ""
+            key(OfficeKey.TAB.code)
+            settle()
+            val type = TYPE.find(picked)?.groupValues?.get(1)?.toIntOrNull()
+            if (type != null && type != PAGE_OBJECT) {
+                key(OfficeKey.ENTER.code)
+                settle()
+                return true
+            }
+        }
+        leaveText()
+        return false
+    }
+
+    private fun selectAll() {
+        LokBridge.command(handle, SELECT_ALL.toByteArray(), null)
+        pending = Pending.COMMAND
+        settle()
+    }
+
+    /** Out of the text, then off its box. */
+    private fun leaveText() {
+        repeat(2) {
+            key(OfficeKey.ESCAPE.code)
+            settle()
+        }
+    }
+
+    private fun undoSteps(): Int =
+        json(LokBridge.values(handle, UNDO.toByteArray())?.decodeToString())?.optJSONArray("actions")?.length() ?: 0
+
     // The displayed value of the current cell
 
     @Volatile private var range = false
@@ -227,6 +313,8 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
 
     /** From a thread of LibreOffice, which holds its lock: only notes and passes on. */
     fun onEvent(type: Int, payload: ByteArray) {
+        if (type == Lok.GRAPHIC_SELECTION) picked = payload.decodeToString()
+        if (muted && type != Lok.UNO_COMMAND_RESULT && type != Lok.WINDOW && type != Lok.STATE_CHANGED) return
         when (type) {
             Lok.UNO_COMMAND_RESULT -> commandDone(payload.decodeToString())
             Lok.WINDOW -> closeDialog(payload.decodeToString())
@@ -300,6 +388,13 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
         private val CHANGE_CELL = setOf(
             Lok.CELL_ADDRESS, Lok.CELL_CURSOR, Lok.CELL_FORMULA, Lok.CURSOR_VISIBLE, Lok.GRAPHIC_SELECTION,
         )
+        private const val SELECT_ALL = ".uno:SelectAll"
+        private const val UNDO = ".uno:Undo"
+
+        /** SdrObjKind::Page, the picture of the slide on its notes page. */
+        private const val PAGE_OBJECT = 28
+        private const val NOTES_OBJECTS = 6
+        private val TYPE = Regex("\"type\"\\s*:\\s*(\\d+)")
         private const val FENCE_MILLIS = 3_000L
         private const val SILENT_MILLIS = 30L
 
