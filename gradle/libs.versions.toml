@@ -12,6 +12,7 @@ core = "1.20.0"
 pdf = "1.0.0-beta01"
 haze = "2.3.0"
 profileinstaller = "1.4.1"
+coroutines = "1.11.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -31,8 +32,10 @@ pdf-compose = { module = "androidx.pdf:pdf-compose", version.ref = "pdf" }
 pdf-document-service = { module = "androidx.pdf:pdf-document-service", version.ref = "pdf" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

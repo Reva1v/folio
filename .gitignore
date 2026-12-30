@@ -7,3 +7,6 @@ local.properties
 *.keystore
 captures/
 .cxx/
+
+# LibreOffice engine, installed by exact/fetch-payload.ps1
+exact/payload/

@@ -1,0 +1,17 @@
+The "exact view" of Folio is made by LibreOffice, used unmodified as LibreOfficeKit.
+
+LibreOffice 26.2.7.3, Copyright (C) The Document Foundation and LibreOffice contributors.
+Mozilla Public License 2.0 (MPL-2.0.txt); parts under the GNU Lesser General Public License 3 and other
+licenses listed at https://www.libreoffice.org/licenses/
+Source code: https://git.libreoffice.org/core, tag libreoffice-26.2.7.3
+Binaries: the F-Droid build of org.documentfoundation.libreoffice,
+https://f-droid.org/packages/org.documentfoundation.libreoffice/
+
+Shipped with it:
+- NSS and NSPR (MPL-2.0)
+- SQLite (public domain)
+- LLVM libc++ (Apache-2.0 with LLVM exceptions)
+- Fonts: Carlito, Caladea, Liberation, Gentium Basic (SIL Open Font License 1.1), OpenSymbol (part of LibreOffice)
+
+The way the engine's files are laid out in the APK follows the documentation of office2pdf
+(https://github.com/ibrahimGhailani/office2pdf-libreoffice, Apache-2.0).

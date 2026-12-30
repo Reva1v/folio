@@ -35,9 +35,13 @@ android {
     }
 
     buildFeatures { compose = true }
+
+    // The LibreOffice engine of :exact finds its libraries only as files on disk; this also keeps the APK small.
+    packaging { jniLibs { useLegacyPackaging = true } }
 }
 
 dependencies {
+    implementation(project(":exact"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
