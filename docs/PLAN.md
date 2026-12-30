@@ -27,7 +27,7 @@ name closes a stage.
 | 7 | Точный вид через LibreOffice | LibreOfficeKit converts to PDF in a separate process, cached; button «Точный вид» |
 | 8 | Больше форматов | EPUB, ODT/ODS/ODP, RTF, old DOC/XLS/PPT, archives, photos, video, audio |
 | 9 | Удобства чтения | Tabs for open files, bookmarks, table of contents, page thumbnails, home screen shortcut |
-| 10 | Редактирование файлов | Word, Excel, slides, text; PDF: notes, signature, forms, pages. Starts after the owner's second design; engine choice first |
+| 10 | Редактирование файлов | `specs/003-editing/`. Word, Excel, slides, text; PDF: notes, signature, forms, pages. Starts after the owner's second design; engine choice first |
 | 11 | Тесты и мутанты | Unit, screenshot and device tests for all the code, mutation check, CI |
 | 12 | Релиз | Release signing, README in 3 languages, GitHub Release, updates over the installed app |
 
@@ -83,7 +83,9 @@ name closes a stage.
 ## State on 2026-12-30, 22:20
 
 - Private repo: https://github.com/Reva1v/folio. Pushed after every step.
-- All the feedback above is coded and builds, none of it was seen on a screen yet. The PDF pages are now shown by our own
+- All the feedback above is coded and builds (`Folio-новая.apk` on the desktop), none of it was seen on a screen yet. The PDF pages are now shown by our own
   `PagesView` and `PagesState` (`viewer/pdf/`), because `PdfView` of androidx.pdf stops every fling at a new touch.
   `androidx.pdf` only reads and renders. The scroll handle and the page grid are in `PageOverview.kt`.
-- Stage 10: engine choice and spec in progress on `feat/editing` (worktree `D:\Projects\folio-wt-edit`).
+- Stage 10: engines chosen (LibreOffice live editing for Office, PdfBox-Android for PDF, Compose for text), work goes in waves by
+  `specs/003-editing/tasks.md` on `feat/editing`; defaults of the plan taken: one APK with the engine, "Править копию" first for
+  complex files, old formats saved as they are. Worktree:
