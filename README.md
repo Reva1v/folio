@@ -14,6 +14,7 @@ PDF, Word, Excel, PowerPoint, Markdown and text files open on the phone itself; 
 ![Android](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack-Compose-4285F4?logo=jetpackcompose&logoColor=white)
+[![Licence](https://img.shields.io/badge/Licence-MIT-blue)](LICENSE)
 
 </div>
 
@@ -147,6 +148,8 @@ There are no automated tests yet; they are a later stage of the [plan](docs/PLAN
 - [`CLAUDE.md`](CLAUDE.md) — rules for working on the code
 
 ## Credits and licences
+
+Folio itself is under the [MIT](LICENSE) licence. The parts below keep their own licences.
 
 | Project | Used for | Licence |
 |---|---|---|
