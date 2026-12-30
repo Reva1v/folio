@@ -150,11 +150,11 @@ fun ViewerScreen(
             !measured -> Unit
             exact is Exact.On -> key(state) {
                 PdfScreen(
-                    file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), bars, onTap, onFallback = { onExact(false) },
+                    file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), bars && !finding, onTap, onFallback = { onExact(false) },
                 ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
             }
             file.format == Format.PDF && !webPdf -> PdfScreen(
-                file, state, night, PaddingValues(top = top, bottom = foot), bars, onTap, onFallback = { webPdf = true },
+                file, state, night, PaddingValues(top = top, bottom = foot), bars && !finding, onTap, onFallback = { webPdf = true },
             ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
             else -> key(state) {
                 WebDocument(

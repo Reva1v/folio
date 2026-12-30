@@ -1260,7 +1260,7 @@ function unlocked(bytes) {
   if (!open) return bytes;
   return !open.slow && open(VW_BUILT_IN_PASSWORD) || new Promise(function (done, failed) {
     (function ask(wrong) {
-      vwAskPassword("This spreadsheet is password protected", wrong, function (password) {
+      vwAskPassword("Таблица с паролем", wrong, function (password) {
         // Once the card says it is opening, which the hashing below would hold back
         requestAnimationFrame(function () {
           setTimeout(function () {

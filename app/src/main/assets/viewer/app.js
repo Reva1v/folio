@@ -147,7 +147,7 @@ function vwAskPassword(heading, wrong, answer) {
   var btn = document.createElement("button");
   btn.type = "submit";
   btn.className = "vw-ask-btn";
-  btn.textContent = "Open";
+  btn.textContent = "Открыть";
 
   row.appendChild(input);
   row.appendChild(btn);

@@ -530,13 +530,13 @@ function bulletsHang(root) {
  *   Chromium 80.
  */
 var MISSING = {
-  chart: "A chart that cannot be shown here",
-  table: "A table that cannot be shown here",
-  diagram: "A diagram that cannot be shown here",
+  chart: "Диаграмму здесь не показать",
+  table: "Таблицу здесь не показать",
+  diagram: "Схему здесь не показать",
   object: "Объект, который здесь нельзя показать",
-  picture: "A picture that cannot be shown here",
-  format: "A picture in a format that cannot be shown here",
-  shape: "A shape that cannot be shown here"
+  picture: "Картинку здесь не показать",
+  format: "Формат картинки не поддерживается",
+  shape: "Фигуру здесь не показать"
 };
 
 function whatIsMissing(root) {
