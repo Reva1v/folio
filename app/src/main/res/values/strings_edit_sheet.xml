@@ -1,3 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="sheet_content">Содержимое ячейки</string>
+    <string name="sheet_cancel">Отменить ввод</string>
+    <string name="sheet_accept">Принять</string>
+    <string name="sheet_accept_down">Ввод и вниз</string>
+    <string name="sheet_keyboard_switch">Сменить клавиатуру</string>
+    <string name="sheet_keys_letters">АБВ</string>
+    <string name="sheet_keys_numbers">123</string>
+    <string name="sheet_erase">Стереть</string>
+    <string name="sheet_divide">Разделить</string>
+    <string name="sheet_multiply">Умножить</string>
+    <string name="sheet_minus">Минус</string>
+    <string name="sheet_plus">Плюс</string>
+    <string name="sheet_fix">Исправить</string>
+
+    <string name="sheet_error_division">Деление на ноль</string>
+    <string name="sheet_error_division_text">Ячейка, на которую делим, пустая или равна нулю.</string>
+    <string name="sheet_error_name">Нет такой функции</string>
+    <string name="sheet_error_name_text">Проверьте, правильно ли написано название.</string>
+    <string name="sheet_error_reference">Ячейки больше нет</string>
+    <string name="sheet_error_reference_text">Её удалили вместе со строкой или столбцом.</string>
+    <string name="sheet_error_value">Здесь нужен не текст</string>
+    <string name="sheet_error_value_text">Формула считает числа, а в одной из ячеек текст.</string>
+    <string name="sheet_error_not_available">Значение не найдено</string>
+    <string name="sheet_error_not_available_text">Поиск не нашёл нужного, или данных ещё нет.</string>
+    <string name="sheet_error_number">Такое число не посчитать</string>
+    <string name="sheet_error_number_text">Оно слишком большое или не подходит этой функции.</string>
+    <string name="sheet_error_null">Диапазоны не пересекаются</string>
+    <string name="sheet_error_null_text">Проверьте, не пропущены ли «;» или «:» между адресами.</string>
+    <string name="sheet_error_circular">Формула ссылается сама на себя</string>
+    <string name="sheet_error_circular_text">Уберите из неё адрес этой же ячейки.</string>
+    <string name="sheet_error_no_convergence">Расчёт не сошёлся</string>
+    <string name="sheet_error_no_convergence_text">Формула повторяет вычисления, но не приходит к ответу.</string>
+    <string name="sheet_error_brackets">Не хватает скобки</string>
+    <string name="sheet_error_brackets_text">Открытых и закрытых скобок должно быть поровну.</string>
+    <string name="sheet_error_character">Лишний знак в формуле</string>
+    <string name="sheet_error_character_text">Аргументы разделяются «;», дробная часть отделяется запятой.</string>
+    <string name="sheet_error_argument">Неподходящее значение</string>
+    <string name="sheet_error_argument_text">Одному из аргументов функции такое значение не годится.</string>
+    <string name="sheet_error_operator">Пропущен знак</string>
+    <string name="sheet_error_operator_text">Между частями формулы нужен знак или «;».</string>
+    <string name="sheet_error_unfinished">Формула не закончена</string>
+    <string name="sheet_error_unfinished_text">Проверьте скобки и знаки.</string>
+    <string name="sheet_error_other">Формула не считается</string>
+    <string name="sheet_error_other_text">Проверьте скобки, знаки и адреса.</string>
 </resources>
