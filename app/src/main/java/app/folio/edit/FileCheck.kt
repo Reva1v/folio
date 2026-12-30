@@ -19,12 +19,11 @@ object FileCheck {
             "pdf" -> pdf(file)
             "doc", "dot", "xls", "ppt", "pps", "pot" -> starts(file, byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte()))
             "rtf" -> starts(file, "{\\rtf".toByteArray())
-            // Text may be empty: everything was deleted
-            else -> Format.ofName(name) in TEXT || file.length() > 0
+            "fodt" -> file.length() > 0
+            // Text, under whatever name; it may be empty, when everything was deleted
+            else -> true
         }
     }.getOrDefault(false)
-
-    private val TEXT = setOf(Format.TEXT, Format.MARKDOWN, Format.HTML, Format.SHEET)
 
     private fun zipWith(file: File, part: String) = ZipFile(file).use { it.getEntry(part) != null }
 

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -43,6 +46,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -78,12 +82,16 @@ fun EditScreen(session: EditSession, night: Boolean, onNight: (Boolean) -> Unit)
     Box(Modifier.fillMaxSize().background(Folio.docBg)) {
         val top = with(density) { WindowInsets.statusBars.getTop(this).toDp() } + 74.dp
         val bottom = with(density) { maxOf(tools, WindowInsets.navigationBars.getBottom(this)).toDp() }
-        val sides = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        val across = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+        val sides = Modifier.windowInsetsPadding(across)
+        val cut = across.asPaddingValues()
+        val direction = LocalLayoutDirection.current
+        val room = PaddingValues(cut.calculateStartPadding(direction), top, cut.calculateEndPadding(direction), bottom)
         if (editor == null || editor.state.loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Folio.accentText) }
         } else {
             key(editor) {
-                editor.Document(PaddingValues(top = top, bottom = bottom), night, Modifier.fillMaxSize())
+                editor.Document(room, night, Modifier.fillMaxSize())
                 Box(Modifier.align(Alignment.BottomCenter).then(sides).fillMaxWidth().onSizeChanged { tools = it.height }) { editor.Tools() }
             }
         }

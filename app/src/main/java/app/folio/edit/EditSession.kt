@@ -230,6 +230,8 @@ class EditSession private constructor(override val context: Context, private val
         scope.launch {
             val work = draft.newWork(saved.extension)
             try {
+                // The right to write into another app's file does not outlive the process that was given it
+                if (old.target is SaveTarget.Provider) meta = meta.copy(target = store.target(file, null))
                 withContext(Dispatchers.IO) { FileInputStream(saved).use { SaveStore.copy(it, work) } }
                 open(work)
             } catch (e: IOException) {
