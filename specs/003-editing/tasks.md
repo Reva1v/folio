@@ -40,9 +40,9 @@ Files: `app/src/main/java/app/folio/edit/*.kt`, `res/values/strings_edit.xml`, `
 
 Files: `edit/text/`, `strings_edit_text.xml`. Screens: MdEdit, MdNoKb, MdView.
 
-- [ ] B1 `TextFile`: encoding, byte order mark, line endings; csv included.
-- [ ] B2 The editor with undo, keyboard, own handles and menu if the system ones do not match the design.
-- [ ] B3 Markdown: the row of symbols (also around a selection), «Текст / Просмотр» of unsaved text.
+- [x] B1 `TextFile`: encoding, byte order mark, line endings; csv included.
+- [x] B2 The editor with undo, keyboard, own handles and menu if the system ones do not match the design.
+- [x] B3 Markdown: the row of symbols (also around a selection), «Текст / Просмотр» of unsaved text.
 
 ## C. Engine for editing
 
