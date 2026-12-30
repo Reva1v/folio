@@ -45,6 +45,12 @@ data class Colors(
     val text: Color, val textDim: Color,
     val accent: Color, val accentText: Color, val accentSoft: Color,
     val danger: Color, val dangerSoft: Color, val glow: List<Color>,
+    /** The rim of the editing bar: this is not reading. */
+    val accentLine: Color,
+    /** The ground and the keys of our own keypad. */
+    val keyboard: Color, val key: Color, val keyDim: Color,
+    /** The dot of «Сохранено». */
+    val saved: Color,
 ) {
     val onAccent = Color(0xFF2B1900)
     val star = Color(0xFFFFB85C)
@@ -67,6 +73,8 @@ private fun dark(accent: Accent) = Colors(
     text = Color(0xFFF3F5F7), textDim = Color(0xFFB3B9C0),
     accent = accent.color, accentText = accent.color, accentSoft = accent.color.copy(alpha = .16f),
     danger = Color(0xFFFF9A92), dangerSoft = Color(0x24FF786E), glow = listOf(white(.17f), white(.085f), white(.12f)),
+    accentLine = accent.color.copy(alpha = .42f), keyboard = Color(0xFF1B1D20), key = Color(0xFF34383D), keyDim = Color(0xFF262A2E),
+    saved = Color(0xFF8FD3A5),
 )
 
 private fun light(accent: Accent) = Colors(
@@ -75,6 +83,8 @@ private fun light(accent: Accent) = Colors(
     text = Color(0xFF14181C), textDim = Color(0xFF48515A),
     accent = accent.color, accentText = accent.onLight, accentSoft = accent.onLight.copy(alpha = .16f),
     danger = Color(0xFFA3261D), dangerSoft = Color(0x1ABE281E), glow = listOf(Color.White, white(.85f), white(.9f)),
+    accentLine = accent.onLight.copy(alpha = .38f), keyboard = Color(0xFFD9DDE1), key = Color.White, keyDim = Color(0xFFC3C9CF),
+    saved = Color(0xFF1D6A3B),
 )
 
 private val LocalColors = staticCompositionLocalOf { dark(Accent.AMBER) }
@@ -99,6 +109,21 @@ object Type {
 object Motion {
     val Decel = CubicBezierEasing(.05f, .7f, .1f, 1f)
     val Standard = CubicBezierEasing(.2f, 0f, 0f, 1f)
+    val Accel = CubicBezierEasing(.3f, 0f, .8f, .15f)
+
+    // Editing, in milliseconds.
+    /** Viewer to editing and back. */
+    const val ENTER = 300
+    const val LEAVE = 200
+    /** A panel in the keyboard's place. */
+    const val PANEL = 300
+    /** A thumbnail is held, lifted, and the others make room. */
+    const val HOLD = 260
+    const val LIFT = 160
+    const val SPREAD = 200
+    /** «Отменить» comes and stays. */
+    const val TOAST = 250
+    const val TOAST_STAYS = 6000
 }
 
 @Composable
