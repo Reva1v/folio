@@ -67,7 +67,6 @@
     <string name="pdf_pages_added">Добавлено страниц: %1$d</string>
     <string name="pdf_add_failed">Этот файл добавить не получилось</string>
     <string name="pdf_add_locked">Файл защищён паролем, его страницы не добавить</string>
-    <string name="pdf_split_saved">Сохранено отдельным файлом</string>
     <string name="pdf_split_failed">Не получилось сохранить страницы</string>
     <string name="pdf_split_name">%1$s, стр. %2$s.pdf</string>
     <string name="pdf_signed_title">В файле есть электронная подпись</string>

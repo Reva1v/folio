@@ -38,10 +38,45 @@ internal fun PdfEditor.markAt(place: Place): PdfMark? {
     return model.marks.lastOrNull { it.page == place.ref.id && hits(it, place.point, slack) }
 }
 
+/** The uppermost box, note or signature under the finger: what can be chosen and moved. */
+private fun PdfEditor.objectAt(place: Place): PdfMark? {
+    val slack = slack(place)
+    return model.marks.lastOrNull {
+        (it is TextBox || it is Note || it is Signature) && it.page == place.ref.id && hits(it, place.point, slack / 2)
+    }
+}
+
 internal fun tapOn(editor: PdfEditor, at: Offset) {
-    val place = editor.place(at) ?: return
+    val typed = editor.typing != null
+    editor.finishTyping()
+    val place = editor.place(at)
+    if (place == null) {
+        editor.selected = null
+        return
+    }
+    if (editor.tool == Tool.ERASER) {
+        editor.markAt(place)?.let { editor.erase(setOf(it.id)) }
+        return
+    }
+    val hit = editor.objectAt(place)
+    if (hit != null) {
+        // A second tap on the words opens them
+        if (editor.selected == hit.id && hit !is Signature) editor.startTyping(hit.id) else editor.selected = hit.id
+        return
+    }
+    val field = editor.fieldAt(place)
+    if (field >= 0) {
+        editor.selected = null
+        editor.fill(field)
+        return
+    }
+    // A tap beside something chosen or typed only lets it go
+    if (editor.selected != null || typed) {
+        editor.selected = null
+        return
+    }
     when (editor.tool) {
-        Tool.ERASER -> editor.markAt(place)?.let { editor.erase(setOf(it.id)) }
+        Tool.TEXT, Tool.NOTE -> editor.newWords(place)
         Tool.PEN -> editor.change(AddMarks(listOf(Ink(editor.newId(), place.ref.id, listOf(listOf(place.point)), editor.penColor, editor.penWidth))))
         else -> Unit
     }
@@ -50,6 +85,7 @@ internal fun tapOn(editor: PdfEditor, at: Offset) {
 /** Null: one finger scrolls. */
 internal fun dragOn(editor: PdfEditor, at: Offset): DragHandler? {
     val place = editor.place(at) ?: return null
+    if (editor.tool != Tool.ERASER) editor.objectAt(place)?.let { return Move(editor, it, place) }
     return when (editor.tool) {
         Tool.MARKER -> MarkText(editor, place)
         Tool.PEN -> Draw(editor, place)
@@ -70,6 +106,8 @@ private class Draw(private val editor: PdfEditor, private val from: Place) : Dra
     private var mark: Ink? = null
 
     override fun move(at: Offset) {
+        editor.finishTyping()
+        editor.selected = null
         val point = editor.place(at, from.index)?.point ?: return
         // Points closer than this cannot be told apart on paper
         val last = points.last()
@@ -101,6 +139,8 @@ private class MarkText(private val editor: PdfEditor, private val from: Place) :
         val document = editor.shown?.document ?: return
         val start = editor.onShown(from)
         val stop = editor.onShown(to)
+        editor.finishTyping()
+        editor.selected = null
         moved = true
         asking?.cancel()
         asking = editor.scope.launch {

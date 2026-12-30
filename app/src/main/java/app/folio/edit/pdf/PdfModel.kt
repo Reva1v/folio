@@ -129,6 +129,11 @@ class PdfHistory(start: PdfModel) {
         joined = join
         future.clear()
         model = next
+        // A box made and left empty, a field typed back to what it was: no step is left to take back
+        if (next == past.lastOrNull()) {
+            past.removeLast()
+            joined = null
+        }
         return true
     }
 

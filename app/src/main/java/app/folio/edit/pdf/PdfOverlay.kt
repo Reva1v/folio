@@ -160,6 +160,45 @@ internal class Painter(typeface: Typeface, private val widths: FontWidths) {
         )
     }
 
+    /** A form field as it stands now, over the picture of the page. */
+    fun DrawScope.field(spot: FieldSpot, value: String, page: OnScreen, typed: Boolean) {
+        val rect = page.rect(spot.box)
+        val check = spot.kind == FieldKind.CHECK || spot.kind == FieldKind.RADIO
+        fieldFrame(rect, typed, check)
+        if (check) {
+            if (value == spot.state) tick(rect)
+            return
+        }
+        if (typed || value.isEmpty()) return
+        val box = page.upright(spot.box, spot.turn)
+        val wide = box.width / page.scale
+        val tall = box.height / page.scale
+        var text = if (spot.kind == FieldKind.CHOICE) spot.labels.getOrNull(spot.options.indexOf(value)) ?: value else value
+        if (spot.secret) text = "*".repeat(text.length)
+        var points = spot.size
+        if (points <= 0) {
+            points = if (spot.multiline) 10f else minOf(tall * .66f, 14f)
+            while (!spot.multiline && points > 4 && widths.of(text, points) > wide - 4) points -= .5f
+        }
+        drawIntoCanvas { canvas ->
+            val native = canvas.nativeCanvas
+            native.save()
+            native.translate(box.corner.x, box.corner.y)
+            native.rotate(box.angle)
+            native.clipRect(0f, 0f, box.width, box.height)
+            paint.textSize = points * page.scale
+            paint.color = EditTokens.formInk.toArgb()
+            if (spot.multiline) {
+                widths.wrap(text, points, wide - 4).forEachIndexed { i, line ->
+                    native.drawText(line, 2 * page.scale, (2 + points * (.95f + i * 1.2f)) * page.scale, paint)
+                }
+            } else {
+                native.drawText(text.replace('\n', ' '), 2 * page.scale, box.height / 2 + points * page.scale * .34f, paint)
+            }
+            native.restore()
+        }
+    }
+
     fun DrawScope.tick(rect: Rect) {
         val side = minOf(rect.width, rect.height)
         val o = rect.center - Offset(side / 2, side / 2)

@@ -16,8 +16,10 @@ import app.folio.R
 import app.folio.edit.EditException
 import app.folio.edit.EditFailure
 import app.folio.edit.EditHost
+import app.folio.edit.EditMenuItem
 import app.folio.edit.Editor
 import app.folio.edit.EditorState
+import app.folio.ui.Icons
 import app.folio.viewer.pdf.PagesState
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
@@ -33,16 +35,19 @@ import kotlinx.coroutines.withContext
 
 internal enum class Tool { MARKER, PEN, ERASER, TEXT, NOTE }
 
+internal enum class Sheet { SIGNATURES, PAD, SIGNED }
+
 /** The pages as the screen has them now: a copy without our marks, and which pages of the model it holds. */
 internal class Shown(val document: PdfDocument, val pages: List<PdfPageRef>)
 
 /** A place of the screen on a page: [index] of the shown pages, [point] as the model counts it. */
 internal class Place(val index: Int, val ref: PdfPageRef, val shape: PageShape, val point: Pt)
 
-internal class PdfEditor(private val host: EditHost) : Editor {
+internal class PdfEditor(val host: EditHost) : Editor {
     override val state = EditorState()
 
-    private val context get() = host.context
+    val context get() = host.context
+    val fileName get() = host.file.name
     private val font by lazy { context.resources.openRawResource(R.font.onest).use { it.readBytes() } }
     private val writer by lazy { PdfWriter(font) }
     val widths get() = writer.widths
@@ -78,6 +83,26 @@ internal class PdfEditor(private val host: EditHost) : Editor {
     /** The mark under the finger, not yet in the model, and what the eraser has passed over. */
     var live by mutableStateOf<PdfMark?>(null)
     var erasing by mutableStateOf(emptySet<Int>())
+
+    var textColor by mutableStateOf(Inks.pen.first())
+    var textSize by mutableStateOf(14f)
+
+    /** The chosen text box, note or signature, and what the keyboard types into. */
+    var selected by mutableStateOf<Int?>(null)
+    var typing by mutableStateOf<Typing?>(null)
+
+    var sheet by mutableStateOf<Sheet?>(null)
+    var signatures by mutableStateOf(emptyList<KeptSignature>())
+    /** A field with a list of values whose list is open. */
+    var choosing by mutableStateOf<Int?>(null)
+
+    var organising by mutableStateOf(false)
+    var picked by mutableStateOf(emptySet<Int>())
+    /** The user was told what changing pages does to an electronic signature. */
+    var warned = false
+    val signed get() = content?.signed == true
+
+    val fields: List<FieldSpot> get() = content?.fields.orEmpty()
 
     var view: PagesState? = null
     /** The page to show when the pages are laid out again. */
@@ -194,7 +219,7 @@ internal class PdfEditor(private val host: EditHost) : Editor {
             runCatching { shown?.document?.close() }
             shown = null
             withContext(Dispatchers.IO) {
-                work.parentFile?.listFiles { it -> it.name.startsWith("view-") }?.forEach { it.delete() }
+                work.parentFile?.listFiles { it -> it.name.startsWith("view-") || it.name.startsWith("apart-") }?.forEach { it.delete() }
             }
         }
     }
@@ -207,6 +232,8 @@ internal class PdfEditor(private val host: EditHost) : Editor {
 
     private fun publish() {
         model = history.model
+        if (selected != null && model.marks.none { it.id == selected }) selected = null
+        (typing as? Typing.Words)?.let { words -> if (model.marks.none { it.id == words.id }) typing = null }
         state.canUndo = history.canUndo
         state.canRedo = history.canRedo
         state.revision++
@@ -222,7 +249,51 @@ internal class PdfEditor(private val host: EditHost) : Editor {
         if (history.redo()) publish()
     }
 
+    override fun back(): Boolean {
+        when {
+            sheet != null -> sheet = null
+            choosing != null -> choosing = null
+            organising -> leavePages()
+            typing != null -> finishTyping()
+            selected != null -> selected = null
+            else -> return false
+        }
+        return true
+    }
+
+    override fun menu() = listOf(EditMenuItem(Icons.Pages, R.string.pdf_pages) { organise() })
+
+    // Pages of other files
+
+    /** The file the pages of a source come from, with its password. */
+    fun sourceFile(source: Int): Pair<File, String?> = if (source == 0) work to password else added[source - 1] to null
+
+    /** Copies a PDF beside the working one and puts its pages at the end. Returns how many. */
+    suspend fun addPages(uri: Uri): Int {
+        val (file, shapes) = withContext(Dispatchers.IO) {
+            val file = File(work.parentFile, "added-${++copies}.pdf")
+            context.contentResolver.openInputStream(uri)!!.use { from -> file.outputStream().use { from.copyTo(it) } }
+            file to openPdf(file, null).use { it.shapes() }
+        }
+        added.add(file)
+        addedShapes.add(shapes)
+        settle()
+        change(AddPages(shapes.indices.map { PdfPageRef(newId(), added.size, it) }))
+        return shapes.size
+    }
+
+    /** Writes [only] what is in it, to a file beside the working one. */
+    suspend fun writeApart(only: PdfModel): File {
+        val read = content!!
+        val files = added.toList()
+        return withContext(Dispatchers.IO) {
+            File(work.parentFile, "apart-${++copies}.pdf").also { writer.write(work, password, read, files, only, it) }
+        }
+    }
+
     // Places
+
+    fun shapeOf(page: Int): PageShape? = model.pages.find { it.id == page }?.let(::shape)
 
     fun shape(ref: PdfPageRef): PageShape = if (ref.source == 0) content!!.shapes[ref.index] else addedShapes[ref.source - 1][ref.index]
 
