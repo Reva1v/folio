@@ -14,4 +14,4 @@ One module `app`, package `app.folio`:
 
 ## Rules
 - A viewer talks to the shell only through `ViewerState` (page, matches, errors) and commands.
-- Tests: stage 10 (constitution IV). Gate now: clean build and a check on the emulator, then on the phone.
+- Tests: stage 11 (constitution IV). Gate now: clean build and a check on the emulator, then on the phone.

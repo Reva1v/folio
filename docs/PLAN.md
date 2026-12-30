@@ -27,8 +27,9 @@ name closes a stage.
 | 7 | Точный вид через LibreOffice | LibreOfficeKit converts to PDF in a separate process, cached; button «Точный вид» |
 | 8 | Больше форматов | EPUB, ODT/ODS/ODP, RTF, old DOC/XLS/PPT, archives, photos, video, audio |
 | 9 | Удобства чтения | Tabs for open files, bookmarks, table of contents, page thumbnails, home screen shortcut |
-| 10 | Тесты и мутанты | Unit, screenshot and device tests for all the code, mutation check, CI |
-| 11 | Релиз | Release signing, README in 3 languages, GitHub Release, updates over the installed app |
+| 10 | Редактирование файлов | Word, Excel, slides, text; PDF: notes, signature, forms, pages. Starts after the owner's second design; engine choice first |
+| 11 | Тесты и мутанты | Unit, screenshot and device tests for all the code, mutation check, CI |
+| 12 | Релиз | Release signing, README in 3 languages, GitHub Release, updates over the installed app |
 
 ## Done means
 
@@ -40,5 +41,9 @@ name closes a stage.
 - 2026-12-30: own Compose app that reuses Gander's web viewers (MIT), not a fork: Gander's interface is
   Android Views, and the interface is what we want to be different. Details: `docs/research.md`.
 - 2026-12-30: two Office engines: fast (web) first, exact (LibreOfficeKit) in stage 7.
-- 2026-12-30: code first, tests and mutants together in stage 10 (owner's request, for speed).
+- 2026-12-30: code first, tests and mutants together in stage 11 (owner's request, for speed).
+- 2026-12-30: editing is the next big task after the viewer (owner). Files open for reading, editing is
+  switched on; the original is safe until the owner saves.
+- 2026-12-30: the owner's design from Claude Design is approved: https://claude.ai/artifact/TTiDb2Ar8mxit7CVmo8enF ;
+  its tokens and components are in `docs/design/folio.css`. The accent is amber, not blue.
 - 2026-12-30: the owner's phone runs Android 15 or newer.

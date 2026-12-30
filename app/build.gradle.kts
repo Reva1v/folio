@@ -23,7 +23,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Until stage 11 brings the release key, so that a fast build installs on the phone.
+            // Until stage 12 brings the release key, so that a fast build installs on the phone.
             signingConfig = signingConfigs.getByName("debug")
         }
         debug { applicationIdSuffix = ".debug" }

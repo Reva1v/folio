@@ -16,7 +16,7 @@ release builds.
 
 ### IV. Code first, then proof
 Owner's order (2026-12-30): features first, checked on a device; tests and mutation checks for all of it form
-stage 10 of `docs/PLAN.md`. No release before stage 10 is closed.
+stage 11 of `docs/PLAN.md`. No release before stage 11 is closed.
 
 ### V. Reuse with a clean license
 Take working code from permissively licensed projects and ship its license text. Latest stable versions of
