@@ -32,6 +32,8 @@ import java.util.zip.ZipFile
 internal object EditGate {
     const val TAG = "FolioGate"
 
+    private const val REPORT = "edit-gate.txt"
+    private const val WAITING = "GATE: WAITING"
     private const val LETTERS = 30
     private const val TILE = 512
 
@@ -57,10 +59,18 @@ internal object EditGate {
     suspend fun measure(context: Context): Boolean = gate.withLock {
         if (started) return@withLock false
         started = true
+        results = checkNotNull(context.getExternalFilesDir(null))
+        val before = File(results, REPORT).takeIf(File::exists)?.readText().orEmpty()
+        if (before.trimEnd().lines().last().startsWith(WAITING)) {
+            // A new process: Android ended the one that waited. Opening the screen after this measures anew.
+            report.value = before
+            fail("background: the app itself was ended while it waited")
+            line("GATE: FAIL")
+            return@withLock false
+        }
         folder = File(context.noBackupFilesDir, "edit-gate")
         folder.deleteRecursively()
         folder.mkdirs()
-        results = checkNotNull(context.getExternalFilesDir(null))
         results.listFiles { file -> file.name.startsWith("edit-gate") }?.forEach(File::delete)
         line("phone=${Build.MODEL} android=${Build.VERSION.RELEASE} abi=${Build.SUPPORTED_ABIS.first()}")
 
@@ -72,7 +82,7 @@ internal object EditGate {
             line("GATE: FAIL")
             return@withLock false
         }
-        line("GATE: WAITING (five minutes in the background, then open this screen again)")
+        line("$WAITING (five minutes in the background, then open this screen again)")
         // Works only if Android does not freeze the app; opening the screen again does the same.
         scope.launch {
             delay(AWAY_MILLIS + 2_000)
@@ -291,7 +301,7 @@ internal object EditGate {
         }
 
         fun forget() {
-            while (events.tryReceive().isSuccess) Unit
+            while (events.tryReceive().isSuccess) continue
         }
 
         suspend inline fun <reified T : OfficeEvent> until(crossinline fits: (T) -> Boolean): T? = withTimeoutOrNull(5_000) {
@@ -344,7 +354,7 @@ internal object EditGate {
     private fun line(text: String) {
         Log.i(TAG, text)
         report.value += text + "\n"
-        File(results, "edit-gate.txt").writeText(report.value)
+        File(results, REPORT).writeText(report.value)
     }
 
     private fun now() = System.nanoTime()
