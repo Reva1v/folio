@@ -47,6 +47,7 @@ import androidx.pdf.PdfPasswordException
 import androidx.pdf.SandboxedPdfLoader
 import androidx.pdf.content.PdfPageTextContent
 import app.folio.R
+import app.folio.edit.pdf.rememberPdfMarks
 import app.folio.ui.MainButton
 import app.folio.viewer.OpenedFile
 import app.folio.viewer.ViewerCommands
@@ -107,12 +108,12 @@ fun PdfScreen(
         onDispose { shown?.document?.close() }
     }
     if (locked) askPassword(password != null) { password = it }
-    pages?.let { Pages(it, file, state, night, room, bars, onTap, onFallback) }
+    pages?.let { Pages(it, file, password, state, night, room, bars, onTap, onFallback) }
 }
 
 @Composable
 private fun Pages(
-    pages: PagesState, file: OpenedFile, state: ViewerState, night: Boolean, room: PaddingValues, bars: Boolean, onTap: () -> Unit, onFallback: () -> Unit,
+    pages: PagesState, file: OpenedFile, password: String?, state: ViewerState, night: Boolean, room: PaddingValues, bars: Boolean, onTap: () -> Unit, onFallback: () -> Unit,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -161,8 +162,10 @@ private fun Pages(
         holdMove = ::pick,
         shrink = { state.overview = true },
     )
+    // Android's renderer leaves out marks made by hand, so they are drawn over the pages
+    val marks = rememberPdfMarks(file.uri, password)
     Box(Modifier.fillMaxSize()) {
-        PagesView(pages, actions, Modifier.fillMaxSize().onSizeChanged { size = it }.graphicsLayer { colorFilter = if (night) nightFilter else null })
+        PagesView(pages, actions, Modifier.fillMaxSize().onSizeChanged { size = it }.graphicsLayer { colorFilter = if (night) nightFilter else null }, over = marks)
         pages.pick?.let { Copy(pages, it, context) }
         val moving by remember { derivedStateOf { abs(pages.speed) > 1500 } }
         if (pages.scrolls) {
