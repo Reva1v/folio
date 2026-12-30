@@ -71,6 +71,8 @@ internal fun objectDrag(canvas: OfficeCanvasState, start: Offset): DragHandler? 
     if (canvas.cursor != null || !canvas.toScreen(target.area).contains(start)) return null
     val slop = with(canvas.density) { SLOP.toPx() }
     return object : DragHandler {
+        private var to: ObjectTarget? = null
+
         override fun move(at: Offset) {
             // A finger that rests on the object moves nothing.
             if (!canvas.dragging && (at - start).getDistance() < slop) return
@@ -88,15 +90,15 @@ internal fun objectDrag(canvas: OfficeCanvasState, start: Offset): DragHandler? 
                 canvas.guideX = dx?.second
                 canvas.guideY = dy?.second
             }
-            canvas.preview = target.with(moved, target.angle)
+            to = target.with(moved, target.angle)
+            canvas.preview = to
         }
 
         override fun end() {
-            val to = canvas.preview
             finish(canvas)
-            if (to == null) return
-            val dx = to.frame.left - target.frame.left
-            val dy = to.frame.top - target.frame.top
+            val landed = to ?: return
+            val dx = landed.frame.left - target.frame.left
+            val dy = landed.frame.top - target.frame.top
             if (canvas.kind == OfficeKind.TEXT) {
                 val from = target.area.center
                 canvas.session.drag(DragKind.OBJECT_START, from)
@@ -123,10 +125,14 @@ private fun knobDrag(canvas: OfficeCanvasState, knob: FrameKnob): DragHandler? {
     val frame = target.frame
     val centre = frame.center
     val angle = target.angle
+    var moved: ObjectTarget? = null
+    fun show(next: ObjectTarget) {
+        moved = next
+        canvas.preview = next
+    }
     fun drop(run: (ObjectTarget) -> Unit) {
-        val to = canvas.preview
         finish(canvas)
-        if (to != null) run(to)
+        moved?.let(run)
     }
     return when (knob) {
         FrameKnob.BODY -> null
@@ -139,7 +145,7 @@ private fun knobDrag(canvas: OfficeCanvasState, knob: FrameKnob): DragHandler? {
                 turn = (turn + 540f) % 360f - 180f
                 val step = (turn / TURN_STEP).roundToInt() * TURN_STEP
                 if (abs(turn - step) < TURN_PULL) turn = step.toFloat()
-                canvas.preview = target.with(frame, turn)
+                show(target.with(frame, turn))
             }
 
             override fun end() = drop { to ->
@@ -189,7 +195,7 @@ private fun knobDrag(canvas: OfficeCanvasState, knob: FrameKnob): DragHandler? {
                 val half = Offset(width / 2 * sign(corner.x - opposite.x), height / 2 * sign(corner.y - opposite.y))
                 val middle = turned(fixed + half, fixed, angle)
                 val next = Rect(middle.x - width / 2, middle.y - height / 2, middle.x + width / 2, middle.y + height / 2)
-                canvas.preview = target.with(next, angle)
+                show(target.with(next, angle))
             }
 
             override fun end() = drop { to ->
