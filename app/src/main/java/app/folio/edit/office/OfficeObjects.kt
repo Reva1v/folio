@@ -69,8 +69,11 @@ internal fun ObjectOverlay(canvas: OfficeCanvasState) {
 internal fun objectDrag(canvas: OfficeCanvasState, start: Offset): DragHandler? {
     val target = canvas.target ?: return null
     if (canvas.cursor != null || !canvas.toScreen(target.area).contains(start)) return null
+    val slop = with(canvas.density) { SLOP.toPx() }
     return object : DragHandler {
         override fun move(at: Offset) {
+            // A finger that rests on the object moves nothing.
+            if (!canvas.dragging && (at - start).getDistance() < slop) return
             canvas.dragging = true
             canvas.menu = false
             val by = (at - start) / canvas.zoom
@@ -245,6 +248,7 @@ private fun transform(canvas: OfficeCanvasState, vararg values: Pair<String, Int
 
 private val CORNERS = setOf(FrameKnob.TOP_LEFT, FrameKnob.TOP_RIGHT, FrameKnob.BOTTOM_LEFT, FrameKnob.BOTTOM_RIGHT)
 private val GUIDE = 1.5.dp
+private val SLOP = 8.dp
 private const val PREVIEW_MILLIS = 1_500L
 private const val TURN_STEP = 15
 private const val TURN_PULL = 4f

@@ -110,5 +110,6 @@ object OfficeFiles {
     internal val PROTECTED = setOf("docx", "xlsx", "pptx")
     private val PACKAGES = setOf("docx", "docm", "dotx", "xlsx", "xlsm", "xlsb", "xltx", "pptx", "pptm", "ppsx", "potx")
     private val OLE = byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte())
-    private const val MOST = 64L shl 20
+    /** The directory of an OLE2 file may stand at its very end. */
+    private const val MOST = 512L shl 20
 }

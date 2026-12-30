@@ -1,5 +1,6 @@
 package app.folio.edit.office
 
+import android.os.SystemClock
 import android.text.format.Formatter
 import android.util.Log
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,6 +76,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     private var work: File? = null
     private var password: String? = null
     private var death: Job? = null
+    private var openedAt = 0L
 
     /** Why there is no document to show: a string resource, or 0 when a password is asked for. */
     private var locked by mutableStateOf<Int?>(null)
@@ -130,6 +132,7 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
             throw e
         }
         locked = null
+        openedAt = SystemClock.uptimeMillis()
         canvas = opened
         death = host.scope.launch { state.failure = shellFailure(session.died.await()) }
         // An empty new file is there to be typed in.
@@ -196,6 +199,13 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
             when (event.command) {
                 ".uno:Undo" -> state.canUndo = event.value == ENABLED
                 ".uno:Redo" -> state.canRedo = event.value == ENABLED
+                // The net under edited(): a change that nobody reported must not let «Готово» leave without a word.
+                // It comes once, with the first change; what the engine does while it opens a file is not one.
+                ".uno:ModifiedStatus" -> if (event.value == "true" && openedAt > 0 &&
+                    SystemClock.uptimeMillis() - openedAt > LOADING_MILLIS && state.revision == 0L
+                ) {
+                    edited()
+                }
             }
         }
         onEvent(event)
@@ -314,6 +324,8 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     }
 
     private companion object {
+        const val LOADING_MILLIS = 1_500L
+
         /** Decides the decimal comma and the «;» between arguments. */
         const val LOCALE = "ru-RU"
         const val ENABLED = "enabled"

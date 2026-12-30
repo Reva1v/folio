@@ -249,9 +249,15 @@ class OfficeInput internal constructor(private val canvas: OfficeCanvasState) {
         }
 
         override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
-            commit()
-            val at = Selection.getSelectionStart(mirror).coerceIn(0, mirror.length)
-            val to = Selection.getSelectionEnd(mirror).coerceIn(at, mirror.length)
+            // Around the selection and the composition, which both stay.
+            var at = Selection.getSelectionStart(mirror).coerceIn(0, mirror.length)
+            var to = Selection.getSelectionEnd(mirror).coerceIn(at, mirror.length)
+            val a = BaseInputConnection.getComposingSpanStart(mirror)
+            val b = BaseInputConnection.getComposingSpanEnd(mirror)
+            if (composing != null && a >= 0 && b >= 0) {
+                at = minOf(at, a, b)
+                to = maxOf(to, a, b)
+            }
             // The keyboard counts UTF-16 units, the engine characters.
             val known = minOf(beforeLength, at)
             val before = Character.codePointCount(mirror, at - known, at) + (beforeLength - known)
@@ -265,7 +271,6 @@ class OfficeInput internal constructor(private val canvas: OfficeCanvasState) {
         }
 
         override fun deleteSurroundingTextInCodePoints(beforeLength: Int, afterLength: Int): Boolean {
-            commit()
             delete(beforeLength, afterLength)
             super.deleteSurroundingTextInCodePoints(beforeLength, afterLength)
             typed()
@@ -274,6 +279,9 @@ class OfficeInput internal constructor(private val canvas: OfficeCanvasState) {
         }
 
         private fun delete(before: Int, after: Int) {
+            // The engine deletes around its cursor, which stands after the composition: it is lifted out and put back.
+            val kept = composing
+            if (kept != null) session.compose("", done = true)
             when {
                 before <= 0 && after <= 0 -> Unit
                 // With a selection one press removes it, and nothing beside it.
@@ -282,6 +290,7 @@ class OfficeInput internal constructor(private val canvas: OfficeCanvasState) {
                 before == 0 && after == 1 -> session.key(OfficeKey.DELETE)
                 else -> session.deleteAround(before.coerceAtLeast(0), after.coerceAtLeast(0))
             }
+            if (kept != null) session.compose(kept, done = false)
         }
 
         override fun sendKeyEvent(event: KeyEvent): Boolean {

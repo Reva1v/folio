@@ -96,11 +96,13 @@ fun OfficeCanvas(
     val act by rememberUpdatedState(gestures)
     val maxSpeed = LocalViewConfiguration.current.maximumFlingVelocity
     var blink by remember { mutableStateOf(true) }
-    LaunchedEffect(canvas, canvas.cursor) {
-        blink = true
-        while (canvas.cursor != null) {
-            delay(BLINK_MILLIS)
-            blink = !blink
+    LaunchedEffect(canvas) {
+        snapshotFlow { canvas.cursor }.collectLatest {
+            blink = true
+            while (it != null) {
+                delay(BLINK_MILLIS)
+                blink = !blink
+            }
         }
     }
     // The place being typed at stays above the keyboard. Only its own moves count: the user may scroll away.
