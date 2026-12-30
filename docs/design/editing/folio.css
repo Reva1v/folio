@@ -1,0 +1,355 @@
+/* Folio: токены и компоненты, общие для всех экранов */
+.f{--bg:#0A0B0C;--docbg:#101113;--surface:rgba(255,255,255,.055);--surface2:rgba(255,255,255,.1);
+--glass:rgba(24,26,29,.62);--glassdoc:rgba(20,22,24,.86);--sheet:rgba(24,26,29,.84);--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.07);
+--hi:rgba(255,255,255,.1);--text:#F3F5F7;--text2:#B3B9C0;--accent:#FFB85C;--onaccent:#2B1900;--accenttext:#FFB85C;--accentsoft:rgba(255,184,92,.16);
+--danger:#FF9A92;--dangersoft:rgba(255,120,110,.14);--shadow:0 12px 32px rgba(0,0,0,.45);
+--glow:radial-gradient(420px 300px at 96% -2%,rgba(255,255,255,.17),transparent 70%),radial-gradient(360px 420px at -12% 44%,rgba(255,255,255,.085),transparent 70%),radial-gradient(420px 320px at 88% 100%,rgba(255,255,255,.12),transparent 70%);
+--std:cubic-bezier(.2,0,0,1);--dec:cubic-bezier(.05,.7,.1,1);--acc:cubic-bezier(.3,0,.8,.15);
+position:relative;box-sizing:border-box;width:412px;height:915px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Onest,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.f.light{--bg:#E6E9EC;--docbg:#D9DCE0;--surface:rgba(255,255,255,.62);--surface2:rgba(255,255,255,.9);
+--glass:rgba(250,251,252,.7);--glassdoc:rgba(248,249,250,.88);--sheet:rgba(247,248,250,.9);--line:rgba(16,22,28,.13);--line2:rgba(16,22,28,.08);
+--hi:rgba(255,255,255,.9);--text:#14181C;--text2:#48515A;--accenttext:#854700;--accentsoft:rgba(200,120,10,.16);
+--danger:#A3261D;--dangersoft:rgba(190,40,30,.1);--shadow:0 12px 32px rgba(30,40,50,.18);
+--glow:radial-gradient(420px 300px at 96% -2%,#fff,transparent 70%),radial-gradient(360px 420px at -12% 44%,rgba(255,255,255,.85),transparent 70%),radial-gradient(420px 320px at 88% 100%,rgba(255,255,255,.9),transparent 70%)}
+.f *,.f *::before,.f *::after{box-sizing:border-box}
+.f button,.f input{font:inherit;color:inherit}
+.f button{border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent}
+.f a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.f h1,.f h2,.f h3,.f p{margin:0}
+.f :focus-visible{outline:2px solid var(--accenttext);outline-offset:2px}
+.f .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.f .i.s{width:20px;height:20px}.f .i.fill{fill:currentColor}
+.f .glow{position:absolute;inset:0;background:var(--glow);pointer-events:none}
+.f .scroll{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none}
+.f .hs{display:flex;overflow:auto hidden;scrollbar-width:none}
+.f .scroll::-webkit-scrollbar,.f .hs::-webkit-scrollbar{display:none}
+.f .el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f .el2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.f .num{font-variant-numeric:tabular-nums}
+/* типографика */
+.f .t-xl{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em}
+.f .t-l{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
+.f .t-m{font-size:16px;line-height:22px;font-weight:600}
+.f .t-b{font-size:14px;line-height:20px;font-weight:500}
+.f .t-s{font-size:12px;line-height:16px;font-weight:500;color:var(--text2)}
+/* стекло */
+.f .glass,.f .glassdoc,.f .sheet{background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.f .glassdoc{background:var(--glassdoc)}
+.f .sheet{background:var(--sheet);-webkit-backdrop-filter:blur(32px);backdrop-filter:blur(32px);border-radius:28px 28px 0 0;border-bottom:0}
+.f .panel{background:var(--surface);border:1px solid var(--line2);border-radius:20px}
+/* действия в шторке: один общий блок, подписи не упираются в рамки */
+.f .sheet div:has(>.panel.star){gap:0!important;padding:0 4px;background:var(--surface);border:1px solid var(--line2);border-radius:20px}
+.f .sheet div:has(>.panel.star)>.panel{background:none!important;border-color:transparent!important;transition:background .12s var(--std)}
+.f .sheet div:has(>.panel.star)>.panel:active{background:var(--surface2)!important}
+/* кнопки */
+.f .ib{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;transition:background .12s var(--std),transform .12s var(--std)}
+.f .ib:hover{background:var(--surface)}.f .ib:active{background:var(--surface2);transform:scale(.94)}
+.f .ib[aria-pressed=true],.f .on{color:var(--accenttext)}
+.f .btn{height:52px;padding:0 20px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;background:var(--surface2);border:1px solid var(--line2);transition:filter .12s var(--std),transform .12s var(--std)}
+.f button.btn{border:1px solid var(--line2);background:var(--surface2);padding:0 20px;text-align:center}
+.f .btn:hover{filter:brightness(1.08)}.f .btn:active,.f .btn.is-press{transform:scale(.98);filter:brightness(.86)}
+.f .btn.pri,.f button.btn.pri{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.f .btn.dan,.f button.btn.dan{background:var(--dangersoft);color:var(--danger);border-color:transparent}
+.f .btn:disabled{background:var(--surface);color:var(--text2);cursor:default;filter:none;transform:none;opacity:.75}
+/* чип: видимая высота 36, зона нажатия 48 */
+.f .chip{height:48px;flex:none;display:flex;align-items:center}
+.f .chip>span{height:36px;padding:0 14px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;background:var(--surface);border:1px solid var(--line);transition:background .16s var(--std),color .16s var(--std)}
+.f .chip:hover>span{background:var(--surface2)}.f .chip:active>span,.f .chip.is-press>span{transform:scale(.96);background:var(--surface2)}
+.f .chip[aria-pressed=true]>span{background:var(--accent);border-color:transparent;color:var(--onaccent);font-weight:600}
+.f .chip:disabled>span{opacity:.5}
+/* подпись в чипе и сегменте: центр по высоте заглавных букв, без полей шрифта */
+.f .tx{display:block;white-space:nowrap;text-align:center;text-box:trim-both cap alphabetic}
+/* сегменты: видимая высота 40, зона 48 */
+.f .seg{position:relative;display:flex;height:48px;padding:0 4px;flex:none}
+.f .seg::before{content:"";position:absolute;inset:4px 0;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.f .seg button{position:relative;height:48px;min-width:44px;flex:1 1 auto;display:grid;place-items:center;font-weight:600;font-size:13px;color:var(--text2)}
+.f .seg button>span{height:32px;width:100%;padding:0 8px;border-radius:9px;display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;transition:background .2s var(--std),color .2s var(--std)}
+.f .seg button:hover>span{color:var(--text)}
+.f .seg button[aria-pressed=true]>span{background:var(--accent);color:var(--onaccent)}
+/* переключатель */
+.f .sw{width:52px;height:48px;flex:none;display:grid;place-items:center}
+.f .sw>span{width:52px;height:32px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);padding:3px;display:flex;transition:background .2s var(--std)}
+.f .sw>span::after{content:"";width:24px;height:24px;border-radius:12px;background:var(--text2);transition:transform .2s var(--std),background .2s var(--std)}
+.f .sw[aria-checked=true]>span{background:var(--accent);border-color:transparent}
+.f .sw[aria-checked=true]>span::after{transform:translateX(20px);background:var(--onaccent)}
+/* ползунок */
+.f .rng{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:none;cursor:pointer;--p:50%}
+.f .rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
+.f .rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:11px;background:var(--accent);border:5px solid #16191C;box-shadow:0 0 0 1.5px var(--accent);transition:transform .12s var(--std)}
+.f .rng:active::-webkit-slider-thumb,.f .rng.is-press::-webkit-slider-thumb{transform:scale(1.25)}
+.f .rng::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
+.f .rng::-moz-range-thumb{width:12px;height:12px;border-radius:11px;background:var(--accent);border:5px solid #16191C}
+.f .rng:disabled{opacity:.4}
+.f.light .rng{--surface2:rgba(16,22,28,.2)}
+/* метки типов: текст белый, контраст от 4.9:1 */
+.f .tag{height:22px;padding:0 7px;border-radius:7px;display:inline-flex;align-items:center;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.03em;color:#fff;background:#59616B;flex:none}
+.f .tag.pdf{background:#A8443D}.f .tag.word{background:#4A60AC}.f .tag.excel{background:#2E7850}.f .tag.slides{background:#8C4A7F}
+/* карточка */
+.f .card{position:relative;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line);height:238px;transition:transform .16s var(--std)}
+.f .card:active,.f .card.is-press{transform:scale(.97)}
+.f .card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block;filter:brightness(.9)}
+.f.light .card>img{filter:none}
+.f .card .nop{position:absolute;inset:0 0 72px;display:grid;place-items:center;color:var(--text2)}
+.f .card .nop .i{width:52px;height:52px;stroke-width:1.1}
+.f .card .open{position:absolute;inset:0;border-radius:18px}
+.f .card .open:focus-visible{outline-offset:-4px}
+.f .card .meta{position:absolute;inset:auto 0 0;padding:44px 8px 10px 12px;display:flex;align-items:flex-end;gap:2px;color:#fff;background:linear-gradient(180deg,rgba(8,9,10,0),rgba(8,9,10,.84) 40%,rgba(8,9,10,.95));pointer-events:none}
+.f .card .meta .d{font-size:12px;line-height:16px;color:#C9CED4;font-weight:500}
+.f .card .meta .ib{margin:0 -6px -10px 0;color:#fff;pointer-events:auto}
+.f .card .tl{position:absolute;left:10px;top:10px;pointer-events:none;display:flex}
+.f .card .star{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:center;color:#fff}
+.f .card .star>span,.f .glyph{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:rgba(14,16,18,.72);border:1px solid rgba(255,255,255,.18)}
+.f .star[aria-pressed=true]{color:#FFB85C!important}.f .star[aria-pressed=true] .i{fill:currentColor}
+.f.light .row .star[aria-pressed=true],.f.light .panel.star[aria-pressed=true]{color:var(--accenttext)!important}
+.f .grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.f .grid.S{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.f .grid.S .card{height:170px;border-radius:15px}
+.f .grid.S .card .meta{padding:36px 8px 8px 9px}.f .grid.S .card .meta .ib,.f .grid.S .card .meta .d{display:none}
+.f .grid.S .card .nm{font-size:12px;line-height:15px}.f .grid.S .card .nop{inset:0 0 40px}.f .grid.S .card .nop .i{width:36px;height:36px}
+.f .grid.L{grid-template-columns:minmax(0,1fr);gap:12px}.f .grid.L .card{height:300px;border-radius:22px}
+.f .grid.L .card .nm{font-size:16px;line-height:21px}
+.f .nm{font-size:13px;line-height:17px;font-weight:600}
+/* строка списка */
+.f .row{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 0 8px 10px;border-radius:16px;transition:background .12s var(--std)}
+.f .row:hover{background:var(--surface)}.f .row:active,.f .row.is-press{background:var(--surface2)}
+.f .row.sel{background:var(--accentsoft)}
+.f .row .open{position:absolute;inset:0;border-radius:16px}
+.f .row .star,.f .row .ib{position:relative;width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--text2)}
+.f .row .star+.ib{margin-left:-14px}
+.f .th{width:44px;height:56px;border-radius:9px;overflow:hidden;flex:none;background:var(--surface2);display:grid;place-items:center;color:var(--text2);border:1px solid var(--line2)}
+.f .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+/* нижняя навигация */
+.f .dock{position:absolute;left:14px;right:14px;bottom:20px;display:flex;gap:8px;z-index:20}
+.f .dock .bar{flex:1;height:66px;border-radius:24px;display:flex;padding:0 4px}
+.f .tab{flex:1;height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;line-height:14px;font-weight:500;color:var(--text2);border-radius:18px}
+.f .tab:hover{color:var(--text)}.f .tab:active .i,.f .tab.is-press .i{transform:scale(.9)}
+.f .tab[aria-current=page]{color:var(--accenttext);font-weight:600}
+.f .dock .go{width:66px;height:66px;border-radius:24px;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;flex:none;box-shadow:var(--shadow);transition:transform .12s var(--std)}
+.f .dock .go:active{transform:scale(.94)}
+/* скелетон */
+.f .sk{background:linear-gradient(100deg,var(--surface) 30%,var(--surface2) 50%,var(--surface) 70%) 0 0/300% 100%;border-radius:18px;animation:fsk 1.4s linear infinite}
+@keyframes fsk{from{background-position:120% 0}to{background-position:-60% 0}}
+/* движение */
+.f .scrim{position:absolute;inset:0;width:100%;height:100%;background:rgba(4,5,6,.56);animation:ffade .3s var(--std);z-index:30}
+.f .sheetin{animation:fsheet .4s var(--dec);z-index:31}
+.f .out.scrim{animation:ffadeo .2s var(--acc) forwards}.f .out.sheetin{animation:fsheeto .2s var(--acc) forwards}
+.f .pop{animation:fpop .2s var(--dec);transform-origin:top right}
+@keyframes ffade{from{opacity:0}}@keyframes ffadeo{to{opacity:0}}
+@keyframes fsheet{from{transform:translateY(100%)}}@keyframes fsheeto{to{transform:translateY(100%)}}
+@keyframes fpop{from{opacity:0;transform:scale(.92)}}
+@keyframes fspin{to{transform:rotate(360deg)}}
+.f .top,.f .bot{transition:transform .25s var(--dec),opacity .2s var(--std)}
+.f .hid.top{transform:translateY(-120%);opacity:0;pointer-events:none}.f .hid.bot{transform:translateY(130%);opacity:0;pointer-events:none}
+/* документ: всегда непрозрачный */
+.f .page{--pg:#fff;--ink:#1B1D20;--ink2:#565B61;position:relative;width:412px;min-height:583px;background:var(--pg);color:var(--ink);padding:34px 30px 40px;font-family:"PT Serif",Georgia,serif;font-size:13px;line-height:18.5px}
+.f.night .page{--pg:#17191C;--ink:#D6D9DC;--ink2:#A3A9B0}
+.f .page mark{background:#FBE7B8;color:#1B1D20;border-radius:3px;padding:0 1px}
+.f .page mark.cur{background:#FFA932;color:#2B1900;box-shadow:0 0 0 2px #FFA932}
+.f .page .h1{font-weight:700;font-size:17px;line-height:23px;text-align:center;margin-bottom:12px}
+.f .page .h2{font-weight:700;font-size:14px;line-height:19px;margin:12px 0 6px}
+.f .page .p{margin-bottom:7px;hyphens:auto}
+.f .page .c{text-align:center;color:var(--ink2);margin-bottom:10px;font-size:12px}
+.f .page .pn{position:absolute;right:30px;bottom:14px;font-size:11px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.f *,.f *::before,.f *::after{animation:none!important;transition:none!important}}
+@keyframes fopen{from{opacity:.2;transform:scale(.92)}}
+.f .opening{animation:fopen .4s var(--dec)}
+/* таблица Excel: непрозрачный лист */
+.f .xl{--xb:#fff;--xt:#1B1D20;--xh:#E9ECEE;--xl:#D6DADD;--xg:#2E7850;--xs:#FFE3B8;--xo:#C26F00;background:var(--xb);color:var(--xt)}
+.f.night .xl{--xb:#17191C;--xt:#E2E5E8;--xh:#24272B;--xl:#33373C;--xg:#275F41;--xs:#4A3517;--xo:#FFB85C}
+.f .xt{border-collapse:separate;border-spacing:0;font-size:14px;width:1262px;table-layout:fixed}
+.f .xt th,.f .xt td{padding:0;border:solid var(--xl);border-width:0 1px 1px 0;background:var(--xb);width:82px;font-weight:400}
+.f .xt th{background:var(--xh);height:30px;font-size:12px;color:var(--xt);position:sticky;top:0;z-index:3;text-align:center}
+.f .xt tbody th{left:0;top:auto;width:36px;z-index:2}.f .xt th.cor{left:0;width:36px;z-index:6}
+.f .xt .fa{position:sticky;left:36px;width:160px;z-index:2}.f .xt thead .fa{z-index:5}
+.f .xt td button{display:block;width:100%;height:48px;padding:0 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f .xt td.nn button{text-align:right;font-variant-numeric:tabular-nums}
+.f .xt .hd td,.f .xt .hd th{position:sticky;top:30px;z-index:3}.f .xt .hd .fa,.f .xt .hd th{z-index:4}
+.f .xt .hd td{background:var(--xg);color:#fff;font-weight:600}
+.f .xt .tt td{font-weight:700;background:var(--xh)}
+.f .xt th.act{background:var(--xs);font-weight:700}
+.f .xt td.sel{box-shadow:inset 0 0 0 2px var(--xo);background:var(--xs);color:var(--xt)}
+.f a.btn{color:inherit}.f a.btn.pri,.f a.btn.pri:hover{color:var(--onaccent)}
+.f a.go:hover{color:var(--onaccent)}
+.f .tab.on2{color:var(--accenttext)}
+.f .is-focus{outline:2px solid var(--accenttext);outline-offset:2px}
+/* таблицы спецификаций */
+.f .spec{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:15px;line-height:21px}
+.f .spec th,.f .spec td{text-align:left;padding:11px 16px 11px 0;border-bottom:1px solid var(--line2);vertical-align:middle;font-weight:400}
+.f .spec thead th{font-size:13px;color:var(--text2);font-weight:500}
+.f .spec tbody th{font-weight:600}
+.f .spec tbody tr:last-child th,.f .spec tbody tr:last-child td{border-bottom:0}
+.f .swt{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.f .swt>span{width:34px;height:34px;border-radius:11px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.f code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:13px}
+/* демо движения */
+.f .stage{position:relative;width:340px;height:600px;border-radius:32px;overflow:hidden;background:#101113;box-shadow:0 0 0 1px var(--line);flex:none}
+.f .hero{position:absolute;overflow:hidden;left:14px;top:92px;width:151px;height:200px;border-radius:18px;transition:left .3s var(--acc),top .3s var(--acc),width .3s var(--acc),height .3s var(--acc),border-radius .3s var(--acc)}
+.f .hero.open{left:0;top:0;width:340px;height:600px;border-radius:0;transition:left .4s var(--dec),top .4s var(--dec),width .4s var(--dec),height .4s var(--dec),border-radius .4s var(--dec)}
+.f .hero{background:#fff}.f .hero img{width:100%;height:auto;display:block}
+.f .late{transition-delay:.15s}
+.f .slide{transition:transform .4s var(--dec),visibility 0s}
+.f .slide.down{transform:translateY(105%);visibility:hidden;transition:transform .2s var(--acc),visibility 0s .2s}
+.f .dim{transition:opacity .3s var(--std)}
+.f .chip.is-focus,.f .chip:focus-visible,.f .rng.is-focus,.f .rng:focus-visible{outline:0}
+.f .chip.is-focus>span,.f .chip:focus-visible>span{outline:2px solid var(--accenttext);outline-offset:2px}
+.f .rng.is-focus::-webkit-slider-thumb,.f .rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 1.5px var(--accent),0 0 0 7px var(--accentsoft),0 0 0 8.5px var(--accenttext)}
+.f button.btn:disabled{background:var(--surface);color:var(--text2);border-color:var(--line2);filter:none;opacity:.7}
+
+.f table{color:inherit}
+
+/* ===== правка ===== */
+.f .etop{position:absolute;left:8px;right:8px;top:40px;height:58px;border-radius:22px;padding:0 4px 0 5px;display:flex;align-items:center;z-index:12;border-color:var(--accentline)}
+.f{--accentline:rgba(255,184,92,.42);--kb:#1B1D20;--key:#34383D;--key2:#262A2E;--ok:#8FD3A5}
+.f.light{--accentline:rgba(133,71,0,.38);--kb:#D9DDE1;--key:#FFFFFF;--key2:#C3C9CF;--ok:#1D6A3B}
+.f .done{height:48px;flex:none;display:grid;place-items:center}
+.f .done>span{height:42px;padding:0 15px;border-radius:17px;background:var(--accent);color:var(--onaccent);font-weight:600;display:grid;place-items:center;transition:transform .12s var(--std)}
+.f .done:active>span{transform:scale(.96)}
+.f .ib:disabled{opacity:.36;background:none;transform:none;cursor:default}
+.f .est{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--text2);white-space:nowrap}
+.f .est i{width:8px;height:8px;border-radius:4px;background:var(--ok);flex:none}
+.f .est.dirty i{background:var(--accent)}
+.f .est.saving i{width:11px;height:11px;border-radius:6px;background:none;border:2px solid var(--accenttext);border-right-color:transparent;animation:fspin .8s linear infinite}
+.f .est.error{color:var(--danger)}.f .est.error i{background:var(--danger);border-radius:2px}
+.f .edock{position:absolute;left:8px;right:8px;z-index:14;display:flex;flex-direction:column;gap:8px;transition:bottom .3s var(--dec)}
+.f .etools{border-radius:22px;padding:4px;display:flex;min-height:58px;align-items:center;overflow:auto hidden;scrollbar-width:none}
+.f .etools::-webkit-scrollbar{display:none}
+.f .etool{flex:1 0 48px;min-width:48px;height:50px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;line-height:14px;font-weight:500;color:var(--text);transition:background .12s var(--std),transform .12s var(--std)}
+.f .etool:hover{background:var(--surface)}.f .etool:active,.f .etool.is-press{background:var(--surface2);transform:scale(.94)}
+.f .etool[aria-pressed=true]{background:var(--accentsoft);color:var(--accenttext)}
+.f .etool:disabled{opacity:.36;transform:none;background:none}
+.f .etool.danger{color:var(--danger)}
+.f .etool .g{font-size:19px;line-height:24px;font-weight:600;height:24px;display:block}
+.f .sep{width:1px;height:26px;flex:none;background:var(--line)}
+/* клавиатура: система Android, рисуется условно */
+.f .kbd{position:absolute;left:0;right:0;bottom:0;height:300px;background:var(--kb);z-index:16;padding:8px 3px 0;display:flex;flex-direction:column;animation:fsheet .3s var(--dec);color:var(--text)}
+.f .kbd .kr{display:flex;height:56px;justify-content:center}
+.f .kbd button{flex:1 1 0;min-width:0;height:56px;padding:4px 2.5px;font-size:21px;line-height:26px;font-weight:400}
+.f .kbd button>span{height:48px;border-radius:8px;background:var(--key);display:grid;place-items:center}
+.f .kbd button:active>span{filter:brightness(1.35)}.f.light .kbd button:active>span{filter:brightness(.88)}
+.f .kbd button.fnk>span{background:var(--key2);font-size:15px}
+.f .kbd button.ent>span{background:var(--accent);color:var(--onaccent)}
+.f .kbd .kf{height:44px;display:flex;justify-content:space-between;padding:0 14px}
+.f .kbd .kf button{flex:none;width:48px;height:44px;padding:0;display:grid;place-items:center;color:var(--text2)}
+.f .npad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 3px}
+.f .kbd .npad button{font-size:22px;font-weight:500}
+/* нижняя панель на месте клавиатуры */
+.f .epanel{position:absolute;left:0;right:0;bottom:0;height:308px;z-index:16;border-radius:28px 28px 0 0;padding:10px 14px 0;display:flex;flex-direction:column;gap:4px;animation:fsheet .3s var(--dec)}
+.f .step{display:flex;align-items:center;height:48px;position:relative}
+.f .step::before{content:"";position:absolute;inset:4px 0;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.f .step button{width:48px;height:48px;display:grid;place-items:center;position:relative}
+.f .step b{min-width:34px;text-align:center;font-weight:600;position:relative;font-variant-numeric:tabular-nums}
+.f .pal{display:flex}
+.f .pal button{flex:1 1 0;min-width:0;height:48px;display:grid;place-items:center}
+.f .pal button>span{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);transition:transform .12s var(--std)}
+.f .pal button:active>span{transform:scale(.88)}
+.f .pal button[aria-pressed=true]>span{box-shadow:0 0 0 2px var(--kbg,#24272A),0 0 0 4px var(--accenttext)}
+.f.light .pal button[aria-pressed=true]>span{--kbg:#F4F5F6}
+/* выделение, курсор, маркеры */
+.f .ed{user-select:none;-webkit-user-select:none;cursor:text}
+.f .page.ed{hyphens:manual}.f .page.ed .p{hyphens:manual;min-height:18px}
+.f .caret{display:inline-block;width:0;height:1.2em;vertical-align:-.25em;position:relative}
+.f .caret::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2.5px;border-radius:2px;background:#D97800;animation:fblink 1.1s steps(1) infinite}
+@keyframes fblink{70%{opacity:0}}
+.f .sl{background:#FFD596;color:#1B1D20;box-shadow:0 -1px 0 #FFD596,0 1px 0 #FFD596}
+.f .night .sl,.f.night .sl{background:#6B4A1C;color:#fff;box-shadow:0 -1px 0 #6B4A1C,0 1px 0 #6B4A1C}
+.f .s0,.f .s1{position:relative;touch-action:none}
+/* маркер висит на 26 dp ниже строки: палец берётся за него и не закрывает текст */
+.f .s0::before,.f .s1::after{content:"";position:absolute;top:0;height:calc(100% + 26px);width:48px;z-index:4;cursor:grab;background:radial-gradient(circle at 24px calc(100% - 11px),#E88A12 0 10.5px,transparent 11.5px),linear-gradient(#E88A12,#E88A12) 23px 0/2.5px calc(100% - 16px) no-repeat}
+.f .s0::before{left:-24px}.f .s1::after{right:-24px}
+.f .fh{background:#FBE7B8;color:#1B1D20;border-radius:3px}.f .fh.cur{background:#FFA932;color:#2B1900;box-shadow:0 0 0 2px #FFA932}
+.f .ctx{position:absolute;z-index:9;left:50%;transform:translateX(-50%);height:52px;border-radius:18px;padding:0 4px;display:flex;align-items:center;white-space:nowrap;animation:fade .16s var(--std);font-family:Onest,"Segoe UI",Roboto,sans-serif}
+.f .ctx button{height:48px;padding:0 13px;border-radius:14px;font-size:14px;line-height:20px;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--text)}
+.f .ctx button:active{background:var(--surface2)}
+@keyframes fade{from{opacity:0}}
+.f .loupe{position:absolute;z-index:10;width:168px;height:52px;margin-left:-84px;border-radius:26px;background:var(--pg,#fff);color:var(--ink,#1B1D20);border:2px solid #E88A12;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:21px;line-height:26px;white-space:pre;pointer-events:none}
+.f .loupe b{font-weight:400;background:#FFD596;color:#1B1D20}
+.f .loupe i{width:2.5px;height:28px;background:#D97800;flex:none}
+/* рамка объекта: --z переводит dp в единицы листа */
+.f .ofr{position:absolute;inset:calc(var(--z)*-5px);border:calc(var(--z)*2px) solid #E88A12;border-radius:calc(var(--z)*2px);pointer-events:none;z-index:5}
+.f .ofr button{position:absolute;width:calc(var(--z)*48px);height:calc(var(--z)*48px);margin:calc(var(--z)*-25px);display:grid;place-items:center;pointer-events:auto;touch-action:none;cursor:grab}
+.f .ofr button>span{width:calc(var(--z)*20px);height:calc(var(--z)*20px);border-radius:50%;background:#fff;border:calc(var(--z)*4px) solid #E88A12;box-shadow:0 calc(var(--z)*1px) calc(var(--z)*4px) rgba(0,0,0,.4)}
+.f .ofr .rot{left:50%;top:calc(100% + var(--z)*30px)}
+.f .ofr .rot>span{width:calc(var(--z)*32px);height:calc(var(--z)*32px);border-width:0;background:#E88A12;color:#2B1900;display:grid;place-items:center}
+.f .ofr .rot .i{width:calc(var(--z)*19px);height:calc(var(--z)*19px)}
+/* сообщение с отменой */
+.f .toast{position:absolute;left:16px;right:16px;min-height:52px;border-radius:18px;padding:0 6px 0 18px;display:flex;align-items:center;gap:12px;z-index:28;font-weight:500;animation:ftoast .25s var(--dec);transition:bottom .3s var(--dec)}
+@keyframes ftoast{from{opacity:0;transform:translateY(16px)}}
+.f .toast button{height:48px;padding:0 12px;font-weight:600;color:var(--accenttext)}
+.f .menu{position:absolute;right:8px;top:104px;width:264px;border-radius:22px;padding:6px;z-index:29}
+.f .mi{width:100%;min-height:48px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:12px;font-weight:500;text-align:left}
+.f .mi:hover{background:var(--surface)}.f .mi:active{background:var(--surface2)}.f .mi.danger{color:var(--danger)}
+.f .hintc{border-radius:22px;padding:14px 8px 6px 18px;animation:ftoast .25s var(--dec)}
+.f .fld{height:48px;border-radius:15px;background:var(--surface);border:1.5px solid var(--line);display:flex;align-items:center;padding:0 14px;min-width:0}
+.f .fld.on{border-color:var(--accenttext);color:inherit}
+.f .fld input{flex:1;min-width:0;height:44px;border:0;background:none;outline:0;font-size:16px}
+/* таблица внутри документа */
+.f .dt{border-collapse:separate;border-spacing:0;width:100%;margin:4px 0 12px;table-layout:fixed;border:solid #8D959C;border-width:1px 0 0 1px;font-size:12.5px;line-height:17px}
+.f .dt td{padding:0;border:solid #8D959C;border-width:0 1px 1px 0}
+.f .dt td button{display:block;width:100%;min-height:48px;padding:6px 8px;font:inherit}
+.f .dt td.con button{box-shadow:inset 0 0 0 2.5px #E88A12;background:#FFF0D9;color:#1B1D20}
+.f.night .dt td.con button{background:#3E2D15;color:#fff}
+/* Excel: правка */
+.f .xl.ex{touch-action:pan-x pan-y}
+.f .xt.xe{table-layout:fixed}
+.f .xt.xe tr:not(.hd) td.hc:not(.fa){position:relative;z-index:1}
+.f .xt.xe td.nn button{padding:0 7px}
+.f .xt.xe .hd td.nn button,.f .xt.xe .hd td:not(.fa) button{text-align:right}
+.f .xt th button{display:block;width:100%;height:100%;min-height:30px;font:inherit;text-align:center}
+.f .xt tbody th button{min-height:48px}
+.f .hd1,.f .hd2{position:absolute;width:48px;height:48px;display:grid;place-items:center;touch-action:none;cursor:grab;z-index:6}
+.f .hd1{left:-25px;top:-25px}.f .hd2{right:-25px;bottom:-25px}
+.f .hd1>i,.f .hd2>i{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #E88A12;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.f .hd2.fl>i{width:30px;height:30px;border-radius:10px;background:#E88A12;border:0;color:#2B1900;display:grid;place-items:center}
+.f .hd2.fl .i{width:20px;height:20px}
+.f .fxr{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;min-height:60px}
+.f .fxv{flex:1;min-width:0;min-height:48px;padding:10px 8px;border-radius:15px;font-size:17px;line-height:24px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;text-align:left;display:block}
+.f .fxv.ed1{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accenttext)}
+.f .fxv .caret{color:inherit}.f .fxv .caret::before{background:var(--accenttext)}
+.f .addr{flex:none;min-width:46px;height:32px;padding:0 8px;border-radius:10px;background:var(--accentsoft);color:var(--accenttext);display:grid;place-items:center;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.f .rf{border-radius:5px;padding:1px 3px;font-weight:600}
+.f .kbd .npad .fnk>span{font-size:22px}
+.f.land .etop,.f.land header.glassdoc{top:4px!important}
+/* презентация: правка */
+.f .stage2{position:absolute;overflow:visible;transition:top .3s var(--dec),left .3s var(--dec),width .3s var(--dec),height .3s var(--dec)}
+.f .sin{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;font-family:Onest,sans-serif;transition:transform .3s var(--dec)}
+.f .sclip{position:absolute;inset:0;overflow:hidden}
+.f .ob{position:absolute;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word}
+.f .ob .caret::before{width:5px;left:-2px}
+.f .ob .sl{box-shadow:none}
+.f .ob .s0::before,.f .ob .s1::after{transform:scale(var(--z));transform-origin:50% 0;height:calc(100%/var(--z) + 26px)}
+.f .guide{position:absolute;background:#F0912B;z-index:4;pointer-events:none}
+.f .tmb{flex:none;width:112px;position:relative;touch-action:pan-x;transition:transform .2s var(--dec)}
+.f .tmb.lift{z-index:5;transition:none}
+.f .tmb.lift .tf{box-shadow:0 0 0 3px var(--accent),0 14px 28px rgba(0,0,0,.5)}
+.f .tf{display:block;position:relative;height:63px;border-radius:9px;overflow:hidden;transition:box-shadow .2s var(--std)}
+.f .notef{border-radius:18px;padding:10px 14px;font-size:16px;line-height:24px;white-space:pre-wrap}
+.f .notef.act2{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accenttext)}
+.f .rf{white-space:nowrap}
+.f .hd1.in{left:-13px}
+.f.land .kbd .kr,.f.land .kbd .kr button{height:46px}.f.land .kbd .kr button>span{height:39px}.f.land .kbd .kf{display:none}
+/* PDF: пометки, форма, страницы */
+.f .page.pd{padding-bottom:40px;height:583px;overflow:visible;hyphens:manual}
+.f .page.pd .p{hyphens:manual}
+.f .pd svg.ink{position:absolute;inset:0;width:412px;height:583px;overflow:visible;pointer-events:none}
+.f .pit{position:absolute;touch-action:none;cursor:move;font-family:Onest,sans-serif}
+.f .pin{width:34px;height:34px;border-radius:12px 12px 12px 3px;background:#FFB85C;color:#2B1900;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.f .ncard{position:absolute;left:40px;top:-6px;width:216px;min-height:64px;border-radius:14px;background:#FFF0D2;color:#2B1900;padding:10px 12px;font-size:14px;line-height:20px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.f .ff{display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px;border-radius:8px;background:#FFF3DF;border:1.5px solid #E3B06A;font:500 15px/20px Onest,sans-serif;color:#1B1D20;text-align:left;margin:3px 0 10px}
+.f button.ff{background:#FFF3DF;border:1.5px solid #E3B06A;padding:0 12px}
+.f button.ff.con{border-color:#E88A12;box-shadow:0 0 0 2px #E88A12}
+.f button.fc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;font:400 14px/19px "PT Serif",serif;color:inherit;text-align:left}
+.f .fc>i{width:26px;height:26px;border-radius:7px;border:1.5px solid #C98A34;background:#FFF3DF;display:grid;place-items:center;color:#1B1D20;flex:none}
+.f .pg{position:relative;touch-action:pan-y;border-radius:12px;padding:6px;transition:background .16s var(--std)}
+.f .pg .pim{display:block;height:158px;border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.f .pg .pim img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s var(--dec)}
+.f .pg[aria-pressed=true]{background:var(--accentsoft)}
+.f .pg[aria-pressed=true] .pim{box-shadow:0 0 0 3px var(--accent)}
+.f .pg .ck{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:10px;background:var(--accent);color:var(--onaccent);display:grid;place-items:center}
+.f .pg.lift{transform:scale(1.06) rotate(1.5deg);z-index:3}.f .pg.lift .pim{box-shadow:0 0 0 3px var(--accent),0 16px 32px rgba(0,0,0,.5)}
+.f .spad{height:190px;border-radius:20px;background:#fff;position:relative;touch-action:none;overflow:hidden;cursor:crosshair}
+.f .spad svg{position:absolute;inset:0;width:100%;height:100%}
+/* текст и Markdown */
+.f .page.md{font-family:Onest,sans-serif;font-size:16px;line-height:26px;min-height:807px;padding:26px 24px 60px}
+.f .page.md .ln{min-height:26px;white-space:pre-wrap;overflow-wrap:break-word}
+.f .tmb.liftd{z-index:5}.f .tmb.liftd .tf{box-shadow:0 0 0 3px var(--accent),0 14px 28px rgba(0,0,0,.5)}
+.f .etool.is-focus{outline-offset:-2px}

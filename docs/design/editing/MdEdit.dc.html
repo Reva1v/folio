@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Текст, клавиатура</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./folio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div class="f {{ cls }}" style="width: 412px; height: 915px; background: var(--docbg)" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.600 9.700l5.800-.8z"></path></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="2.800"></path></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3.500 7.500a2 2 0 012-2h3.700l2.300 2.500h7a2 2 0 012 2v7.500a2 2 0 01-2 2h-13a2 2 0 01-2-2z"></path></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v5.500a2 2 0 002 2h10a2 2 0 002-2V12"></path></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M7 8.500V4h10v4.500M7 17H5.500a2 2 0 01-2-2v-4.500a2 2 0 012-2h13a2 2 0 012 2V15a2 2 0 01-2 2H17"></path><rect x="7" y="13.500" width="10" height="6.500" rx="1"></rect></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M4.500 19.500l.8-3.800L16 5l3 3L8.300 18.700zM13.500 7.500l3 3"></path></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12a1.500 1.500 0 001.500 1.500h6.400a1.500 1.500 0 001.500-1.500l.8-12M10 11v5.500M14 11v5.500"></path></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2.500"></rect><path d="M8 10.500V8a4 4 0 018 0v2.500M12 14.500v1.500"></path></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M6 3.500h8l4 4v5M6 3.500v17h5M14 3.500v4h4M17 15v3.500M17 21v.01"></path></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500"></path></symbol>
+<symbol id="zip" viewBox="0 0 24 24"><path d="M6 3.500h8l4.500 4.500v12.500H6zM10 3.500v2M12 6.500v2M10 9.500v2M12 12.500v1.500M10 15h3v3h-3z"></path></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"></path></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"></path></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19.500 12H5M11 5.500L4.500 12l6.500 6.500"></path></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"></path></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.500V12l3 2"></path></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M8.5 5L4 9.500l4.500 4.500M4.500 9.500H14a5 5 0 010 10H9"></path></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M15.500 5L20 9.500 15.500 14M19.500 9.500H10a5 5 0 000 10h5"></path></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.700 0l3-3A4 4 0 0013 5.300l-1 1M14 10a4 4 0 00-5.700 0l-3 3A4 4 0 0011 18.700l1-1"></path></symbol>
+<symbol id="kbs" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.200"></rect><path d="M7 10v.01M10.300 10v.01M13.700 10v.01M17 10v.01M8.500 14h7"></path></symbol>
+<symbol id="bksp" viewBox="0 0 24 24"><path d="M8.500 5.500h10a2 2 0 012 2v9a2 2 0 01-2 2h-10L3 12zM11 9.500l5 5M16 9.500l-5 5"></path></symbol>
+<symbol id="shift" viewBox="0 0 24 24"><path d="M12 4.500L4.500 12.500h4V19h7v-6.500h4z"></path></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"></path></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M19 6v6.500H5.500M9.500 8.500l-4 4 4 4"></path></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M5.500 4.500h13a1.500 1.500 0 011.500 1.500v9a1.500 1.500 0 01-1.500 1.500H13l-4 3.500v-3.500H5.500A1.500 1.500 0 014 15V6a1.500 1.500 0 011.500-1.500zM8 8.500h8M8 12h5"></path></symbol>
+<symbol id="dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.500"></rect><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></symbol>
+<symbol id="sigma" viewBox="0 0 24 24"><path d="M17.500 8V5H6.500l6 7-6 7h11v-3"></path></symbol>
+<symbol id="shape" viewBox="0 0 24 24"><rect x="4" y="10" width="10" height="10" rx="1.500"></rect><circle cx="15" cy="9" r="5"></circle></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M5 5h11l3 3v11H5zM8.500 5v4.500h6V5M8.500 19v-5h7v5"></path></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12h6M9 15.500h6"></path></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M3 12s3.200-6 9-6 9 6 9 6-3.200 6-9 6-9-6-9-6z"></path><circle cx="12" cy="12" r="2.500"></circle></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M13.500 4.500h6v6M19 5l-8 8M10 5.500H6.500a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V14"></path></symbol>
+</svg>
+<div class="scroll" ref="{{ scRef }}"><div style="position: relative; padding: 108px 0 400px">
+<article class="page md ed">
+<sc-if value="{{ src }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ lines }}" as="b" hint-placeholder-count="10"><div class="ln" style="{{ b.st }}" onClick="{{ b.end }}"><sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="1"><sc-if value="{{ g.w }}" hint-placeholder-val="{{ true }}"><span class="{{ g.c }}" style="{{ g.st }}" data-k="{{ g.k }}" onClick="{{ g.tap }}" onPointerDown="{{ g.down }}">{{ g.t }}</span></sc-if><sc-if value="{{ g.caret }}" hint-placeholder-val="{{ false }}"><span class="caret"></span></sc-if></sc-for></div></sc-for></sc-if>
+<sc-if value="{{ view }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ out }}" as="b" hint-placeholder-count="8"><sc-if value="{{ b.box }}" hint-placeholder-val="{{ false }}"><button role="checkbox" aria-checked="{{ b.v }}" onClick="{{ b.tap }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px"><span style="width: 26px; height: 26px; border-radius: 9px; flex: none; display: grid; place-items: center; {{ b.bs }}"><sc-if value="{{ b.v }}" hint-placeholder-val="{{ false }}"><svg class="i s" style="stroke-width: 2.6"><use href="#check"></use></svg></sc-if></span><span style="{{ b.st }}">{{ b.t }}</span></button></sc-if><sc-if value="{{ b.p }}" hint-placeholder-val="{{ true }}"><div style="{{ b.st }}"><sc-if value="{{ b.mk }}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; width: 26px; margin-left: -26px; color: var(--ink2)">{{ b.mk }}</span></sc-if><sc-for list="{{ b.r }}" as="g" hint-placeholder-count="1"><span style="{{ g.st }}">{{ g.t }}</span></sc-for></div></sc-if></sc-for></sc-if>
+</article>
+<sc-if value="{{ ctx }}" hint-placeholder-val="{{ false }}"><div class="ctx glassdoc" role="toolbar" aria-label="Действия с выделением" style="top: {{ ctx.y }}"><sc-for list="{{ ctx.b }}" as="b" hint-placeholder-count="4"><button onClick="{{ b.go }}">{{ b.t }}</button></sc-for></div></sc-if>
+</div></div>
+<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ true }}">
+<header class="etop glassdoc">
+<button class="done" onClick="{{ done }}"><span>Готово</span></button>
+<div style="flex: 1; min-width: 0; padding: 0 6px 0 10px"><h1 class="t-b el" style="font-weight: 600">{{ name }}</h1><div class="est {{ st }}" role="status"><i></i>{{ stLabel }}</div></div>
+<button class="ib" aria-label="Отменить" disabled="{{ noUndo }}" onClick="{{ undo }}"><svg class="i"><use href="#undo"></use></svg></button>
+<button class="ib" aria-label="Повторить" disabled="{{ noRedo }}" onClick="{{ redo }}"><svg class="i"><use href="#redo"></use></svg></button>
+<button class="ib" aria-label="Меню правки" onClick="{{ openMenu }}"><svg class="i"><use href="#more"></use></svg></button>
+</header>
+</sc-if>
+<sc-if value="{{ isView }}" hint-placeholder-val="{{ false }}">
+<header class="glassdoc" style="position: absolute; left: 10px; right: 10px; top: 40px; height: 58px; border-radius: 22px; padding: 0 4px; display: flex; align-items: center; z-index: 12">
+<a class="ib" href="Main.dc.html" aria-label="Назад"><svg class="i"><use href="#back"></use></svg></a>
+<div style="flex: 1; min-width: 0; padding: 0 4px"><h1 class="t-b el" style="font-size: 15px; font-weight: 600">{{ name }}</h1><div class="t-s">{{ info }}</div></div>
+<button class="ib" aria-label="Править" onClick="{{ startEdit }}"><svg class="i"><use href="#edit"></use></svg></button>
+<button class="ib" aria-label="Меню файла" onClick="{{ openSheet }}"><svg class="i"><use href="#more"></use></svg></button>
+</header>
+</sc-if>
+<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ true }}">
+<div class="edock" style="bottom: {{ bt }}">
+<sc-if value="{{ kb }}" hint-placeholder-val="{{ true }}"><div class="etools glassdoc" role="toolbar" aria-label="Инструменты"><sc-for list="{{ tools }}" as="t" hint-placeholder-count="7"><button class="etool {{ t.cls }}" aria-label="{{ t.label }}" aria-pressed="{{ t.on }}" disabled="{{ t.off }}" onClick="{{ t.tap }}"><sc-if value="{{ t.icon }}" hint-placeholder-val="{{ true }}"><svg class="i"><use href="{{ t.icon }}"></use></svg></sc-if><sc-if value="{{ t.g }}" hint-placeholder-val="{{ false }}"><span class="g" style="{{ t.gs }}">{{ t.g }}</span></sc-if><sc-if value="{{ t.cap }}" hint-placeholder-val="{{ false }}"><span>{{ t.cap }}</span></sc-if></button></sc-for></div></sc-if>
+<sc-if value="{{ noKb }}" hint-placeholder-val="{{ false }}"><div class="glassdoc" style="border-radius: 24px; padding: 6px 8px; display: flex; gap: 8px; align-items: center"><div class="seg" role="group" aria-label="Режим" style="flex: 1"><button aria-pressed="{{ src }}" onClick="{{ setS }}"><span><span class="tx">Текст</span></span></button><button aria-pressed="{{ view }}" onClick="{{ setV }}"><span><span class="tx">Просмотр</span></span></button></div><button class="ib" aria-label="Показать клавиатуру" onClick="{{ kbShow }}"><svg class="i"><use href="#kbs"></use></svg></button></div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ kb }}" hint-placeholder-val="{{ true }}">
+<div class="kbd" aria-label="Клавиатура" style="{{ kbStyle }}">
+<sc-for list="{{ keys }}" as="r" hint-placeholder-count="4"><div class="kr" style="padding: 0 {{ r.pad }}"><sc-for list="{{ r.k }}" as="k" hint-placeholder-count="10"><button class="{{ k.c }}" aria-label="{{ k.a }}" onClick="{{ k.tap }}" style="flex-grow: {{ k.w }}"><span><sc-if value="{{ k.i }}" hint-placeholder-val="{{ false }}"><svg class="i"><use href="{{ k.i }}"></use></svg></sc-if><sc-if value="{{ k.l }}" hint-placeholder-val="{{ true }}">{{ k.l }}</sc-if></span></button></sc-for></div></sc-for>
+<div class="kf"><button aria-label="Скрыть клавиатуру" onClick="{{ kbHide }}"><svg class="i"><use href="#down"></use></svg></button><button aria-label="Язык клавиатуры" onClick="{{ kbHide }}"><svg class="i s"><use href="#globe"></use></svg></button></div>
+</div>
+</sc-if>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast glassdoc" role="status" style="bottom: {{ toast.y }}"><span style="flex: 1">{{ toast.t }}</span><sc-if value="{{ toast.u }}" hint-placeholder-val="{{ true }}"><button onClick="{{ toast.go }}">{{ toast.b }}</button></sc-if></div></sc-if>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><button class="scrim" aria-label="Закрыть меню" onClick="{{ ovClose }}" style="background: transparent; z-index: 28"></button><div class="menu glassdoc pop"><sc-for list="{{ menu }}" as="m" hint-placeholder-count="4"><button class="mi" onClick="{{ m.go }}"><svg class="i s"><use href="{{ m.i }}"></use></svg>{{ m.t }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ov }}" hint-placeholder-val="{{ false }}">
+<button class="scrim" aria-label="Закрыть" onClick="{{ ovClose }}"></button>
+<section class="sheet sheetin" aria-label="{{ ov.h }}" style="position: absolute; left: {{ ov.x }}; right: {{ ov.x }}; bottom: {{ ov.y }}; padding: 10px 16px {{ ov.pb }}">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: var(--text2); margin: 0 auto 16px"></div>
+<div style="display: flex; gap: 14px; align-items: flex-start"><sc-if value="{{ ov.i }}" hint-placeholder-val="{{ true }}"><span style="width: 48px; height: 48px; flex: none; border-radius: 16px; background: {{ ov.ib }}; color: {{ ov.ic }}; display: grid; place-items: center"><svg class="i"><use href="{{ ov.i }}"></use></svg></span></sc-if><div style="flex: 1; min-width: 0"><h2 class="t-l">{{ ov.h }}</h2><p style="color: var(--text2); margin-top: 4px; text-wrap: pretty">{{ ov.p }}</p></div></div>
+<sc-if value="{{ ov.list }}" hint-placeholder-val="{{ false }}"><ul class="panel" style="list-style: none; margin: 14px 0 0; padding: 4px 14px"><sc-for list="{{ ov.list }}" as="l" hint-placeholder-count="3"><li style="display: flex; gap: 12px; align-items: center; min-height: 48px"><svg class="i s" style="color: var(--text2)"><use href="{{ l.i }}"></use></svg><span style="flex: 1">{{ l.t }}</span><span class="t-s num">{{ l.r }}</span></li></sc-for></ul></sc-if>
+<sc-if value="{{ ov.copy }}" hint-placeholder-val="{{ false }}"><label class="t-s" for="cpn" style="display: block; margin: 16px 0 6px">Имя копии</label><div class="fld on"><input id="cpn" type="text" value="{{ copyName }}" onChange="{{ onCopyName }}" onFocus="{{ nameKb }}" onClick="{{ nameKb }}"></div><sc-if value="{{ ov.dirs }}" hint-placeholder-val="{{ true }}"><div class="t-s" style="margin: 14px 0 4px">Папка</div><div role="radiogroup" aria-label="Папка" class="panel" style="padding: 4px"><sc-for list="{{ copyDirs }}" as="d" hint-placeholder-count="3"><button class="mi" role="radio" aria-checked="{{ d.on }}" onClick="{{ d.go }}"><svg class="i s"><use href="#folder"></use></svg><span style="flex: 1">{{ d.t }}</span><sc-if value="{{ d.on }}" hint-placeholder-val="{{ false }}"><svg class="i s on"><use href="#check"></use></svg></sc-if></button></sc-for></div></sc-if></sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px"><sc-for list="{{ ov.b }}" as="b" hint-placeholder-count="3"><button class="btn {{ b.c }}" onClick="{{ b.go }}">{{ b.t }}</button></sc-for></div>
+</section>
+</sc-if>
+<sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}">
+<button class="scrim {{ sheet.out }}" aria-label="Закрыть" onClick="{{ sheet.close }}"></button>
+<section class="sheet sheetin {{ sheet.out }}" aria-label="Файл" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px 32px">
+<button aria-label="Свернуть" onClick="{{ sheet.close }}" style="display: grid; place-items: center; width: 100%; height: 28px"><span style="width: 36px; height: 4px; border-radius: 2px; background: var(--text2)"></span></button>
+<div style="display: flex; gap: 14px; align-items: center; padding: 4px 0 16px">
+<div class="th" style="width: 76px; height: 100px; border-radius: 12px"><sc-if value="{{ sheet.f.img }}" hint-placeholder-val="{{ true }}"><img src="{{ sheet.f.img }}" alt=""></sc-if><sc-if value="{{ sheet.noImg }}" hint-placeholder-val="{{ false }}"><svg class="i"><use href="#file"></use></svg></sc-if></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><span class="tag {{ sheet.f.tc }}">{{ sheet.f.tag }}</span><h2 class="t-m" style="overflow-wrap: anywhere">{{ sheet.f.name }}</h2></div>
+</div>
+<sc-if value="{{ sheet.isMain }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ sheet.f.href }}" hint-placeholder-val="{{ true }}"><a class="btn pri" href="{{ sheet.f.href }}">Открыть</a></sc-if>
+<sc-if value="{{ sheet.f.noHref }}" hint-placeholder-val="{{ false }}"><button class="btn pri" style="width: 100%" onClick="{{ sheet.close }}">Открыть</button></sc-if>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+<button class="panel t-s" onClick="{{ sheet.close }}" style="height: 72px; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--surface)"><svg class="i"><use href="#share"></use></svg>Поделиться</button>
+<button class="panel t-s star" aria-pressed="{{ sheet.f.fav }}" onClick="{{ sheet.f.star }}" style="height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--surface)"><svg class="i"><use href="#star"></use></svg><span style="color: var(--text)">{{ sheet.favLabel }}</span></button>
+<button class="panel t-s" onClick="{{ sheet.close }}" style="height: 72px; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line2); background: var(--surface)"><svg class="i"><use href="#print"></use></svg>Печать</button>
+<a class="panel t-s" href="Folders.dc.html" style="height: 72px; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg class="i"><use href="#folder"></use></svg>В папке</a>
+</div>
+<dl class="panel" style="margin: 10px 0 0; padding: 12px 14px; display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; line-height: 18px">
+<dt class="t-s" style="line-height: 18px">Тип</dt><dd style="margin: 0">{{ sheet.f.kind }}</dd>
+<dt class="t-s" style="line-height: 18px">Размер</dt><dd class="num" style="margin: 0">{{ sheet.f.size }}</dd>
+<dt class="t-s" style="line-height: 18px">Изменён</dt><dd class="num" style="margin: 0">{{ sheet.f.full }}</dd>
+<dt class="t-s" style="line-height: 18px">Путь</dt><dd style="margin: 0; overflow-wrap: anywhere">{{ sheet.f.path }}</dd>
+</dl>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px">
+<button class="btn" onClick="{{ sheet.toRename }}"><svg class="i s"><use href="#edit"></use></svg>Переименовать</button>
+<button class="btn dan" onClick="{{ sheet.toDelete }}"><svg class="i s"><use href="#trash"></use></svg>Удалить</button>
+</div>
+</sc-if>
+<sc-if value="{{ sheet.isRename }}" hint-placeholder-val="{{ false }}">
+<label class="t-s" for="rn">Новое имя</label>
+<input id="rn" type="text" value="{{ sheet.draft }}" onChange="{{ sheet.type }}" style="display: block; width: 100%; height: 52px; margin: 6px 0 12px; padding: 0 14px; border-radius: 16px; border: 1.500px solid var(--accenttext); background: var(--surface); outline: none">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button class="btn" onClick="{{ sheet.toMain }}">Отмена</button><button class="btn pri" onClick="{{ sheet.saveName }}">Сохранить</button></div>
+</sc-if>
+<sc-if value="{{ sheet.isDelete }}" hint-placeholder-val="{{ false }}">
+<p style="color: var(--text2); margin-bottom: 14px">Файл попадёт в корзину телефона. Его можно вернуть в течение 30 дней.</p>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button class="btn" onClick="{{ sheet.toMain }}">Отмена</button><button class="btn dan" onClick="{{ sheet.remove }}"><svg class="i s"><use href="#trash"></use></svg>Удалить файл</button></div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+const INIT = { theme: 'dark', night: false, mode: 'edit', kb: true, panel: '', tab: 's', st: 'saved', ov: '', toast: null, sel: { b: 5, a: 14, e: 14 }, cell: null, find: null, lp: null, my: null, hu: false, shift: false, sym: false, copyDir: 'Документы', copyName: '', why: '', copyOnly: false, pre: '', okb: false, nm: '', sheetId: null, ...{"st": "dirty", "hu": true}};
+const B = '/_blob/';
+const FILES = [
+{ id: 1, name: 'Договор аренды.pdf', t: 'pdf', tag: 'PDF', img: B + 'dbad0fdc3ccfac4a4fdf4e5000e6efb7', href: 'Viewer.dc.html', date: 'сегодня, 14:20', full: '30 декабря 2026, 14:20', size: '1,8 МБ', kind: 'Документ PDF, 5 страниц', path: 'Загрузки/Telegram/Договор аренды.pdf', fav: true, pct: '40%', pos: '2 из 5' },
+{ id: 2, name: 'Бюджет 2027.xlsx', t: 'excel', tag: 'XLSX', img: B + '237dba1544f095feb26523e5151c8431', href: 'Excel.dc.html', date: 'сегодня, 11:05', full: '30 декабря 2026, 11:05', size: '64 КБ', kind: 'Книга Excel, 4 листа', path: 'Документы/Финансы/Бюджет 2027.xlsx', fav: true },
+{ id: 3, name: 'Диплом, глава 2.docx', t: 'word', tag: 'DOCX', img: B + 'ca7e2a19b30dadac75d108e13eb7d028', href: 'Word.dc.html', date: 'вчера, 23:48', full: '29 декабря 2026, 23:48', size: '2,4 МБ', kind: 'Документ Word, 4 страницы', path: 'Документы/Учёба/Диплом, глава 2.docx', fav: true, pct: '25%', pos: '1 из 4' },
+{ id: 4, name: 'Защита проекта.pptx', t: 'slides', tag: 'PPTX', img: B + '56fbe0ec6673f74c46412f831a499d12', href: 'Slides.dc.html', date: 'вчера, 19:12', full: '29 декабря 2026, 19:12', size: '8,1 МБ', kind: 'Презентация PowerPoint, 6 слайдов', path: 'Документы/Учёба/Защита проекта.pptx', fav: true },
+{ id: 5, name: 'Техническое задание на разработку внутреннего портала сотрудников, редакция 4, согласовано.docx', t: 'word', tag: 'DOCX', img: B + '1abb9505eaee87599ef295203aca27ee', href: 'StPrecise.dc.html', date: '28 дек.', full: '28 декабря 2026, 16:31', size: '5,6 МБ', kind: 'Документ Word, 38 страниц', path: 'Загрузки/Техническое задание на разработку внутреннего портала сотрудников, редакция 4, согласовано.docx' },
+{ id: 6, name: 'Каталог оборудования 2026.pdf', t: 'pdf', tag: 'PDF', img: B + 'eba4fed711ebad6c8a0ab6cead1aae94', href: 'StOpening.dc.html', date: '27 дек.', full: '27 декабря 2026, 09:40', size: '248 МБ', kind: 'Документ PDF, 312 страниц', path: 'Загрузки/Каталог оборудования 2026.pdf', pct: '27%', pos: '84 из 312' },
+{ id: 7, name: 'Выписка по счёту, ноябрь.pdf', t: 'pdf', tag: 'PDF', ic: 'lock', href: 'StPassword.dc.html', date: '26 дек.', full: '26 декабря 2026, 10:02', size: '412 КБ', kind: 'Документ PDF, защищён паролем', path: 'Документы/Финансы/Выписка по счёту, ноябрь.pdf' },
+{ id: 8, name: 'Акт приёма-передачи.pdf', t: 'pdf', tag: 'PDF', ic: 'bad', href: 'StBroken.dc.html', date: '24 дек.', full: '24 декабря 2026, 18:55', size: '96 КБ', kind: 'Документ PDF, повреждён', path: 'Загрузки/Telegram/Акт приёма-передачи.pdf' },
+{ id: 9, name: 'Ремонт кухни.md', t: 'other', tag: 'MD', img: B + '98be01f9ce68228b1df769df2a1761e0', date: '22 дек.', full: '22 декабря 2026, 20:14', size: '3 КБ', kind: 'Текст Markdown', path: 'Документы/Дом/Ремонт кухни.md', fav: true },
+{ id: 10, name: 'Дача, октябрь.jpg', t: 'other', tag: 'JPG', img: B + '36c6b5b97ca53e0547f573219dffa152', date: '18 окт.', full: '18 октября 2026, 18:07', size: '4,2 МБ', kind: 'Фото, 3024 × 4032', path: 'Загрузки/Telegram/Дача, октябрь.jpg' },
+{ id: 11, name: 'План квартиры.dwg', t: 'other', tag: 'DWG', ic: 'file', href: 'StUnsupported.dc.html', date: '15 дек.', full: '15 декабря 2026, 12:26', size: '1,1 МБ', kind: 'Чертёж AutoCAD', path: 'Загрузки/План квартиры.dwg' },
+{ id: 12, name: 'Исходники к диплому.zip', t: 'other', tag: 'ZIP', ic: 'zip', date: '9 дек.', full: '9 декабря 2026, 21:33', size: '37 МБ', kind: 'Архив ZIP, 86 файлов', path: 'Документы/Учёба/Исходники к диплому.zip' }
+];
+class Base extends DCLogic {
+  constructor(p) { super(p); this.state = { files: FILES.map((f) => ({ ...f })), sm: 'main', out: '', draft: '', ...INIT }; }
+  deco(f) {
+    return { ...f, tc: f.t, noHref: !f.href, isLock: f.ic === 'lock', isBad: f.ic === 'bad', isFile: f.ic === 'file', isZip: f.ic === 'zip', fav: !!f.fav, sub: f.date + ' · ' + f.size, aria: 'Открыть ' + f.name,
+      star: () => this.setState((s) => ({ files: s.files.map((x) => x.id === f.id ? { ...x, fav: !x.fav } : x) })),
+      more: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ sheetId: f.id, sm: 'main', out: '' }); } };
+  }
+  sheetVals() {
+    const s = this.state, raw = s.files.find((x) => x.id === s.sheetId);
+    if (!raw) return null;
+    const f = this.deco(raw);
+    const close = () => { this.setState({ out: 'out' }); setTimeout(() => this.setState({ sheetId: null, out: '' }), 200); };
+    return { f, out: s.out, noImg: !f.img, isMain: s.sm === 'main', isRename: s.sm === 'rename', isDelete: s.sm === 'delete', favLabel: f.fav ? 'В избранном' : 'В избранное', draft: s.draft, close,
+      toMain: () => this.setState({ sm: 'main' }), toDelete: () => this.setState({ sm: 'delete' }), toRename: () => this.setState({ sm: 'rename', draft: f.name }),
+      type: (e) => this.setState({ draft: e.target.value }),
+      saveName: () => this.setState((st) => ({ sm: 'main', files: st.files.map((x) => x.id === f.id ? { ...x, name: st.draft.trim() || x.name } : x) })),
+      remove: () => { close(); setTimeout(() => this.setState((st) => ({ files: st.files.filter((x) => x.id !== f.id) })), 210); } };
+  }
+}
+
+const LINES = ['# Ремонт кухни', '', '## Купить', '- [x] Затирка, светло-серая', '- [x] Уголки для плитки', '- [ ] Смеситель', '- [ ] Герметик', '- [ ] Розетки, **6 штук**', '', '## Спросить у мастера', '1. Когда можно класть пол', '2. Нужна ли стяжка у балкона', '3. Сколько сохнет грунтовка'];
+const KEYS = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'];
+const SYMS = ['1234567890', '-/:;()«»"', '.,?!%№+='];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+class Edit extends Base {
+  constructor(p) { super(p); this.hist = []; this.fut = []; this.t = []; }
+  later(f, ms) { this.t.push(setTimeout(f, ms)); }
+  componentWillUnmount() { this.t.forEach(clearTimeout); }
+  componentDidMount() { this.after({}); this.later(() => this.after({}), 500); }
+  componentDidUpdate(a, b) { this.after(b); }
+  after() {}
+  snap() { const o = {}; this.DOC.forEach((k) => { o[k] = this.state[k]; }); return o; }
+  // каждое изменение попадает в историю, поэтому любое можно отменить
+  commit(patch, msg) { this.hist.push(this.snap()); this.fut = []; this.setState({ ...patch, st: 'dirty', toast: msg ? { t: msg, u: true } : null }); if (msg) this.later(() => this.setState((s) => (s.toast && s.toast.t === msg ? { toast: null } : null)), 6000); }
+  undo() { if (!this.hist.length) { if (this.state.hu) this.setState({ hu: false, st: 'saved', toast: null }); return; } this.fut.push(this.snap()); this.setState({ ...this.hist.pop(), toast: null }); if (!this.hist.length && !this.state.hu) this.setState({ st: 'saved' }); }
+  redo() { if (!this.fut.length) return; this.hist.push(this.snap()); this.setState({ ...this.fut.pop(), st: 'dirty' }); }
+  say(t) { this.setState({ toast: { t } }); this.later(() => this.setState((s) => (s.toast && s.toast.t === t ? { toast: null } : null)), 2600); }
+  quit() { this.setState({ mode: 'view', kb: false, panel: '', ov: '', sel: this.NOSEL ? null : this.state.sel, cell: null, obj: null, pad: false, find: null }); }
+  save(copy) { this.setState({ ov: '', okb: false, kb: false, panel: '', st: 'saving' }); this.later(() => { this.hist = []; this.fut = []; this.setState({ st: 'saved', hu: false }); this.quit(); this.say(copy && this.state.nm ? 'Файл сохранён в «' + this.state.copyDir + '»' : copy ? 'Копия сохранена в «' + this.state.copyDir + '»' : 'Сохранено'); }, 900); }
+  drop() { const f = this.hist[0]; this.hist = []; this.fut = []; this.setState({ ...(f || {}), st: 'saved', hu: false }); this.quit(); }
+  ovs(k) {
+    const s = this.state, go = (ov) => () => this.setState({ ov }), W = ['var(--dangersoft)', 'var(--danger)'], A = ['var(--accentsoft)', 'var(--accenttext)'];
+    const cp = { t: 'Сохранить копию', go: go('copy') }, back = { t: 'Вернуться к правке', go: go('') };
+    const O = {
+      save: ['#save', A, 'Сохранить изменения?', 'Файл «' + this.fname() + '» изменится на телефоне.', [{ t: 'Сохранить', c: 'pri', go: () => this.save() }, cp, { t: 'Не сохранять', c: 'dan', go: go('dis') }]],
+      copy: [s.nm ? '#save' : '#dup', A, s.nm ? 'Сохранить новый файл' : 'Сохранить копию', s.why || (s.nm ? 'Выберите имя и папку.' : 'Исходный файл останется прежним.'), [{ t: s.nm ? 'Сохранить' : 'Сохранить копию', c: 'pri', go: () => this.save(true) }]],
+      dis: ['#warn', W, 'Выйти без сохранения?', 'Правки в этом файле пропадут. Вернуть их будет нельзя.', [{ t: 'Выйти без сохранения', c: 'dan', go: () => this.drop() }, { ...back, c: '' }]],
+      ro: ['#lock', A, 'Исходный файл изменить нельзя', 'Он открыт только для чтения. Поправьте копию, она сохранится рядом.', [{ t: 'Править копию', c: 'pri', go: () => this.setState({ ov: '', mode: 'edit', copyOnly: true }) }, { t: 'Остаться в просмотре', go: go('') }]],
+      cx: ['#warn', A, 'После сохранения часть может измениться', 'Folio покажет эти элементы, но записать их точно не сможет:', [{ t: 'Править копию', c: 'pri', go: () => this.setState({ ov: '', mode: 'edit', copyOnly: true }) }, { t: 'Править этот файл', go: () => this.setState({ ov: '', mode: 'edit' }) }, { t: 'Отмена', go: go('') }]],
+      err: ['#warn', W, 'Не удалось сохранить', 'Телефон не дал записать файл. Правки целы, они лежат в черновике Folio.', [{ t: 'Повторить', c: 'pri', go: () => this.save() }, cp, back]],
+      ns: ['#warn', W, 'На телефоне не хватает места', 'Нужно ещё 14 МБ. Освободите место и повторите. Правки пока лежат в черновике.', [{ t: 'Повторить', c: 'pri', go: () => this.save() }, { t: 'Открыть настройки памяти', go: go('') }, back]],
+      cf: ['#dup', A, 'Файл изменился в другом приложении', 'Пока вы правили, его сохранила другая программа. Выберите, что оставить.', [{ t: 'Сохранить мою версию копией', c: 'pri', go: go('copy') }, { t: 'Заменить моей версией', go: () => this.save() }, { t: 'Взять новую версию', c: 'dan', go: () => this.drop() }]],
+      rec: ['#clock', A, 'Восстановить правки?', 'Folio закрылся раньше, чем файл сохранился. Черновик цел.', [{ t: 'Восстановить', c: 'pri', go: go('') }, { t: 'Удалить черновик', c: 'dan', go: go('') }]]
+    };
+    const o = O[k]; if (!o) return null;
+    const L = { cx: [['#shape', 'Фигуры с текстом', '2'], ['#note', 'Примечания', '5'], ['#sigma', 'Формула Word', '1']], cf: [['#edit', 'Ваша версия', 'сегодня, 20:06'], ['#ext', 'Другое приложение', 'сегодня, 20:04']], rec: [['#doc', this.fname(), 'сегодня, 19:52']] }[k];
+    return { i: o[0], ib: o[1][0], ic: o[1][1], h: o[2], p: o[3], b: o[4].map((b) => ({ c: '', ...b })), copy: k === 'copy', dirs: k === 'copy' && !s.okb, y: s.okb && k === 'copy' ? '300px' : '0', pb: s.okb ? '14px' : '30px', list: L ? L.map(([i, t, r]) => ({ i, t, r })) : null, x: this.LAND ? '230px' : '0' };
+  }
+  fname() { if (this.state.nm) return this.state.nm; return (this.state.files.find((f) => f.id === this.FID) || FILES[this.FID - 1]).name; }
+  press(k) { if (this.state.okb) { const n = this.state.copyName || this.fname().replace(/(\.\w+)$/, this.state.nm ? '$1' : ' (копия)$1'), i = n.lastIndexOf('.'); if (k === '\n') this.setState({ okb: false }); else this.setState({ copyName: (k === '\b' ? n.slice(0, i - 1) : n.slice(0, i) + k) + n.slice(i) }); } else this.key(k); if (this.state.shift) this.setState({ shift: false }); }
+  key() {}
+  kbRows() {
+    const s = this.state, up = s.shift, m = s.sym ? SYMS : KEYS, K = (l, o) => ({ l, i: '', a: l, w: 1, c: '', tap: () => this.press(l), ...o });
+    const row = (t) => [...t].map((c) => K(up ? c.toUpperCase() : c));
+    return [{ pad: '0', k: row(m[0]) }, { pad: '0', k: row(m[1]) },
+      { pad: '0', k: [K('', { i: '#shift', a: 'Верхний регистр', c: up ? 'ent' : 'fnk', w: 1.25, tap: () => this.setState({ shift: !up }) }), ...row(m[2]), K('', { i: '#bksp', a: 'Стереть', c: 'fnk', w: 1.25, tap: () => this.press('\b') })] },
+      { pad: '0', k: [K(s.sym ? 'АБВ' : '123', { c: 'fnk', w: 1.5, tap: () => this.setState({ sym: !s.sym }) }), K(','), K('Русский', { a: 'Пробел', w: 4.6, c: 'spc', tap: () => this.press(' ') }), K('.'), K('', { i: '#enter', a: 'Ввод', c: 'ent', w: 1.5, tap: () => this.press('\n') })] }];
+  }
+  common(info) {
+    const s = this.state, open = (o) => () => this.setState(o), up = s.kb || s.panel;
+    return {
+      cls: s.theme + (s.night ? ' night' : '') + (this.LAND ? ' land' : ''), isEdit: s.mode === 'edit', isView: s.mode === 'view', name: this.fname(), info, night: s.night,
+      st: s.st, stLabel: { saved: s.nm ? 'Новый файл' : s.copyOnly ? 'Правка копии' : 'Сохранено', dirty: 'Есть изменения', saving: 'Сохраняю', error: 'Не сохранено' }[s.st],
+      done: () => (s.st === 'saved' ? this.quit() : this.setState({ ov: s.copyOnly || s.nm ? 'copy' : 'save', kb: false })), undo: () => this.undo(), redo: () => this.redo(),
+      noUndo: !this.hist.length && !s.hu, noRedo: !this.fut.length, openMenu: open({ ov: 'menu' }), startEdit: () => this.enter(), openSheet: open({ sheetId: this.FID, sm: 'main', out: '' }),
+      kb: (s.mode === 'edit' && s.kb && !s.panel) || !!(s.okb && s.ov === 'copy'), keys: this.kbRows(), kbStyle: s.okb ? 'z-index:32' : '', kbHide: open({ kb: false, okb: false }), bt: (s.mode === 'edit' && up ? 308 : 20) + 'px',
+      toast: s.toast ? { t: s.toast.t, u: !!s.toast.u, b: 'Отменить', go: () => this.undo(), y: (s.mode === 'edit' ? (up ? 308 : 20) + (this.TH || 66) : 150) + 'px' } : null,
+      menu: s.ov === 'menu' ? this.menu().map(([i, t, go]) => ({ i, t, go })) : null, ov: this.ovs(s.ov), ovClose: open({ ov: '', okb: false }),
+      copyName: s.copyName || this.fname().replace(/(\.\w+)$/, s.nm ? '$1' : ' (копия)$1'), nameKb: () => s.okb || this.setState({ okb: true }), onCopyName: (e) => this.setState({ copyName: e.target.value }), copyDirs: ['Документы/Учёба', 'Документы', 'Загрузки'].map((t) => ({ t, on: s.copyDir === t, go: open({ copyDir: t }) })),
+      sheet: this.sheetVals()
+    };
+  }
+  enter() { this.setState({ mode: 'edit', toast: null }); }
+  menu() { const s = this.state; return [['#dup', 'Сохранить копию', () => this.setState({ ov: 'copy', kb: false })], ['#moon', s.night ? 'Светлый лист' : 'Тёмный лист', () => this.setState({ night: !s.night, ov: '' })], ['#file', 'Свойства файла', () => this.setState({ ov: '', kb: false, sheetId: this.FID, sm: 'main', out: '' })]]; }
+  tool(label, icon, tap, o) { return { label, icon: icon ? '#' + icon : '', g: '', gs: '', cap: '', cls: '', on: false, off: false, tap, ...o }; }
+  // координаты указателя в dp листа: холст может быть уменьшен
+  zoom(el) { return el.getBoundingClientRect().width / el.offsetWidth || 1; }
+  hitAt(x, y) { const r = this.sc.getRootNode(); const el = (r.elementFromPoint ? r : document).elementFromPoint(x, y); return el && el.closest ? el.closest('[data-k]') : null; }
+}
+// Текст с курсором, выделением и начертанием: Word, Markdown, надписи на слайдах
+class Rich extends Edit {
+  css(L) { const o = {}; L.forEach((m) => { o[m.k] = m.v; }); let s = ''; if (o.b) s += 'font-weight:700;'; if (o.i) s += 'font-style:italic;'; if (o.u || o.s) s += 'text-decoration:' + (o.u ? 'underline ' : '') + (o.s ? 'line-through' : '') + ';'; if (o.color) s += 'color:' + o.color + ';'; if (o.hl) s += 'background:' + o.hl + ';color:#1B1D20;'; if (o.font) s += 'font-family:' + o.font + ';'; if (o.size) s += 'font-size:' + o.size + 'px;line-height:1.35;'; if (o.link) s += 'color:#9A5200;text-decoration:underline;'; return s; }
+  hits() { const f = this.state.find; if (!f || !f.q.trim()) return []; const q = f.q.toLowerCase(), r = []; this.state.blocks.forEach((b, i) => { if (b.t == null) return; const l = b.t.toLowerCase(); let j = -1; while ((j = l.indexOf(q, j + 1)) >= 0) r.push({ b: i, a: j, e: j + q.length }); }); return r; }
+  segs(b, bi, H) {
+    const s = this.state, S = s.sel, on = s.mode === 'edit' && S && S.b === bi && !s.cell && !s.find, has = on && S.a < S.e, t = b.t, M = b.m || [], cut = new Set([0, t.length]), out = [];
+    M.forEach((m) => { cut.add(m.a); cut.add(m.e); }); if (on) { cut.add(S.a); cut.add(S.e); }
+    const hs = (H || []).map((h, n) => ({ ...h, n })).filter((h) => h.b === bi); hs.forEach((h) => { cut.add(h.a); cut.add(h.e); });
+    for (const w of t.matchAll(/\s+/g)) { cut.add(w.index); cut.add(w.index + w[0].length); }
+    const c = [...cut].filter((x) => x >= 0 && x <= t.length).sort((x, y) => x - y), car = { caret: true, w: false };
+    for (let i = 0; i < c.length - 1; i++) {
+      const a = c[i], e = c[i + 1]; if (on && !has && S.a === a) out.push(car);
+      const sl = has && a >= S.a && e <= S.e, h = hs.find((x) => a >= x.a && e <= x.e);
+      out.push({ w: true, caret: false, t: t.slice(a, e), k: bi + '-' + a + '-' + e, st: this.css(M.filter((m) => m.a <= a && m.e >= e)), c: (sl ? 'sl ' : '') + (sl && a === S.a ? 's0 ' : '') + (sl && e === S.e ? 's1 ' : '') + (h ? 'fh ' + (h.n === s.find.i ? 'cur' : '') : ''), tap: (ev) => { if (ev.stopPropagation) ev.stopPropagation(); this.tapAt(bi, a); }, down: (ev) => this.grab(ev, sl && a === S.a, sl && e === S.e) });
+    }
+    if (on && !has && S.a === t.length) out.push(car);
+    return out;
+  }
+  word(t, i) { let a = i, e = i; if (/\s/.test(t[i] || ' ') && i > 0 && /\S/.test(t[i - 1])) a = e = i - 1; while (a > 0 && /[\p{L}\p{N}-]/u.test(t[a - 1])) a--; while (e < t.length && /[\p{L}\p{N}-]/u.test(t[e])) e++; return [a, e]; }
+  tapAt(b, i) {
+    if (this.dragged) { this.dragged = false; return; }
+    const s = this.state; if (s.mode !== 'edit' || s.find) return;
+    const [a, e] = this.word(s.blocks[b].t, i), S = s.sel, same = S && S.b === b && S.a === S.e && S.a >= a && S.a <= e && !s.cell;
+    this.setState({ sel: same && a < e ? { b, a, e } : { b, a: Math.max(e, i), e: Math.max(e, i) }, cell: null, kb: s.panel ? s.kb : true, ov: s.ov === 'hint' ? '' : s.ov });
+  }
+  endAt(b) { return () => { const s = this.state; if (s.mode !== 'edit' || s.find || this.dragged) return; const n = s.blocks[b].t.length; this.setState({ sel: { b, a: n, e: n }, cell: null, kb: s.panel ? s.kb : true }); }; }
+  grab(ev, first, last) { if (!first && !last) return; const r = ev.currentTarget.getBoundingClientRect(), z = this.zoom(this.sc), left = first && (!last || ev.clientX < r.left + r.width / 2); if (ev.clientY < r.bottom - 2 * z) return; this.drag = left ? 'a' : 'e'; ev.preventDefault(); }
+  onMove(ev) {
+    if (!this.drag) return; const z = this.zoom(this.sc), el = this.hitAt(ev.clientX, ev.clientY - 26 * z); if (!el) return;
+    const [b, a, e] = el.dataset.k.split('-').map(Number), S = this.state.sel; if (b !== S.b) return; this.dragged = true;
+    const r = el.getBoundingClientRect(), p = Math.max(a, Math.min(e, a + Math.round((e - a) * (ev.clientX - r.left) / r.width))), n = { ...S, [this.drag]: p };
+    if (n.a < n.e && (n.a !== S.a || n.e !== S.e)) this.setState({ sel: n, lp: this.drag });
+  }
+  onUp() { if (this.drag) { this.drag = null; this.setState({ lp: null }); this.later(() => { this.dragged = false; }, 50); } }
+  splice(b, a, e, str) {
+    const d = str.length - (e - a), m = (b.m || []).map((x) => { let p = x.a, q = x.e; if (a === e) { if (p >= a) p += d; if (q > a || (q === a && x.a < a)) q += d; } else { p = p <= a ? p : p >= e ? p + d : a; q = q >= e ? q + d : q > a ? a : q; } return { ...x, a: p, e: q }; }).filter((x) => x.a < x.e);
+    return { ...b, t: b.t.slice(0, a) + str + b.t.slice(e), m };
+  }
+  setB(i, nb, extra) { const B = this.state.blocks.slice(); B.splice(i, 1, ...[].concat(nb)); this.commit({ blocks: B, ...extra }); }
+  type(k) {
+    const s = this.state, S = s.sel; if (!S) return; const b = s.blocks[S.b], at = (b2, p) => ({ sel: { b: b2, a: p, e: p } });
+    if (k === '\b') {
+      if (S.a < S.e) return this.setB(S.b, this.splice(b, S.a, S.e, ''), at(S.b, S.a));
+      if (S.a > 0) return this.setB(S.b, this.splice(b, S.a - 1, S.a, ''), at(S.b, S.a - 1));
+      if (b.li) return this.setB(S.b, { ...b, li: '' });
+      const p = s.blocks[S.b - 1]; if (!p || p.t == null || p.k === 'fig') return; const B = s.blocks.slice(); B.splice(S.b - 1, 2, { ...p, t: p.t + b.t, m: [...(p.m || []), ...(b.m || []).map((m) => ({ ...m, a: m.a + p.t.length, e: m.e + p.t.length }))] }); return this.commit({ blocks: B, ...at(S.b - 1, p.t.length) });
+    }
+    if (k === '\n') { const l = this.splice(b, S.a, b.t.length, ''), r = this.splice(b, 0, S.e, ''); return this.setB(S.b, [l, { ...r, k: b.k === 'p' || b.k === 'ln' ? b.k : 'p' }], at(S.b + 1, 0)); }
+    this.setB(S.b, this.splice(b, S.a, S.e, k), at(S.b, S.a + k.length));
+  }
+  range() { const S = this.state.sel; if (!S) return null; if (S.a < S.e) return S; const [a, e] = this.word(this.state.blocks[S.b].t, S.a); return a < e ? { b: S.b, a, e } : null; }
+  attr(k) { const r = this.range(); if (!r) return undefined; const m = (this.state.blocks[r.b].m || []).filter((x) => x.k === k && x.a <= r.a && x.e >= r.e).pop(); return m && m.v; }
+  mark(k, v) { const r = this.range(); if (!r) return; const b = this.state.blocks[r.b], cur = this.attr(k), m = []; (b.m || []).forEach((x) => { if (x.k !== k || x.e <= r.a || x.a >= r.e) { m.push(x); return; } if (x.a < r.a) m.push({ ...x, e: r.a }); if (x.e > r.e) m.push({ ...x, a: r.e }); }); if (cur !== v && v) m.push({ a: r.a, e: r.e, k, v }); this.setB(r.b, { ...b, m }); }
+  prop(o) { const S = this.state.sel; if (S) this.setB(S.b, { ...this.state.blocks[S.b], ...o }); }
+  clip(k) { const s = this.state, S = s.sel, b = s.blocks[S.b]; if (k === 'copy' || k === 'cut') this.buf = b.t.slice(S.a, S.e); if (k === 'cut') this.type('\b'); else if (k === 'paste') this.type(this.buf || 'остатков'); else if (k === 'all') this.setState({ sel: { b: S.b, a: 0, e: b.t.length } }); else { this.setState({ sel: { ...S, a: S.e } }); this.say('Скопировано'); } }
+  top(el) { let y = 0; while (el && el !== this.sc) { y += el.offsetTop; el = el.offsetParent; } return y; }
+  after(ps) {
+    const s = this.state; if (!this.sc || (ps.sel === s.sel && ps.kb === s.kb && ps.panel === s.panel && ps.cell === s.cell && ps.find === s.find && ps.mode === s.mode && ps.blocks)) return;
+    if (s.mode !== 'edit') return;
+    const el = this.sc.querySelector('.cur') || this.sc.querySelector('.con') || this.sc.querySelector('.s0') || this.sc.querySelector('.caret'); if (!el) { if (s.my != null) this.setState({ my: null }); return; }
+    const y = this.top(el), h = el.offsetHeight || 20, lo = 172, hi = (s.kb || s.panel ? 915 - 308 - (this.TH || 66) - (s.find ? 60 : 0) : 760) - 34, v = y - this.sc.scrollTop;
+    if (!this.drag && (v < lo || v + h > hi)) this.sc.scrollTop = Math.max(0, y - Math.round((lo + hi) / 2) + 20);
+    const my = el.classList.contains('s0') ? y - 62 : null; if (my !== s.my) this.setState({ my });
+  }
+  ctxVals() { const s = this.state; if (s.mode !== 'edit' || s.my == null || !s.sel || s.sel.a === s.sel.e || s.lp || s.ov) return null; const b = [['Вырезать', 'cut'], ['Копировать', 'copy'], ['Вставить', 'paste'], ['Всё', 'all']]; return { y: s.my + 'px', b: b.map(([t, k]) => ({ t, go: (e) => { if (e.stopPropagation) e.stopPropagation(); this.clip(k); } })) }; }
+  loupe() { const s = this.state; if (!s.lp || !s.sel) return null; const t = s.blocks[s.sel.b].t, p = s.sel[s.lp], el = this.sc && this.sc.querySelector(s.lp === 'a' ? '.s0' : '.s1'); let x = 206, y = s.my == null ? 200 : s.my - 4; if (el) { let q = el; x = s.lp === 'a' ? 0 : el.offsetWidth; while (q && q !== this.sc) { x += q.offsetLeft; q = q.offsetParent; } y = this.top(el) - 66; } return { x: Math.max(96, Math.min(316, x)) + 'px', y: y + 'px', l: s.lp === 'e' ? '' : t.slice(Math.max(0, p - 6), p), l2: s.lp === 'e' ? t.slice(Math.max(s.sel.a, p - 6), p) : '', r2: s.lp === 'a' ? t.slice(p, p + 6) : '', r: s.lp === 'e' ? t.slice(p, p + 6) : '' }; }
+}
+class Component extends Rich {
+  constructor(p) { super(p); this.DOC = ['blocks', 'sel']; this.FID = 9; this.state.blocks = (this.state.pre === 'new' ? ['# '] : LINES).map((t) => ({ k: 'ln', t })); }
+  key(k) { const s = this.state, S = s.sel, b = S && s.blocks[S.b]; if (k === '\n' && b) { const m = /^(\s*(?:- \[[ x]\] |- |> ))(.*)$/.exec(b.t); if (m) { if (!m[2]) { this.setB(S.b, { ...b, t: '' }, { sel: { b: S.b, a: 0, e: 0 } }); return; } const p = m[1].replace('[x]', '[ ]'); this.setB(S.b, [this.splice(b, S.a, b.t.length, ''), { k: 'ln', t: p + b.t.slice(S.e) }], { sel: { b: S.b + 1, a: p.length, e: p.length } }); return; } } this.type(k); }
+  sym(o) { const s = this.state, S = s.sel, b = s.blocks[S.b]; if (o.pre) { const m = /^(#{1,3} |- \[[ x]\] |- |> |\d+\. )/.exec(b.t), old = m ? m[0] : '', nw = old === o.pre ? (o.pre === '# ' ? '## ' : '') : o.pre, d = nw.length - old.length; this.setB(S.b, { ...b, t: nw + b.t.slice(old.length) }, { sel: { b: S.b, a: Math.max(nw.length, S.a + d), e: Math.max(nw.length, S.e + d) } }); return; } const t = b.t.slice(S.a, S.e); this.setB(S.b, this.splice(b, S.a, S.e, o.l + t + o.r), { sel: { b: S.b, a: S.a + o.l.length, e: S.e + o.l.length } }); }
+  renderVals() {
+    const s = this.state, edit = s.mode === 'edit', src = edit && s.tab === 's'; this.TH = 66; const F = 'color:#9A5200;';
+    const lines = s.blocks.map((b, i) => { const m = /^(#{1,3} |- \[[ x]\] |- |> |\d+\. )/.exec(b.t), h = m && m[0][0] === '#', M = m ? [{ a: 0, e: m[0].length, k: 'color', v: s.night ? '#FFB85C' : '#9A5200' }] : []; for (const q of b.t.matchAll(/\*\*[^*]+\*\*/g)) M.push({ a: q.index, e: q.index + q[0].length, k: 'b', v: 1 }); return { st: h ? 'font-weight:700;font-size:' + (m[0].length === 2 ? 22 : 18) + 'px;line-height:32px' : '', end: this.endAt(i), segs: this.segs({ t: b.t, m: M }, i) }; });
+    const run = (t) => t.split(/(\*\*[^*]+\*\*|_[^_]+_)/).filter(Boolean).map((x) => (x.startsWith('**') && x.length > 4 ? { t: x.slice(2, -2), st: 'font-weight:700' } : x[0] === '_' && x.length > 2 ? { t: x.slice(1, -1), st: 'font-style:italic' } : { t: x, st: '' }));
+    const out = s.blocks.map((b, i) => { const c = /^- \[([ x])\] (.*)$/.exec(b.t); if (c) { const v = c[1] === 'x'; return { box: true, p: false, v, t: c[2].replace(/\*\*/g, ''), st: v ? 'text-decoration:line-through;color:var(--ink2)' : '', bs: v ? 'background:#E88A12;color:#2B1900' : 'border:2px solid var(--ink2)', tap: () => { const B = s.blocks.slice(); B[i] = { ...b, t: b.t.replace(/\[[ x]\]/, v ? '[ ]' : '[x]') }; this.commit({ blocks: B }); } }; } const h = /^(#{1,3}) (.*)$/.exec(b.t), l = /^(\d+\.|-|>) (.*)$/.exec(b.t); return { box: false, p: true, mk: l ? (l[1] === '-' ? '•' : l[1]) : '', r: run(h ? h[2] : l ? l[2] : b.t), st: h ? 'font-weight:700;' + (h[1].length === 1 ? 'font-size:26px;line-height:34px;margin-bottom:6px' : 'font-size:19px;line-height:28px;margin:10px 0 4px') : (l ? 'padding-left:26px;' : '') + 'min-height:' + (b.t ? 34 : 8) + 'px;line-height:34px' }; });
+    const T = (l, g, o, gs) => this.tool(l, '', () => this.sym(o), { g, gs: gs || '' }), com = this.common('MD · 3 КБ');
+    return { ...com, scRef: (e) => { if (e) this.sc = e; }, move: (e) => this.onMove(e), up: () => this.onUp(), src, view: !src, noKb: !com.kb, lines, out, ctx: src ? this.ctxVals() : null, setS: () => this.setState({ tab: 's' }), setV: () => this.setState({ tab: 'v', kb: false }), kbShow: () => this.setState({ tab: 's', kb: true }),
+      tools: [T('Заголовок', '#', { pre: '# ' }), T('Жирный', 'Ж', { l: '**', r: '**' }, 'font-weight:800'), T('Курсив', 'К', { l: '_', r: '_' }, 'font-style:italic;font-family:Georgia,serif'), T('Список', '-', { pre: '- ' }), T('Задача', '[ ]', { pre: '- [ ] ' }, 'font-size:16px'), T('Цитата', '>', { pre: '> ' }), this.tool('Ссылка', 'link', () => this.sym({ l: '[', r: '](https://)' })), this.tool('Просмотр', 'eye', () => this.setState({ tab: 'v', kb: false }))] };
+  }
+}
+</script>
+</body>
+</html>

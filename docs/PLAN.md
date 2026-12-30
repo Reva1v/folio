@@ -56,3 +56,10 @@ name closes a stage.
 - Not seen yet: resume position, damaged file, `.xlsx` with a password, old `.doc`, opening from a messenger, rename,
   trash, print, accent colours other than amber, a real phone. The laptop with the emulator lost power.
 - Stage 7 is merged and wired in (button «Точный», engine choice in settings); it builds, but was never seen running inside the app. Cleanup of the laptop: `specs/002-exact-view/status.md`.
+- Seen on the owner's phone (S23+, Android 17, arm64): the app starts in 0.2-0.3 s, a Word file opens well. Tapping
+  «Точный» crashed the app: `PagePanel` ran `coerceIn(1, 0)` while sliding out. Fixed in code, not built or run yet.
+  The phone has the build without the exact view (`Folio.apk`). `Folio-точный-вид.apk` on the desktop has the crash.
+- Next: build, install over USB, check «Точный» on arm64. The library fills with photos and screenshots
+  (JPG, PNG): leave images out of it, they have their own apps.
+- The owner's editing design is ready: pages «Правка: …» of the same artifact; the main screens are saved in
+  `docs/design/editing/` (`canvas.json` lists all of them). Stage 10 starts with the engine choice and a spec.

@@ -1,0 +1,1672 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Components.dc.html": {
+   "h": 2560,
+   "is_interactive": true,
+   "page": "system",
+   "title": "Компоненты",
+   "w": 1320,
+   "x": 1400,
+   "y": 0
+  },
+  "Excel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Excel",
+   "w": 412,
+   "x": 0,
+   "y": 2590
+  },
+  "Favorites.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Избранное",
+   "w": 412,
+   "x": 1968,
+   "y": 0
+  },
+  "FileSheet.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Шторка файла",
+   "w": 412,
+   "x": 984,
+   "y": 1295
+  },
+  "Folders.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Папки",
+   "w": 412,
+   "x": 1476,
+   "y": 0
+  },
+  "LibraryList.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Библиотека, список",
+   "w": 412,
+   "x": 492,
+   "y": 0
+  },
+  "LibrarySort.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Карточки S, сортировка",
+   "w": 412,
+   "x": 984,
+   "y": 0
+  },
+  "LightLibrary.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "light",
+   "radius": 36,
+   "title": "Библиотека",
+   "w": 412,
+   "x": 0,
+   "y": 0
+  },
+  "LightSheet.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "light",
+   "radius": 36,
+   "title": "Шторка файла",
+   "w": 412,
+   "x": 984,
+   "y": 0
+  },
+  "LightViewer.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "light",
+   "radius": 36,
+   "title": "PDF",
+   "w": 412,
+   "x": 492,
+   "y": 0
+  },
+  "Logo1.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "1. Буква из листа",
+   "w": 440,
+   "x": 0,
+   "y": 0
+  },
+  "Logo2.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "2. Стопка стекла",
+   "w": 440,
+   "x": 520,
+   "y": 0
+  },
+  "Logo3.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "3. Закладка",
+   "w": 440,
+   "x": 1040,
+   "y": 0
+  },
+  "Logo4.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "4. Разворот",
+   "w": 440,
+   "x": 1560,
+   "y": 0
+  },
+  "Logo5.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "5. Ночное чтение",
+   "w": 440,
+   "x": 0,
+   "y": 680
+  },
+  "Logo6.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "6. Веер форматов",
+   "w": 440,
+   "x": 520,
+   "y": 680
+  },
+  "Logo7.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "7. Листик",
+   "w": 440,
+   "x": 1040,
+   "y": 680
+  },
+  "Logo8.dc.html": {
+   "h": 560,
+   "page": "logos",
+   "radius": 32,
+   "title": "8. Строки",
+   "w": 440,
+   "x": 1560,
+   "y": 680
+  },
+  "Main.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Библиотека, сетка",
+   "w": 412,
+   "x": 0,
+   "y": 0
+  },
+  "Motion.dc.html": {
+   "h": 1690,
+   "is_interactive": true,
+   "page": "system",
+   "title": "Движение",
+   "w": 1320,
+   "x": 2800,
+   "y": 0
+  },
+  "Onboarding.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Первый запуск",
+   "w": 412,
+   "x": 2471,
+   "y": 2590
+  },
+  "Search.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Поиск, недавние",
+   "w": 412,
+   "x": 2460,
+   "y": 0
+  },
+  "SearchNone.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Поиск, пусто",
+   "w": 412,
+   "x": 3444,
+   "y": 0
+  },
+  "SearchResults.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Поиск, результаты",
+   "w": 412,
+   "x": 2952,
+   "y": 0
+  },
+  "Settings.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Настройки",
+   "w": 412,
+   "x": 1979,
+   "y": 2590
+  },
+  "SlideShow.dc.html": {
+   "h": 412,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Показ слайдов",
+   "w": 915,
+   "x": 984,
+   "y": 2590
+  },
+  "Slides.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Презентация",
+   "w": 412,
+   "x": 492,
+   "y": 2590
+  },
+  "StBroken.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Повреждённый файл",
+   "w": 412,
+   "x": 2952,
+   "y": 0
+  },
+  "StEmpty.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Пустая библиотека",
+   "w": 412,
+   "x": 1476,
+   "y": 0
+  },
+  "StLoading.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Загрузка библиотеки",
+   "w": 412,
+   "x": 0,
+   "y": 0
+  },
+  "StNoAccess.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Нет доступа к файлам",
+   "w": 412,
+   "x": 1968,
+   "y": 0
+  },
+  "StOpening.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Открытие большого файла",
+   "w": 412,
+   "x": 492,
+   "y": 0
+  },
+  "StPassword.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Файл с паролем",
+   "w": 412,
+   "x": 2460,
+   "y": 0
+  },
+  "StPrecise.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Подготовка точного вида",
+   "w": 412,
+   "x": 984,
+   "y": 0
+  },
+  "StPure.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Чистый документ",
+   "w": 412,
+   "x": 3936,
+   "y": 0
+  },
+  "StUnsupported.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "states",
+   "radius": 36,
+   "title": "Неподдерживаемый формат",
+   "w": 412,
+   "x": 3444,
+   "y": 0
+  },
+  "Tokens.dc.html": {
+   "h": 2540,
+   "page": "system",
+   "title": "Токены",
+   "w": 1320,
+   "x": 0,
+   "y": 0
+  },
+  "Viewer.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "PDF",
+   "w": 412,
+   "x": 0,
+   "y": 1295
+  },
+  "ViewerClean.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "PDF, панели скрыты",
+   "w": 412,
+   "x": 1476,
+   "y": 1295
+  },
+  "ViewerNight.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "PDF, ночной режим",
+   "w": 412,
+   "x": 2952,
+   "y": 1295
+  },
+  "ViewerSearch.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Поиск внутри, 3 из 17",
+   "w": 412,
+   "x": 492,
+   "y": 1295
+  },
+  "ViewerThumbs.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "PDF, миниатюры",
+   "w": 412,
+   "x": 1968,
+   "y": 1295
+  },
+  "ViewerToc.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "PDF, оглавление",
+   "w": 412,
+   "x": 2460,
+   "y": 1295
+  },
+  "Word.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "app",
+   "radius": 36,
+   "title": "Word",
+   "w": 412,
+   "x": 3444,
+   "y": 1295
+  },
+  "LibPlus.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Кнопка нового файла",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "LibNew.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Выбор типа файла",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "WordNew.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Новый документ",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "XlNew.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Новая таблица",
+   "w": 412,
+   "x": 1476,
+   "y": 0,
+   "radius": 36
+  },
+  "SlNew.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Новая презентация",
+   "w": 412,
+   "x": 1968,
+   "y": 0,
+   "radius": 36
+  },
+  "MdNew.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Новая заметка",
+   "w": 412,
+   "x": 2460,
+   "y": 0,
+   "radius": 36
+  },
+  "EwSave.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Сохранить изменения?",
+   "w": 412,
+   "x": 0,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwCopy.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Файл из мессенджера: только копия",
+   "w": 412,
+   "x": 492,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwCopyKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Имя копии, клавиатура",
+   "w": 412,
+   "x": 984,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwDis.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Выход без сохранения",
+   "w": 412,
+   "x": 1476,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwSaving.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Идёт сохранение",
+   "w": 412,
+   "x": 1968,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwSaved.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Сохранено, снова просмотр",
+   "w": 412,
+   "x": 2460,
+   "y": 1295,
+   "radius": 36
+  },
+  "EwRo.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Файл только для чтения",
+   "w": 412,
+   "x": 0,
+   "y": 2590,
+   "radius": 36
+  },
+  "EwCx.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Сложные элементы",
+   "w": 412,
+   "x": 492,
+   "y": 2590,
+   "radius": 36
+  },
+  "EwErr.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Ошибка сохранения",
+   "w": 412,
+   "x": 984,
+   "y": 2590,
+   "radius": 36
+  },
+  "EwNs.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Не хватает места",
+   "w": 412,
+   "x": 1476,
+   "y": 2590,
+   "radius": 36
+  },
+  "EwCf.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Файл изменён в другом приложении",
+   "w": 412,
+   "x": 1968,
+   "y": 2590,
+   "radius": 36
+  },
+  "LibRec.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "egen",
+   "title": "Восстановление после сбоя",
+   "w": 412,
+   "x": 2460,
+   "y": 2590,
+   "radius": 36
+  },
+  "WordEdit.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Набор текста",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "WordEditNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Правка без клавиатуры",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "WordSel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Выделение и меню",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "WordDrag.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Маркер тянут, лупа над строкой",
+   "w": 412,
+   "x": 1476,
+   "y": 0,
+   "radius": 36
+  },
+  "WordFmt.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Формат: текст",
+   "w": 412,
+   "x": 1968,
+   "y": 0,
+   "radius": 36
+  },
+  "WordPara.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Формат: абзац и список",
+   "w": 412,
+   "x": 2460,
+   "y": 0,
+   "radius": 36
+  },
+  "WordIns.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Вставка",
+   "w": 412,
+   "x": 0,
+   "y": 1295,
+   "radius": 36
+  },
+  "WordTblKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Таблица, набор в ячейке",
+   "w": 412,
+   "x": 492,
+   "y": 1295,
+   "radius": 36
+  },
+  "WordTbl.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Таблица без клавиатуры",
+   "w": 412,
+   "x": 984,
+   "y": 1295,
+   "radius": 36
+  },
+  "WordFind.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Найти и заменить",
+   "w": 412,
+   "x": 1476,
+   "y": 1295,
+   "radius": 36
+  },
+  "WordFindNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Замена без клавиатуры",
+   "w": 412,
+   "x": 1968,
+   "y": 1295,
+   "radius": 36
+  },
+  "WordLight.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Светлая тема, клавиатура",
+   "w": 412,
+   "x": 0,
+   "y": 2590,
+   "radius": 36
+  },
+  "WordLightNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Светлая тема, выделение",
+   "w": 412,
+   "x": 492,
+   "y": 2590,
+   "radius": 36
+  },
+  "WordNight.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Ночной лист, клавиатура",
+   "w": 412,
+   "x": 984,
+   "y": 2590,
+   "radius": 36
+  },
+  "WordNightNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "eword",
+   "title": "Ночной лист, выделение",
+   "w": 412,
+   "x": 1476,
+   "y": 2590,
+   "radius": 36
+  },
+  "XlEdit.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Ячейка выбрана",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "XlNum.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Число, цифровая клавиатура",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "XlFormula.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Формула, подсветка диапазонов",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "XlText.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Текст, обычная клавиатура",
+   "w": 412,
+   "x": 1476,
+   "y": 0,
+   "radius": 36
+  },
+  "XlRange.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Диапазон, сумма и среднее",
+   "w": 412,
+   "x": 1968,
+   "y": 0,
+   "radius": 36
+  },
+  "XlFill.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Автозаполнение протягиванием",
+   "w": 412,
+   "x": 2460,
+   "y": 0,
+   "radius": 36
+  },
+  "XlFmt.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Формат ячейки",
+   "w": 412,
+   "x": 0,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlRow.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Меню строки",
+   "w": 412,
+   "x": 492,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlSort.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Сортировка и фильтр",
+   "w": 412,
+   "x": 984,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlSheet.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Меню листа",
+   "w": 412,
+   "x": 1476,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlRen.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Имя листа, клавиатура",
+   "w": 412,
+   "x": 1968,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlErr.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Ошибка в формуле",
+   "w": 412,
+   "x": 2460,
+   "y": 1295,
+   "radius": 36
+  },
+  "XlLight.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Светлая тема, диапазон",
+   "w": 412,
+   "x": 0,
+   "y": 2590,
+   "radius": 36
+  },
+  "XlLightKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Светлая тема, формула",
+   "w": 412,
+   "x": 492,
+   "y": 2590,
+   "radius": 36
+  },
+  "XlNight.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Ночной лист, диапазон",
+   "w": 412,
+   "x": 984,
+   "y": 2590,
+   "radius": 36
+  },
+  "XlNightKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Ночной лист, формула",
+   "w": 412,
+   "x": 1476,
+   "y": 2590,
+   "radius": 36
+  },
+  "XlLand.dc.html": {
+   "h": 412,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Альбомная, диапазон",
+   "w": 915,
+   "x": 0,
+   "y": 3885,
+   "radius": 36
+  },
+  "XlLandKb.dc.html": {
+   "h": 412,
+   "is_interactive": true,
+   "page": "exl",
+   "title": "Альбомная, клавиатура сбоку",
+   "w": 915,
+   "x": 995,
+   "y": 3885,
+   "radius": 36
+  },
+  "SlEdit.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Правка слайда",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "SlObj.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Объект и направляющие",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "SlText.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Текст на слайде, клавиатура",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "SlSel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Выделение на слайде",
+   "w": 412,
+   "x": 1476,
+   "y": 0,
+   "radius": 36
+  },
+  "SlView.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Вид объекта",
+   "w": 412,
+   "x": 1968,
+   "y": 0,
+   "radius": 36
+  },
+  "SlShape.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Вставка фигуры",
+   "w": 412,
+   "x": 2460,
+   "y": 0,
+   "radius": 36
+  },
+  "SlDrag.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Слайд перетаскивают",
+   "w": 412,
+   "x": 0,
+   "y": 1295,
+   "radius": 36
+  },
+  "SlMenu.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Меню слайда",
+   "w": 412,
+   "x": 492,
+   "y": 1295,
+   "radius": 36
+  },
+  "SlDel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Слайд удалён",
+   "w": 412,
+   "x": 984,
+   "y": 1295,
+   "radius": 36
+  },
+  "SlNote.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Заметка докладчика",
+   "w": 412,
+   "x": 1476,
+   "y": 1295,
+   "radius": 36
+  },
+  "SlLand.dc.html": {
+   "h": 412,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Альбомная, объект выбран",
+   "w": 915,
+   "x": 0,
+   "y": 2590,
+   "radius": 36
+  },
+  "SlLandKb.dc.html": {
+   "h": 412,
+   "is_interactive": true,
+   "page": "esl",
+   "title": "Альбомная, клавиатура",
+   "w": 915,
+   "x": 995,
+   "y": 2590,
+   "radius": 36
+  },
+  "PdfEdit.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Маркер по тексту",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "PdfPen.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Рисование",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "PdfText.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Текстовая вставка, клавиатура",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "PdfTextNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Текстовая вставка, рамка",
+   "w": 412,
+   "x": 1476,
+   "y": 0,
+   "radius": 36
+  },
+  "PdfNote.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Заметка, клавиатура",
+   "w": 412,
+   "x": 1968,
+   "y": 0,
+   "radius": 36
+  },
+  "PdfSign.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Выбор подписи",
+   "w": 412,
+   "x": 0,
+   "y": 1295,
+   "radius": 36
+  },
+  "PdfPad.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Новая подпись",
+   "w": 412,
+   "x": 492,
+   "y": 1295,
+   "radius": 36
+  },
+  "PdfPlace.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Подпись на странице",
+   "w": 412,
+   "x": 984,
+   "y": 1295,
+   "radius": 36
+  },
+  "PdfForm.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Поля формы, клавиатура",
+   "w": 412,
+   "x": 0,
+   "y": 2590,
+   "radius": 36
+  },
+  "PdfFormNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Форма без клавиатуры",
+   "w": 412,
+   "x": 492,
+   "y": 2590,
+   "radius": 36
+  },
+  "PdfPages.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Страницы",
+   "w": 412,
+   "x": 984,
+   "y": 2590,
+   "radius": 36
+  },
+  "PdfPagesSel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Выбранные страницы",
+   "w": 412,
+   "x": 1476,
+   "y": 2590,
+   "radius": 36
+  },
+  "PdfPagesDel.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "epdf",
+   "title": "Страница удалена",
+   "w": 412,
+   "x": 1968,
+   "y": 2590,
+   "radius": 36
+  },
+  "MdEdit.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "emd",
+   "title": "Текст, клавиатура",
+   "w": 412,
+   "x": 0,
+   "y": 0,
+   "radius": 36
+  },
+  "MdNoKb.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "emd",
+   "title": "Текст без клавиатуры",
+   "w": 412,
+   "x": 492,
+   "y": 0,
+   "radius": 36
+  },
+  "MdView.dc.html": {
+   "h": 915,
+   "is_interactive": true,
+   "page": "emd",
+   "title": "Просмотр",
+   "w": 412,
+   "x": 984,
+   "y": 0,
+   "radius": 36
+  },
+  "EditComp.dc.html": {
+   "h": 1980,
+   "is_interactive": true,
+   "page": "esys",
+   "title": "Новые компоненты",
+   "w": 1320,
+   "x": 0,
+   "y": 0
+  },
+  "EditMotion.dc.html": {
+   "h": 2160,
+   "is_interactive": true,
+   "page": "esys",
+   "title": "Токены и движение правки",
+   "w": 1320,
+   "x": 1400,
+   "y": 0
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-30T17:45:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "t0",
+  "t1",
+  "t2",
+  "t3",
+  "t4",
+  "tl",
+  "note-ag4qed",
+  "e0",
+  "e1",
+  "e2",
+  "e3",
+  "e4",
+  "e5",
+  "e6",
+  "e7",
+  "e8",
+  "e9",
+  "e10",
+  "e11",
+  "e12",
+  "e13",
+  "e14",
+  "e15",
+  "e16"
+ ],
+ "notes": {
+  "note-ag4qed": {
+   "bold": false,
+   "kind": "title1",
+   "size": 28,
+   "text": "Библиотека, сетка\nБиблиотека, список\nКарточки Ы, сортировка\nПапки\nИзбранное\nПоиск, недавние\nПоиск, результаты\nПоиск, пусто\nЗВА\nПоиск внутри, 3 из 17\nШторка файла\nЗВА, панели скрыты\nЗВА, миниатюры\nЗВА, оглавление\nЗВА, ночной режим\nЦщкв\nУчсуд\nПрезентация\nПоказ слайдов\nНастройки\nПервый запуск\nБиблиотека и файлы\nПросмотр ЗВА и Цщкв\nТаблицы, слайды, настройки",
+   "w": 240,
+   "x": 1309,
+   "y": 1025
+  },
+  "t0": {
+   "kind": "title1",
+   "maxW": 3856,
+   "page": "app",
+   "text": "Библиотека и файлы",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "t1": {
+   "kind": "title1",
+   "maxW": 3856,
+   "page": "app",
+   "text": "Просмотр PDF и Word",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "t2": {
+   "kind": "title1",
+   "maxW": 2883,
+   "page": "app",
+   "text": "Таблицы, слайды, настройки",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "t3": {
+   "kind": "title1",
+   "maxW": 4348,
+   "page": "states",
+   "text": "Состояния",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "t4": {
+   "kind": "title1",
+   "maxW": 1396,
+   "page": "light",
+   "text": "Светлая тема",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "tl": {
+   "kind": "title1",
+   "maxW": 2000,
+   "page": "logos",
+   "text": "Логотипы: 8 вариантов",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e0": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "egen",
+   "text": "Новый файл",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e1": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "egen",
+   "text": "Сохранение и выход",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "e2": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "egen",
+   "text": "Ограничения и ошибки",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "e3": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "eword",
+   "text": "Word: набор и выделение",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e4": {
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "eword",
+   "text": "Word: вставка, таблица, поиск",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "e5": {
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "eword",
+   "text": "Word: светлая тема и ночной лист",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "e6": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "exl",
+   "text": "Excel: ячейка и формула",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e7": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "exl",
+   "text": "Excel: формат, строки, листы, ошибки",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "e8": {
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "exl",
+   "text": "Excel: светлая тема и ночной лист",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "e9": {
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "exl",
+   "text": "Excel: альбомная ориентация",
+   "w": 240,
+   "x": 0,
+   "y": 3645
+  },
+  "e10": {
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "esl",
+   "text": "Слайды: объекты и текст",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e11": {
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "esl",
+   "text": "Слайды: лента, порядок, заметки",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "e12": {
+   "kind": "title1",
+   "maxW": 1910,
+   "page": "esl",
+   "text": "Слайды: альбомная ориентация",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "e13": {
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "epdf",
+   "text": "PDF: пометки",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  },
+  "e14": {
+   "kind": "title1",
+   "maxW": 1396,
+   "page": "epdf",
+   "text": "PDF: подпись",
+   "w": 240,
+   "x": 0,
+   "y": 1055
+  },
+  "e15": {
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "epdf",
+   "text": "PDF: форма и страницы",
+   "w": 240,
+   "x": 0,
+   "y": 2350
+  },
+  "e16": {
+   "kind": "title1",
+   "maxW": 1396,
+   "page": "emd",
+   "text": "Markdown и текст",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "LibraryList.dc.html",
+  "LibrarySort.dc.html",
+  "Folders.dc.html",
+  "Favorites.dc.html",
+  "Search.dc.html",
+  "SearchResults.dc.html",
+  "SearchNone.dc.html",
+  "Viewer.dc.html",
+  "ViewerSearch.dc.html",
+  "FileSheet.dc.html",
+  "ViewerClean.dc.html",
+  "ViewerThumbs.dc.html",
+  "ViewerToc.dc.html",
+  "ViewerNight.dc.html",
+  "Word.dc.html",
+  "Excel.dc.html",
+  "Slides.dc.html",
+  "SlideShow.dc.html",
+  "Settings.dc.html",
+  "Onboarding.dc.html",
+  "StLoading.dc.html",
+  "StOpening.dc.html",
+  "StPrecise.dc.html",
+  "StEmpty.dc.html",
+  "StNoAccess.dc.html",
+  "StPassword.dc.html",
+  "StBroken.dc.html",
+  "StUnsupported.dc.html",
+  "StPure.dc.html",
+  "LightLibrary.dc.html",
+  "LightViewer.dc.html",
+  "LightSheet.dc.html",
+  "Tokens.dc.html",
+  "Components.dc.html",
+  "Motion.dc.html",
+  "Logo1.dc.html",
+  "Logo2.dc.html",
+  "Logo3.dc.html",
+  "Logo4.dc.html",
+  "Logo5.dc.html",
+  "Logo6.dc.html",
+  "Logo7.dc.html",
+  "Logo8.dc.html",
+  "LibPlus.dc.html",
+  "LibNew.dc.html",
+  "WordNew.dc.html",
+  "XlNew.dc.html",
+  "SlNew.dc.html",
+  "MdNew.dc.html",
+  "EwSave.dc.html",
+  "EwCopy.dc.html",
+  "EwCopyKb.dc.html",
+  "EwDis.dc.html",
+  "EwSaving.dc.html",
+  "EwSaved.dc.html",
+  "EwRo.dc.html",
+  "EwCx.dc.html",
+  "EwErr.dc.html",
+  "EwNs.dc.html",
+  "EwCf.dc.html",
+  "LibRec.dc.html",
+  "WordEdit.dc.html",
+  "WordEditNoKb.dc.html",
+  "WordSel.dc.html",
+  "WordDrag.dc.html",
+  "WordFmt.dc.html",
+  "WordPara.dc.html",
+  "WordIns.dc.html",
+  "WordTblKb.dc.html",
+  "WordTbl.dc.html",
+  "WordFind.dc.html",
+  "WordFindNoKb.dc.html",
+  "WordLight.dc.html",
+  "WordLightNoKb.dc.html",
+  "WordNight.dc.html",
+  "WordNightNoKb.dc.html",
+  "XlEdit.dc.html",
+  "XlNum.dc.html",
+  "XlFormula.dc.html",
+  "XlText.dc.html",
+  "XlRange.dc.html",
+  "XlFill.dc.html",
+  "XlFmt.dc.html",
+  "XlRow.dc.html",
+  "XlSort.dc.html",
+  "XlSheet.dc.html",
+  "XlRen.dc.html",
+  "XlErr.dc.html",
+  "XlLight.dc.html",
+  "XlLightKb.dc.html",
+  "XlNight.dc.html",
+  "XlNightKb.dc.html",
+  "XlLand.dc.html",
+  "XlLandKb.dc.html",
+  "SlEdit.dc.html",
+  "SlObj.dc.html",
+  "SlText.dc.html",
+  "SlSel.dc.html",
+  "SlView.dc.html",
+  "SlShape.dc.html",
+  "SlDrag.dc.html",
+  "SlMenu.dc.html",
+  "SlDel.dc.html",
+  "SlNote.dc.html",
+  "SlLand.dc.html",
+  "SlLandKb.dc.html",
+  "PdfEdit.dc.html",
+  "PdfPen.dc.html",
+  "PdfText.dc.html",
+  "PdfTextNoKb.dc.html",
+  "PdfNote.dc.html",
+  "PdfSign.dc.html",
+  "PdfPad.dc.html",
+  "PdfPlace.dc.html",
+  "PdfForm.dc.html",
+  "PdfFormNoKb.dc.html",
+  "PdfPages.dc.html",
+  "PdfPagesSel.dc.html",
+  "PdfPagesDel.dc.html",
+  "MdEdit.dc.html",
+  "MdNoKb.dc.html",
+  "MdView.dc.html",
+  "EditComp.dc.html",
+  "EditMotion.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "app",
+   "name": "Экраны"
+  },
+  {
+   "id": "egen",
+   "name": "Правка: общее"
+  },
+  {
+   "id": "eword",
+   "name": "Правка: Word"
+  },
+  {
+   "id": "exl",
+   "name": "Правка: Excel"
+  },
+  {
+   "id": "esl",
+   "name": "Правка: слайды"
+  },
+  {
+   "id": "epdf",
+   "name": "Правка: PDF"
+  },
+  {
+   "id": "emd",
+   "name": "Правка: Markdown"
+  },
+  {
+   "id": "esys",
+   "name": "Правка: компоненты"
+  },
+  {
+   "id": "states",
+   "name": "Состояния"
+  },
+  {
+   "id": "light",
+   "name": "Светлая тема"
+  },
+  {
+   "id": "system",
+   "name": "Токены и компоненты"
+  },
+  {
+   "id": "logos",
+   "name": "Логотипы"
+  }
+ ],
+ "title": "Folio: просмотрщик файлов для Android"
+}

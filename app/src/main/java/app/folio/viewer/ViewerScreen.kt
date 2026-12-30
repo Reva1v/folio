@@ -222,7 +222,7 @@ private fun PagePanel(file: OpenedFile, state: ViewerState, night: Boolean, draw
             Drawer.NONE -> Unit
         }
         var dragged by remember { mutableStateOf<Int?>(null) }
-        val page = dragged ?: state.page.coerceIn(1, state.pages)
+        val page = dragged ?: state.page.coerceIn(1, state.pages.coerceAtLeast(1))
         Row(Modifier.padding(horizontal = 12.dp).height(48.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Text(stringResource(R.string.page_of, page, state.pages), color = Folio.text, style = Type.body)
             PageSlider(page, state.pages, Modifier.weight(1f), { dragged = it }) {
