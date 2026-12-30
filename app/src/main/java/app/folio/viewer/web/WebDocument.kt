@@ -12,6 +12,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import android.view.ViewGroup
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
@@ -28,7 +29,13 @@ class BarRoom(val top: Int, val foot: Int, /** How much of the top bar is out of
 
 @Composable
 fun WebDocument(file: OpenedFile, state: ViewerState, night: Boolean, room: BarRoom, modifier: Modifier = Modifier) = AndroidView(
-    factory = { context -> DocumentWebView(context, file, state).apply { open(night, room) } },
+    factory = { context ->
+        DocumentWebView(context, file, state).apply {
+            // Without a definite size the page is told that 100vh is 0
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            open(night, room)
+        }
+    },
     modifier = modifier,
     update = { it.keepClear(room) },
     onRelease = { it.release() },

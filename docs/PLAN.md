@@ -71,3 +71,6 @@ name closes a stage.
   2. Pinch out on a long PDF opens a grid of all pages (3 columns, `state.pagePicture` with an LruCache) with a slider for
      fast scrolling; a tap goes to the page. Set `minZoom` near half of the fit zoom and go back to fit after the pinch.
   Test file: `Folio-тест-300-страниц.pdf` on the desktop and in the phone's Download folder.
+  3. The card «Открываю презентацию…» was cut to its padding (`100vh` is 0 in the WebView): fixed in code, not built.
+     Better still, as in the design (`StOpening`): one loader of our own, kept until the document is really shown;
+     now `state.loading` ends in `onPageFinished`, before the slides are drawn.

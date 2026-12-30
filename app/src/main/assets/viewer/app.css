@@ -110,10 +110,11 @@ body { background: var(--vw-ground); }
   max-width: calc(420px * var(--vw-zoom));
   /* A guard rather than a layout. Centring cuts a card taller than the screen off at
      both ends at once, and a fixed box is not something the page can be scrolled to. */
-  max-height: 100vh;
+  /* Of the fixed box, not 100vh: a WebView whose layout wraps its content reports that as 0. */
+  max-height: 100%;
   overflow-y: auto;
-  padding: calc(14px * var(--vw-zoom)) calc(18px * var(--vw-zoom));
-  border-radius: calc(10px * var(--vw-zoom));
+  padding: calc(20px * var(--vw-zoom)) calc(20px * var(--vw-zoom));
+  border-radius: calc(20px * var(--vw-zoom));
   background: var(--vw-card);
   color: var(--vw-ink);
   font-size: calc(15px * var(--vw-zoom));
