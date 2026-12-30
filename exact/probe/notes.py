@@ -21,7 +21,13 @@ def notes(part,text=None):
     r=None
     if text is None: r=d.getTextSelection('text/plain;charset=utf-8',None)
     elif text: d.paste('text/plain;charset=utf-8',text.encode(),len(text.encode()))
-    else: key(1286)
+    else:
+        # Clearing alone makes no step of undo: a space is written over the text first, and deleted in a second editing.
+        d.paste('text/plain;charset=utf-8',b' ',1); key(1281); key(1281)
+        for _ in range(6):
+            key(1282)
+            if kind() not in (None,28): break
+        key(1280); d.uno('SelectAll'); key(1286)
     key(1281); key(1281)
     if text is None and steps()>before: d.uno('Undo')
     d.setPartMode(0); d.setPart(back); fence()
@@ -31,4 +37,6 @@ t=time.time(); notes(1,'раз\nдва\n\nчетыре'); print('written',round(
 t=time.time(); print('read',repr(notes(1)),round(time.time()-t,3))
 print('info loses line breaks',info()[1]=='раздвачетыре')
 d.uno('Undo'); d.settle(); print('after undo',repr(notes(1)))
+notes(1,'старое'); before=steps(); notes(1,''); print('cleared in one step',steps()==before+1,repr(notes(1)))
+d.uno('Undo'); d.settle(); print('brought back',notes(1)=='старое')
 os._exit(0)

@@ -205,13 +205,22 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
 
     fun setNotes(part: Int, text: ByteArray): Boolean = onNotes(part, reading = false) {
         selectAll()
-        if (text.isEmpty()) {
-            key(OfficeKey.DELETE.code)
-        } else {
-            LokBridge.paste(handle, PLAIN, text)
-        }
+        if (text.isEmpty()) clearNotes() else LokBridge.paste(handle, PLAIN, text)
         true
     } == true
+
+    /**
+     * Emptying a box makes no step of undo, however it is done, and the next undo would take back what was done before.
+     * So a space is written over the selected text first: that is a step, and it brings the old text back. Then, in an
+     * editing of its own, the space is deleted without one (exact/probe/notes.py).
+     */
+    private fun clearNotes() {
+        LokBridge.paste(handle, PLAIN, SPACE)
+        leaveText()
+        if (!enterNotes()) return
+        selectAll()
+        key(OfficeKey.DELETE.code)
+    }
 
     /** Runs [action] with the cursor in the notes of [part]; null when there are none to be in. */
     private fun <T> onNotes(part: Int, reading: Boolean, action: () -> T): T? {
@@ -385,6 +394,7 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
         private const val FENCE = ".uno:ModifiedStatus"
         private const val EDITABLE = ".uno:EditDoc="
         private val PLAIN = OfficeSession.TEXT.toByteArray()
+        private val SPACE = " ".toByteArray()
         private val CHANGE_CELL = setOf(
             Lok.CELL_ADDRESS, Lok.CELL_CURSOR, Lok.CELL_FORMULA, Lok.CURSOR_VISIBLE, Lok.GRAPHIC_SELECTION,
         )
