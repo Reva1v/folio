@@ -1,3 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="edit_done">Готово</string>
+    <string name="edit_undo">Отменить</string>
+    <string name="edit_redo">Повторить</string>
+    <string name="edit_menu">Меню правки</string>
+    <string name="edit_state_saved">Сохранено</string>
+    <string name="edit_state_dirty">Есть изменения</string>
+    <string name="edit_state_saving">Сохраняю</string>
+    <string name="edit_state_failed">Не сохранено</string>
+    <string name="edit_state_copy">Правка копии</string>
+    <string name="edit_state_new">Новый файл</string>
+    <string name="edit_got_it">Понятно</string>
+    <string name="edit_less">Меньше</string>
+    <string name="edit_more">Больше</string>
+    <string name="edit_colour">Цвет %1$d</string>
+    <string name="edit_knob_size">Размер</string>
+    <string name="edit_knob_turn">Повернуть</string>
+    <string name="edit_handle">Граница выделения</string>
 </resources>
