@@ -41,6 +41,7 @@ object UnoCatalog {
         with(
             "ExecuteSearch",
             "SearchItem.SearchString", "SearchItem.ReplaceString", "SearchItem.Backward", "SearchItem.Command",
+            "SearchItem.SearchStartPointX", "SearchItem.SearchStartPointY",
         )
 
         // Letters and paragraphs

@@ -41,7 +41,7 @@ private fun Handles(canvas: OfficeCanvasState) {
     val selection = canvas.selection
     val start = selection.start ?: return
     val end = selection.end ?: return
-    if (selection.isEmpty) return
+    if (selection.isEmpty || !canvas.handles) return
     key(DragKind.TEXT_START) { Handle(canvas, DragKind.TEXT_START, start) }
     key(DragKind.TEXT_END) { Handle(canvas, DragKind.TEXT_END, end) }
 }

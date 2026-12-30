@@ -399,7 +399,7 @@ owner (after wave 2: adds it itself, one line).
 
 | Area | Commands |
 |---|---|
-| All | `Undo`, `Redo`, `SelectAll`, `Delete`; `InsertGraphic` {FileName: string, file URL in the draft folder}; `ExecuteSearch` {SearchItem.SearchString, SearchItem.ReplaceString, SearchItem.Backward, SearchItem.Command: long 0 find, 1 find all, 2 replace, 3 replace all}: 3 is one step of undo |
+| All | `Undo`, `Redo`, `SelectAll`, `Delete`; `InsertGraphic` {FileName: string, file URL in the draft folder}; `ExecuteSearch` {SearchItem.SearchString, SearchItem.ReplaceString, SearchItem.Backward, SearchItem.Command: long 0 find, 1 find all, 2 replace, 3 replace all, SearchItem.SearchStartPointX/Y: long, twips, where 0 starts}: 3 is one step of undo; after a find all, 0 goes on only from a start point |
 | Letters | `Bold`, `Italic`, `Underline`, `Strikeout`, `Color` {Color: long}, `CharBackColor` {CharBackColor: long} (not `BackColor`, it did nothing), `CharFontName` {CharFontName.FamilyName: string}, `FontHeight` {FontHeight.Height: float} |
 | Paragraphs | `LeftPara`, `CenterPara`, `RightPara`, `JustifyPara`, `SpacePara1`, `SpacePara15`, `SpacePara2`, `IncrementIndent`, `DecrementIndent`, `DefaultBullet`, `DefaultNumbering`, `StyleApply` {Style: string, FamilyName: "ParagraphStyles"} with English names («Heading 1», «Standard»), the list comes from `ask(".uno:StyleApply")` |
 | Word inserts | `InsertTable` {Columns, Rows: long}, `InsertRowsAfter/Before`, `InsertColumnsAfter/Before`, `DeleteRows`, `DeleteColumns`, `DeleteTable`, `InsertPagebreak`, `SetHyperlink` {Hyperlink.Text, Hyperlink.URL} |

@@ -174,6 +174,9 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
         typing = false
     }
 
+    /** Whether a selection gets handles; a search switches them off while it shows its finds. */
+    var handles by mutableStateOf(true)
+
     /** The menu over the selection, or over the cursor after a long press. */
     var menu by mutableStateOf(false)
 

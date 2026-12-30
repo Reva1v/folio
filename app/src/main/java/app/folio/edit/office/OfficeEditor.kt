@@ -76,7 +76,9 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
     var canvas by mutableStateOf<OfficeCanvasState?>(null)
         private set
 
-    private var work: File? = null
+    /** The working copy, for an editor that reads the package itself. */
+    protected var work: File? = null
+        private set
     private var password: String? = null
     private var death: Job? = null
     private var openedAt = 0L
