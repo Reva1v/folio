@@ -154,20 +154,30 @@ private fun SheetEditor.filter(keep: (values: List<String>) -> (String) -> Boole
         val column = back.left
         val used = sheet.geometry?.rows?.indexOfSize(canvas.size.height.toLong()) ?: return@act
         val last = used.coerceAtMost(FILTER_MOST - 1)
-        sheet.goto(Block(column, 0, column, last).address)
-        val lines = sheet.selectedText()?.removeSuffix("\n")?.split('\n')
-        sheet.select(back)
-        if (lines == null) return@act
-        // A cell with lines of its own would move every row after it.
-        if (lines.size > last + 1) return@act say(R.string.sheet_cannot_filter, undo = false)
-        val head = lines.indexOfFirst { it.isNotBlank() }
-        val end = lines.indexOfLast { it.isNotBlank() }
-        if (head < 0) return@act say(R.string.sheet_nothing_hidden, undo = false)
-        val fits = keep(lines.subList(head + 1, end + 1))
+        sheet.held = true
+        // The head is the first filled cell of the column; the table ends where its first columns end.
+        val head: Int?
+        var lines = emptyList<String>()
+        var end = -1
+        try {
+            head = sheet.firstFilled(0, last) { from, to -> Block(column, from, column, to) }
+            if (head != null) {
+                lines = sheet.textOf(Block(column, head, column, last)).split('\n')
+                val wide = maxOf(column, TABLE_COLUMNS)
+                val table = sheet.textOf(Block(0, head, wide, last))
+                val top = sheet.firstFilled(head, last) { from, to -> Block(0, from, wide, to) } ?: head
+                end = maxOf(top + table.split('\n').size - 1, head + lines.size - 1).coerceAtMost(last)
+            }
+        } finally {
+            sheet.held = false
+            sheet.select(back)
+        }
+        if (head == null) return@act say(R.string.sheet_nothing_hidden, undo = false)
+        val fits = keep(lines.drop(1))
         val runs = ArrayList<IntRange>()
         var from = -1
         for (row in head + 1..end + 1) {
-            val out = row <= end && !fits(lines[row]) && sheet.geometry?.rows?.hidden(row) == false
+            val out = row <= end && !fits(lines.getOrElse(row - head) { "" }) && sheet.geometry?.rows?.hidden(row) == false
             if (out && from < 0) from = row
             if (!out && from >= 0) {
                 runs.add(from until row)
@@ -232,30 +242,24 @@ internal fun SheetEditor.toggleMerge() {
 internal fun SheetEditor.merge(block: Block) {
     ui.merge = null
     act { canvas ->
-        sheet.goto(block.address)
-        val lines = sheet.selectedText()?.removeSuffix("\n")?.split('\n') ?: return@act
-        val height = block.bottom - block.top + 1
-        val table = lines.map { it.split('\t') }
-        // A value with lines of its own shifts the text: then the first cell is the one that stays.
-        val straight = lines.size <= height
-        var row = 0
-        var column = 0
-        if (straight) {
-            row = table.indexOfFirst { cells -> cells.any { it.isNotBlank() } }.coerceAtLeast(0)
-            column = table.getOrNull(row)?.indexOfFirst { it.isNotBlank() }?.coerceAtLeast(0) ?: 0
-        }
         var steps = 0
         suspend fun clear(part: Block) {
-            sheet.goto(part.address)
+            if (sheet.textOf(part).isBlank()) return
             canvas.run(Uno("ClearContents"))
             steps++
         }
-        val beside = !straight || table.getOrNull(row)?.drop(column + 1)?.any { it.isNotBlank() } == true
-        if (beside && block.left + column < block.right) {
-            clear(Block(block.left + column + 1, block.top + row, block.right, block.top + row))
+        sheet.held = true
+        try {
+            // The first value is the one that stays; the engine moves it to the corner of the merged cell.
+            val row = sheet.firstFilled(block.top, block.bottom) { from, to -> Block(block.left, from, block.right, to) }
+            if (row != null) {
+                val column = sheet.firstFilled(block.left, block.right) { from, to -> Block(from, row, to, row) } ?: block.left
+                if (column < block.right) clear(Block(column + 1, row, block.right, row))
+                if (row < block.bottom) clear(Block(block.left, row + 1, block.right, block.bottom))
+            }
+        } finally {
+            sheet.held = false
         }
-        val below = !straight || table.drop(row + 1).any { cells -> cells.any { it.isNotBlank() } }
-        if (below && block.top + row < block.bottom) clear(Block(block.left, block.top + row + 1, block.right, block.bottom))
         sheet.goto(block.address)
         canvas.run(Uno("MergeCells"))
         grouped(steps + 1)
@@ -376,5 +380,7 @@ internal fun SheetEditor.format(command: Uno) {
 private const val FILTER_MOST = 100_000
 private const val RUNS_MOST = 300
 private const val MERGE_MOST = 20_000L
+/** How many columns from the first are looked at for where a table ends. */
+private const val TABLE_COLUMNS = 25
 private const val NAME_MOST = 31
 private const val FORBIDDEN = "[]:*?/\\"

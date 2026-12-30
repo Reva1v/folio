@@ -372,6 +372,31 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         null
     }
 
+    /**
+     * The text of [block], lines for its rows and tabs between its columns, hidden ones too; empty when nothing is
+     * there. The engine leaves out the empty rows and columns around what is filled, so where a line stood is known
+     * only from [firstFilled]. Moves the engine's selection.
+     */
+    suspend fun textOf(block: Block): String {
+        goto(block.address)
+        return selectedText()?.removeSuffix("\n").orEmpty()
+    }
+
+    /** The first of [from]..[to] that has something in the block [make] spans, null when none has; by halving. */
+    suspend fun firstFilled(from: Int, to: Int, make: (Int, Int) -> Block): Int? {
+        if (from > to) return null
+        // Tables mostly begin at once: one short question then.
+        if (textOf(make(from, from)).isNotBlank()) return from
+        if (textOf(make(from, to)).isBlank()) return null
+        var low = from
+        var high = to
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (textOf(make(low, middle)).isNotBlank()) high = middle else low = middle + 1
+        }
+        return low
+    }
+
     /** Shows [block] as selected at once and tells the engine; [cursorAt] keeps the cursor in a corner of it. */
     fun select(block: Block) {
         cursor = Block(block.left, block.top, block.left, block.top)

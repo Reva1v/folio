@@ -68,13 +68,10 @@ internal fun SheetEditor.autoSum() {
         } else {
             val column = cursor.left
             val row = cursor.top
+            // The numbers that end right beside the cursor cell. The text of an empty edge would be cut off.
             suspend fun numbers(from: Block): Int {
-                sheet.goto(from.address)
-                val texts = sheet.selectedText()?.trimEnd('\n')?.split('\n', '\t') ?: return 0
-                // Calc leaves empty cells at the end out of the text.
-                val cells = (from.right - from.left + 1) * (from.bottom - from.top + 1)
-                if (texts.size < cells) return 0
-                return texts.takeLastWhile { it.any(Char::isDigit) }.size
+                if (numberOf(sheet.textOf(Block(from.right, from.bottom, from.right, from.bottom))) == null) return 0
+                return sheet.textOf(from).split('\n', '\t').takeLastWhile { numberOf(it) != null }.size
             }
             var argument = ""
             if (row > 0) {

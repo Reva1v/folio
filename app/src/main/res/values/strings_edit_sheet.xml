@@ -88,7 +88,6 @@
     <string name="sheet_filter_above">Только больше %s</string>
     <string name="sheet_filter_average">Только больше среднего</string>
     <string name="sheet_filter_filled">Только непустые</string>
-    <string name="sheet_cannot_filter">В столбце есть ячейки с переносами строк: фильтр здесь не работает</string>
     <string name="sheet_show_all">Показать все строки и столбцы</string>
     <string name="sheet_cleared">Ячейки очищены</string>
     <string name="sheet_row_deleted">Строка удалена</string>
