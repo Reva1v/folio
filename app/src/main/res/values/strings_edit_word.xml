@@ -104,4 +104,9 @@
     <string name="word_replace">Заменить</string>
     <string name="word_replace_all">Заменить все</string>
     <string name="word_replaced">Заменено: %1$d</string>
+    <string name="word_replaced_all">Заменены все совпадения</string>
+    <string name="word_replaced_for_good">Заменены все. Замен так много, что отменить их и прежние правки нельзя</string>
+    <string name="word_find_more">больше %1$d</string>
+    <string name="word_find_counting">…</string>
+    <string name="word_find_replacing">Заменяю…</string>
 </resources>
