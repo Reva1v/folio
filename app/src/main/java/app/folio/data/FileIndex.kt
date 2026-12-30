@@ -34,8 +34,8 @@ class FileIndex(private val context: Context) {
         query(
             volume,
             "${FileColumns.MEDIA_TYPE} NOT IN (${FileColumns.MEDIA_TYPE_IMAGE}, ${FileColumns.MEDIA_TYPE_AUDIO}, " +
-                "${FileColumns.MEDIA_TYPE_VIDEO}) AND ${FileColumns.SIZE} > 0",
-        ).filter { it.format != Format.UNKNOWN }
+                "${FileColumns.MEDIA_TYPE_VIDEO}) AND (${FileColumns.SIZE} IS NULL OR ${FileColumns.SIZE} > 0)",
+        ).filter { it.format != Format.UNKNOWN && it.format != Format.IMAGE }
     }
 
     suspend fun find(uri: Uri): DocFile? = withContext(Dispatchers.IO) { query(uri, null).firstOrNull() }
@@ -48,7 +48,11 @@ class FileIndex(private val context: Context) {
             while (c.moveToNext()) {
                 val path = c.getString(2) ?: continue
                 val name = c.getString(1) ?: path.substringAfterLast('/')
-                add(DocFile(ContentUris.withAppendedId(volume, c.getLong(0)), name, path, c.getLong(3), c.getLong(4) * 1000))
+                // A file copied over USB is listed before the system has read its size and date
+                val fresh = if (c.isNull(3)) File(path) else null
+                val size = fresh?.length() ?: c.getLong(3)
+                val modified = fresh?.lastModified() ?: (c.getLong(4) * 1000)
+                add(DocFile(ContentUris.withAppendedId(volume, c.getLong(0)), name, path, size, modified))
             }
         }
     }

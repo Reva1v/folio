@@ -74,3 +74,6 @@ name closes a stage.
   3. The card «Открываю презентацию…» was cut to its padding (`100vh` is 0 in the WebView): fixed in code, not built.
      Better still, as in the design (`StOpening`): one loader of our own, kept until the document is really shown;
      now `state.loading` ends in `onPageFinished`, before the slides are drawn.
+  4. Search opened with the keyboard pushed the whole window up and the field once more: `adjustResize` set, not built.
+  5. A file copied over USB was missing until Android read its size (`_size` NULL): fixed, not built. Images are now
+     left out of the library, not built.
