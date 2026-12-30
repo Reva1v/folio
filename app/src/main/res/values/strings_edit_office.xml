@@ -1,3 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="office_cut">Вырезать</string>
+    <string name="office_copy">Копировать</string>
+    <string name="office_paste">Вставить</string>
+    <string name="office_select_all">Всё</string>
+    <string name="office_keyboard_show">Показать клавиатуру</string>
+    <string name="office_keyboard_hide">Скрыть клавиатуру</string>
+    <string name="office_read_only">Документ защищён от изменений</string>
+    <string name="office_read_only_text">Править его в Folio нельзя. Файл остался как был.</string>
+    <string name="office_password_title">Документ защищён паролем</string>
+    <string name="office_password_wrong">Пароль не подошёл</string>
+    <string name="office_password_hint">Пароль</string>
+    <string name="office_password_open">Открыть</string>
+    <string name="office_password_kept">Копия сохранится с этим же паролем</string>
+    <string name="office_password_cannot">Folio не может сохранить копию с таким паролем. Править файл нельзя, чтобы защита не пропала.</string>
+    <string name="office_password_format">В этом формате Folio не умеет сохранять пароль. Править файл нельзя, чтобы защита не пропала.</string>
+    <string name="office_no_engine">В этой сборке нет движка для правки офисных файлов</string>
+    <string name="office_damaged">Файл повреждён или это не тот формат</string>
+    <string name="office_too_big">Файл слишком большой для правки на этом телефоне</string>
+    <string name="office_smartart">Схемы SmartArt</string>
+    <string name="office_embedded">Вложенные объекты</string>
+    <string name="office_pivot">Сводные таблицы</string>
+    <string name="office_slicers">Срезы</string>
+    <string name="office_sparklines">Спарклайны</string>
+    <string name="office_macros">Макросы</string>
+    <string name="office_activex">Элементы ActiveX</string>
+    <string name="office_video">Видео и звук</string>
+    <string name="office_signature">Электронная подпись</string>
 </resources>
