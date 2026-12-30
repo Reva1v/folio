@@ -99,7 +99,8 @@ XlEdit … XlLandKb. G1 and G2 need neither C nor E.
 - [x] G2 Formula bar and the keypad, normal and number, coloured ranges, addresses by tapping.
 - [ ] G3 Grid: heads, frozen panes, cell and range selection, sum and average, fill handle.
 - [ ] G4 Input through `EnterString`; show it to the owner.
-- [ ] G5 Format panel, rows and columns, sort and filter, sheets.
+- [ ] G5 Format panel, rows and columns, sort and filter, sheets. Merging several filled cells opens a dialog that the
+  session closes, so nothing happens: clear the other cells first (`SheetCells.clear`).
 - [ ] G6 Landscape with the panel at the side.
 
 ## H. Slides
