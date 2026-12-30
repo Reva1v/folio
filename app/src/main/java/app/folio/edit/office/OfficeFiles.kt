@@ -2,6 +2,7 @@ package app.folio.edit.office
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import app.folio.R
 import app.folio.edit.ComplexPart
 import app.folio.edit.CopyReason
@@ -13,7 +14,18 @@ import dalvik.system.BaseDexClassLoader
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+
+/**
+ * Whether the engine or this editor went while a picker was on the screen, so that the picture has nowhere to go. Says so
+ * then, by a toast: the editor's own messages are gone with it.
+ */
+internal fun OfficeCanvasState.lostPicture(context: Context): Boolean {
+    if (scope.isActive && !session.died.isCompleted) return false
+    Toast.makeText(context, R.string.office_picture_lost, Toast.LENGTH_LONG).show()
+    return true
+}
 
 /** What Word, Excel and slides know about a file before the engine opens it. */
 object OfficeFiles {

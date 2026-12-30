@@ -28,6 +28,7 @@ import app.folio.edit.office.OfficeCanvasState
 import app.folio.edit.office.OfficeEditor
 import app.folio.edit.office.OfficeGestures
 import app.folio.edit.office.OfficeTouch
+import app.folio.edit.office.lostPicture
 import app.folio.exact.edit.OfficeEvent
 import app.folio.exact.edit.OfficeException
 import app.folio.exact.edit.OfficeKey
@@ -241,12 +242,11 @@ internal class WordEditor(host: EditHost) : OfficeEditor(host) {
         host.scope.launch {
             val picked = host.pickImage() ?: return@launch
             val ready = withContext(Dispatchers.IO) { WordPictures.prepare(picked) }
+            if (open.lostPicture(host.context)) return@launch
             if (ready == null) {
                 state.say(host.context.getString(R.string.word_picture_failed))
                 return@launch
             }
-            // The document may have been opened anew while the picker was on the screen.
-            if (canvas !== open) return@launch
             // The engine shrinks a picture wider than the text to its width. The new one is left chosen, with its
             // frame, so the keyboard stays away.
             insert(
