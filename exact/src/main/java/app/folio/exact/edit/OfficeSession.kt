@@ -105,7 +105,7 @@ class OfficeSession private constructor(
         val list = JSONArray(text(call(EditProtocol.PARTS)))
         return List(list.length()) {
             val part = list.getJSONObject(it)
-            OfficePart(part.getString("name"), part.getBoolean("visible"), part.getString("hash"))
+            OfficePart(part.getString("name"), part.getBoolean("visible"), part.getString("hash"), part.optBoolean("locked"))
         }
     }
 
@@ -114,6 +114,15 @@ class OfficeSession private constructor(
 
     suspend fun setPart(part: Int) {
         call(EditProtocol.SET_PART, intArrayOf(part))
+    }
+
+    /**
+     * Excel: what the current cell holds, after all that was sent before has been carried out. The engine does not
+     * repeat a formula equal to the one it told last, so after a move only this says what the new cell holds.
+     */
+    suspend fun cell(): OfficeCellContent {
+        val json = org.json.JSONObject(text(call(EditProtocol.CELL)))
+        return OfficeCellContent(json.getInt("part"), json.getString("address"), json.getString("formula"))
     }
 
     /**

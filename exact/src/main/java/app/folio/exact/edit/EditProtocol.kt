@@ -26,6 +26,7 @@ internal object EditProtocol {
     const val PRESENTATION = 30
     const val NOTES_READ = 31
     const val NOTES_WRITE = 32
+    const val CELL = 33
 
     /** An event of ours beside LibreOffice's: the parts have changed, the payload is the current one. */
     const val PARTS_CHANGED = 1000

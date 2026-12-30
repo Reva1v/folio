@@ -9,8 +9,14 @@ import app.folio.exact.ExactViewException
 /** In the order of LibreOfficeKitDocumentType. */
 enum class OfficeKind { TEXT, SHEET, SLIDES }
 
-/** A sheet or a slide. [hash] changes with what the part is, not with every letter in it. */
-class OfficePart(val name: String, val visible: Boolean, val hash: String)
+/**
+ * A sheet or a slide. [hash] changes with what the part is, not with every letter in it. [locked]: a protected sheet,
+ * whose cells take no input unless they were left open.
+ */
+class OfficePart(val name: String, val visible: Boolean, val hash: String, val locked: Boolean = false)
+
+/** The current cell of the sheet [part] as the engine has it: its address («B2», «B2:B9») and its input line. */
+class OfficeCellContent(val part: Int, val address: String, val formula: String)
 
 /** Moving an end of the text selection, or the selected object (by its frame's handle: resizing). */
 enum class DragKind { TEXT_START, TEXT_END, OBJECT_START, OBJECT_END }

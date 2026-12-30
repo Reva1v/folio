@@ -213,10 +213,11 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
             it.settle()
             when (operation) {
                 EditProtocol.SIZE -> it.size()
+                EditProtocol.CELL -> it.cell()
                 EditProtocol.PARTS -> it.parts().toString().toByteArray()
                 EditProtocol.PAGES -> LokBridge.pageRectangles(it.handle)
                 EditProtocol.SET_PART -> {
-                    LokBridge.setPart(it.handle, values[0])
+                    it.showPart(values[0])
                     null
                 }
                 EditProtocol.ASK -> LokBridge.values(it.handle, words.toByteArray())
@@ -339,7 +340,11 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
         const val EDITABLE_SECONDS = 10L
 
         /** The frame around the text of an object, painted into the tiles under our own frame: as pale as it gets. */
-        val SETTINGS = mapOf(("/org.openoffice.Office.Common/Drawinglayer" to "TransparentSelectionPercent") to "90")
+        val SETTINGS = mapOf(
+            ("/org.openoffice.Office.Common/Drawinglayer" to "TransparentSelectionPercent") to "90",
+            // 100 by default: a filter alone makes a step for every run of rows it hides, up to 300 of them.
+            ("/org.openoffice.Office.Common/Undo" to "Steps") to "500",
+        )
 
         /** Red lines under words need dictionaries, which are not here, and cost time. */
         const val RENDERING = """{".uno:SpellOnline":{"type":"boolean","value":"false"}}"""

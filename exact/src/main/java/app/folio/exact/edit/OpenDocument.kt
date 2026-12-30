@@ -49,6 +49,13 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
     private var typed = false
     private var parts = ""
 
+    /** The sheet or slide that the app knows to be current: what it asked for, or was told last. */
+    @Volatile private var known = -1
+
+    /** The current cell as the engine told it last: it says nothing when the new one is equal. */
+    @Volatile private var cellAddress = ""
+    @Volatile private var cellFormula = ""
+
     private val lock = Object()
     private val commands = HashMap<String, ArrayDeque<Int>>()
     private var fencesSent = 0
@@ -159,19 +166,32 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
                 JSONObject()
                     .put("name", LokBridge.partName(handle, part)?.decodeToString().orEmpty())
                     .put("visible", info?.optString("visible", "1") != "0")
-                    .put("hash", info?.optString("hash").orEmpty()),
+                    .put("hash", info?.optString("hash").orEmpty())
+                    .put("locked", info?.optString("protected") == "1"),
             )
         }
         return list
     }
 
-    /** Tells the app when a command added, removed, renamed or moved parts. */
+    /** The app turns to [part]. */
+    fun showPart(part: Int) {
+        known = part
+        LokBridge.setPart(handle, part)
+    }
+
+    /**
+     * Tells the app when a command added, removed, renamed or moved parts, or left another part current: undo and redo
+     * of a spreadsheet go to the sheet of the change and say nothing of it.
+     */
     fun checkParts() {
         settle()
         val now = parts().toString()
-        if (now == parts) return
+        // In Word this is the page of the cursor, not a part.
+        val current = if (kind == OfficeKind.TEXT) 0 else LokBridge.part(handle)
+        if (now == parts && current == known) return
         parts = now
-        event(EditProtocol.PARTS_CHANGED, LokBridge.part(handle).toString().toByteArray())
+        known = current
+        event(EditProtocol.PARTS_CHANGED, current.toString().toByteArray())
     }
 
     /** Puts [moved] together before the part that is [before] now. */
@@ -323,11 +343,19 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
                 if (handle != 0L) event(type, size())
             })
             // In Word this is the page of the cursor, not a part.
-            Lok.SET_PART -> if (kind != OfficeKind.TEXT) event(EditProtocol.PARTS_CHANGED, payload)
+            Lok.SET_PART -> if (kind != OfficeKind.TEXT) {
+                payload.decodeToString().trim().toIntOrNull()?.let { known = it }
+                event(EditProtocol.PARTS_CHANGED, payload)
+            }
             in Lok.FORWARDED -> {
                 if (type == Lok.STATE_CHANGED && !editable.isDone) {
                     val state = payload.decodeToString()
                     if (state.startsWith(EDITABLE)) editable.complete(state.endsWith("=true"))
+                }
+                // Noted before the app hears of it.
+                when (type) {
+                    Lok.CELL_ADDRESS -> cellAddress = payload.decodeToString()
+                    Lok.CELL_FORMULA -> cellFormula = payload.decodeToString()
                 }
                 event(type, payload)
                 when (type) {
@@ -340,6 +368,13 @@ internal class OpenDocument(val number: Int, val client: IEditClient, private va
             }
         }
     }
+
+    /** The current cell of a spreadsheet; the caller has let the engine carry out what was sent. */
+    fun cell(): ByteArray = JSONObject()
+        .put("part", LokBridge.part(handle))
+        .put("address", cellAddress)
+        .put("formula", cellFormula)
+        .toString().toByteArray()
 
     fun size(): ByteArray {
         val size = LokBridge.size(handle)
