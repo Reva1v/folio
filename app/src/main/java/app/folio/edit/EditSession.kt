@@ -17,6 +17,7 @@ import app.folio.data.FileRecord
 import app.folio.data.Format
 import app.folio.data.Store
 import app.folio.data.recordKey
+import app.folio.edit.create.NewFiles
 import app.folio.viewer.OpenedFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -186,6 +187,25 @@ class EditSession private constructor(override val context: Context, private val
         }
     }
 
+    /** A file that is not on the phone yet: its original is the empty file of its kind. */
+    private fun prepareNew(name: String, chosen: EditorFactory) {
+        val format = Format.ofName(name)
+        val uri = NewFiles.uri(name)
+        file = OpenedFile(uri, name, 0, recordKey(name, 0), format, 0, null, null)
+        factory = chosen
+        meta = DraftMeta(uri, name, null, format, SaveTarget.NewFile, Fingerprint(0, 0, ""))
+        scope.launch {
+            try {
+                val work = draft.newWork(extensionOf(name, format))
+                val hash = withContext(Dispatchers.IO) { NewFiles.write(context, name, work) }
+                meta = meta.copy(original = Fingerprint(work.length(), 0, hash))
+                open(work)
+            } catch (e: IOException) {
+                sheet = EditSheet.Broken(EditFailure.DAMAGED)
+            }
+        }
+    }
+
     private var pendingWork: File? = null
 
     /** The user has read the sheet shown before editing. [onlyCopy] leaves the original alone. */
@@ -316,6 +336,8 @@ class EditSession private constructor(override val context: Context, private val
             val work = draft.newWork(saved?.extension ?: extensionOf(meta.name, meta.format))
             if (saved != null) {
                 withContext(Dispatchers.IO) { FileInputStream(saved).use { SaveStore.copy(it, work) } }
+            } else if (meta.target is SaveTarget.NewFile) {
+                withContext(Dispatchers.IO) { NewFiles.write(context, meta.name, work) }
             } else {
                 store.copyIn(file, meta.target, work)
             }
@@ -495,7 +517,8 @@ class EditSession private constructor(override val context: Context, private val
                 if (folder != null) {
                     val made = store.copyTo(written, folder.folder, name)
                     uri = if (meta.target is SaveTarget.NewFile || recovered) store.scan(made.path) else null
-                    where = context.getString(R.string.edit_copied_to, folder.title)
+                    val said = if (meta.target is SaveTarget.NewFile) R.string.create_saved_to else R.string.edit_copied_to
+                    where = context.getString(said, folder.title)
                 } else {
                     val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(Format.extensionOf(name)) ?: "application/octet-stream"
                     val chosen = pick { create(name, mime) }
@@ -505,7 +528,7 @@ class EditSession private constructor(override val context: Context, private val
                     }
                     store.copyTo(written, chosen)
                     uri = if (meta.target is SaveTarget.NewFile || recovered) chosen else null
-                    where = context.getString(R.string.edit_copied)
+                    where = context.getString(if (meta.target is SaveTarget.NewFile) R.string.edit_saved else R.string.edit_copied)
                 }
                 if (ask.source != null) {
                     editor?.state?.say(where)
@@ -603,6 +626,13 @@ class EditSession private constructor(override val context: Context, private val
         fun start(context: Context, file: OpenedFile, factory: EditorFactory): EditSession? = runCatching {
             val app = context.applicationContext
             EditSession(app, Drafts.create(app)).also { it.prepare(file, factory) }
+        }.getOrNull()
+
+        /** Starts editing a new file called [name]. Null when nothing edits it or the draft folder cannot be made. */
+        fun create(context: Context, name: String): EditSession? = runCatching {
+            val factory = Editors.of(name, Format.ofName(name)) ?: return null
+            val app = context.applicationContext
+            EditSession(app, Drafts.create(app)).also { it.prepareNew(name, factory) }
         }.getOrNull()
 
         /** Goes on with a draft left by a dead process. */

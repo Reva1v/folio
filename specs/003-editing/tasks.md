@@ -95,8 +95,8 @@ Files: `edit/word/`, `strings_edit_word.xml`. Screens: WordEdit … WordNightNoK
 Files: `edit/sheet/`, `strings_edit_sheet.xml`, `assets/edit/functions-ru.tsv` with the script that makes it. Screens:
 XlEdit … XlLandKb. G1 and G2 need neither C nor E.
 
-- [ ] G1 `Formulas`: names both ways, ranges, brackets, hints, errors in words.
-- [ ] G2 Formula bar and the keypad, normal and number, coloured ranges, addresses by tapping.
+- [x] G1 `Formulas`: names both ways, ranges, brackets, hints, errors in words.
+- [x] G2 Formula bar and the keypad, normal and number, coloured ranges, addresses by tapping.
 - [ ] G3 Grid: heads, frozen panes, cell and range selection, sum and average, fill handle.
 - [ ] G4 Input through `EnterString`; show it to the owner.
 - [ ] G5 Format panel, rows and columns, sort and filter, sheets.
@@ -117,8 +117,8 @@ Files: `edit/slides/`, `strings_edit_slides.xml`. Screens: SlEdit … SlLandKb.
 Files: `edit/create/`, `strings_edit_create.xml`, `assets/edit/new.*`, one call in `library/LibraryScreen.kt` after A5 is
 merged. Screens: LibPlus, LibNew.
 
-- [ ] I1 «+» and the menu. A note works at once.
-- [ ] I2 Empty docx, xlsx, pptx as assets, made by the probe's engine and opened in Microsoft Office on the PC.
+- [x] I1 «+» and the menu (note and text file now; the Office kinds appear with their editors). Not yet seen on a device.
+- [x] I2 Empty docx, xlsx, pptx as assets, made by the probe's engine and opened in Microsoft Office on the PC.
 
 ## J. Finish
 
