@@ -209,6 +209,13 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
     /** Another sheet or slide is on the screen. */
     var onPartChanged: (Int) -> Unit = {}
 
+    /**
+     * A spreadsheet is laid out anew for the zoom of its tiles, and cells far from the first one move with it. Called
+     * when the tiles change from [from] twips each to [to], with the [offset] in the new zoom: returns the offset that
+     * keeps the same cells on the screen.
+     */
+    var relevel: ((from: Int, to: Int, offset: Offset) -> Offset)? = null
+
     private var motion: Job? = null
     private var edge: Job? = null
     private var pagesAsked: Job? = null
@@ -315,7 +322,8 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
         }
         size = session.size()
         if (other && kind == OfficeKind.SHEET) {
-            x = 0f
+            // Not under the row heads of the spreadsheet editor.
+            x = -roomLeft
             y = -roomTop
         }
         relayout()
@@ -490,6 +498,8 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
         if (scale <= 0f) return
         val level = (OfficeTiles.SHARP / scale).roundToInt().coerceIn(1, 0x7FFFF)
         if (level != view.level) {
+            val kept = relevel?.takeIf { view.level > 0 }?.invoke(view.level, level, offset)
+            if (kept != null) clamp(kept.x, kept.y)
             view.level = level
             session.zoom(OfficeTiles.SHARP, level)
         }

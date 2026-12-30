@@ -182,7 +182,8 @@ internal fun DrawScope.document(canvas: OfficeCanvasState, night: Boolean, caret
     val mark = if (night) EditTokens.selectionNight else EditTokens.selection
     val blend = if (night) BlendMode.Screen else BlendMode.Multiply
     val selection = canvas.selection
-    for (area in selection.areas) {
+    // A spreadsheet that draws its own outline washes the selected cells itself.
+    for (area in if (canvas.kind == OfficeKind.SHEET && !canvas.drawsCell) emptyList() else selection.areas) {
         val box = canvas.toScreen(area)
         drawRect(mark, box.topLeft, box.size, blendMode = blend)
     }

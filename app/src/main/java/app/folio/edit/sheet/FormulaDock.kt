@@ -68,17 +68,20 @@ import kotlinx.coroutines.delay
  * and the sheet tabs.
  */
 @Composable
-fun FormulaDock(bar: FormulaBar, modifier: Modifier = Modifier, below: @Composable ColumnScope.() -> Unit = {}) {
+fun FormulaDock(
+    bar: FormulaBar, modifier: Modifier = Modifier, other: (@Composable ColumnScope.() -> Unit)? = null,
+    below: @Composable ColumnScope.() -> Unit = {},
+) {
     val keyboard = LocalSoftwareKeyboardController.current
     val keypad = bar.editing && bar.numberPad
-    LaunchedEffect(bar.editing, keypad) { if (!bar.editing || keypad) keyboard?.hide() }
+    LaunchedEffect(bar.editing, keypad, other != null) { if (!bar.editing || keypad || other != null) keyboard?.hide() }
     val panel: (@Composable ColumnScope.() -> Unit)? = if (keypad) {
         { Keypad(bar, Modifier.weight(1f)) }
     } else {
-        null
+        other
     }
     ToolDock(modifier, panel) {
-        bar.error?.let { ErrorCard(it) { bar.start() } }
+        if (other == null) bar.error?.let { ErrorCard(it) { bar.start() } }
         Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp))) {
             if (bar.editing) Hint(bar)
             BarRow(bar)

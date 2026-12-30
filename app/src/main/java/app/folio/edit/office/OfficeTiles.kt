@@ -43,6 +43,9 @@ internal class Viewed {
     /** Too fast to be read: only the coarse pictures are worth painting. */
     var fast = false
     var pinching = false
+    /** A spreadsheet's frozen columns and rows, in twips from the start of the sheet: painted wherever the screen is. */
+    var keptWidth = 0
+    var keptHeight = 0
 }
 
 /**
@@ -95,6 +98,8 @@ internal class OfficeTiles(
         val r0 = row(view, level, 0f)
         val r1 = row(view, level, view.height.toFloat())
 
+        if (!view.fast && (view.keptWidth > 0 || view.keptHeight > 0)) keep(view, level, c0, c1, r0, r1)
+
         // What is seen and out of date: the letter that was just typed.
         for (row in r0..r1) for (col in c0..c1) {
             val tile = tiles[key(view.part, false, level, col, row)] ?: continue
@@ -139,6 +144,17 @@ internal class OfficeTiles(
             around(view, level, c0 - 1, row)
             around(view, level, c1 + 1, row)
         }
+    }
+
+    /** The frozen rows above the screen's columns, the frozen columns beside its rows, and their corner. */
+    private fun keep(view: Viewed, level: Int, c0: Int, c1: Int, r0: Int, r1: Int) {
+        val columns = if (view.keptWidth > 0) (view.keptWidth - 1) / level else -1
+        val rows = if (view.keptHeight > 0) (view.keptHeight - 1) / level else -1
+        for (row in 0..rows) {
+            for (col in c0..c1) around(view, level, col, row)
+            for (col in 0..columns) around(view, level, col, row)
+        }
+        for (col in 0..columns) for (row in r0..r1) around(view, level, col, row)
     }
 
     private fun around(view: Viewed, level: Int, col: Int, row: Int) {
@@ -199,7 +215,7 @@ internal class OfficeTiles(
             val it = painting.valueAt(i)
             val size = it.twips.toLong()
             val relevant = it.part == view.part && it.twips == (if (it.coarse) view.level * 2 else view.level) &&
-                (it.row + 1) * size > top - span && it.row * size < top + 2 * span
+                ((it.row + 1) * size > top - span && it.row * size < top + 2 * span || it.row * size < view.keptHeight)
             if (relevant) continue
             painting.removeAt(i)
             it.job?.cancel()

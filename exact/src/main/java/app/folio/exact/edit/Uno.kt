@@ -78,6 +78,9 @@ object UnoCatalog {
             "NumberFormatIncDecimals", "NumberFormatDecDecimals",
         )
         with("NumberFormatValue", "NumberFormatValue")
+        plain("NumberFormatStandard", "WrapText")
+        // In hundredths of a millimetre; Column counts from 1.
+        with("ColumnWidth", "ColumnWidth", "Column")
         plain(
             "HideRow", "HideColumn", "ShowRow", "ShowColumn", "SortAscending", "SortDescending", "DataFilterAutoFilter",
         )

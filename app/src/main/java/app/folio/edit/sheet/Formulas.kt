@@ -89,7 +89,24 @@ class Formulas(private val functions: List<SheetFunction>, errors: List<Pair<Str
         val tokens = scan(done)
         val missing = tokens.count { it.isMark(done, '(') } - tokens.count { it.isMark(done, ')') }
         if (missing > 0) done += ")".repeat(missing)
-        return toEngine(done)
+        return toEngine(decimalCommas(done))
+    }
+
+    /**
+     * «=1.5» typed in a Russian document means one and a half: the engine would take the dot for a part of a name and
+     * answer «#NAME?». A dot with digits right before and after it becomes the comma.
+     */
+    private fun decimalCommas(text: String): String {
+        if ('.' !in text) return text
+        val tokens = scan(text)
+        val result = StringBuilder(text)
+        for (i in 1 until tokens.size - 1) {
+            val token = tokens[i]
+            if (token.isMark(text, '.') && tokens[i - 1].kind == Kind.NUMBER && tokens[i + 1].kind == Kind.NUMBER) {
+                result.setCharAt(token.start, ',')
+            }
+        }
+        return result.toString()
     }
 
     private fun names(text: String, toEngine: Boolean): String {

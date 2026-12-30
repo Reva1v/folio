@@ -38,6 +38,7 @@ internal fun OfficeOverlay(canvas: OfficeCanvasState, night: Boolean, picture: D
 
 @Composable
 private fun Handles(canvas: OfficeCanvasState) {
+    if (canvas.kind == OfficeKind.SHEET && !canvas.drawsCell) return
     val selection = canvas.selection
     val start = selection.start ?: return
     val end = selection.end ?: return

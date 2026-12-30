@@ -127,9 +127,14 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
         editing = true
     }
 
+    /** Told the sheet and the cell of the input when it ends: the grid goes back to them, as Excel does. */
+    var onEnded: (sheet: Int, cell: String) -> Unit = { _, _ -> }
+
     fun cancel() {
+        if (!editing) return
         editing = false
         picked = null
+        onEnded(targetPart, target)
     }
 
     /** Ends input. The cell is written only if the text changed. */
@@ -153,6 +158,7 @@ class FormulaBar(val formulas: Formulas, private val cells: SheetCells) {
             cells.moveDown(sheet, cell)
             part = sheet
         }
+        onEnded(sheet, if (down) "" else cell)
     }
 
     /** «Очистить»: the selected cell or all of the range. */

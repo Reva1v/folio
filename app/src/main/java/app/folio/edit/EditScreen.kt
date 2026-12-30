@@ -99,7 +99,7 @@ fun EditScreen(session: EditSession, night: Boolean, onNight: (Boolean) -> Unit)
         EditTopBar(
             session.name, session.state,
             canUndo = editor?.state?.canUndo == true && !session.saving, canRedo = editor?.state?.canRedo == true && !session.saving,
-            onDone = session::done, onUndo = { editor?.undo() }, onRedo = { editor?.redo() }, onMenu = { menu = editor != null },
+            onDone = session::done, onUndo = { editor?.commit(); editor?.undo() }, onRedo = { editor?.commit(); editor?.redo() }, onMenu = { menu = editor != null },
             modifier = Modifier.align(Alignment.TopCenter).then(sides).statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp),
         )
 

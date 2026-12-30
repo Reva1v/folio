@@ -232,14 +232,15 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
 
     // The shell
 
-    final override fun undo() = command("Undo")
+    override fun undo() = command("Undo")
 
-    final override fun redo() = command("Redo")
+    override fun redo() = command("Redo")
 
-    private fun command(name: String) {
+    /** [times] more than one: what the user saw as one action took several steps of the engine. */
+    protected fun command(name: String, times: Int = 1) {
         val open = canvas ?: return
         open.commitCell()
-        open.scope.launch { open.run(Uno(name)) }
+        open.scope.launch { repeat(times) { open.run(Uno(name)) } }
     }
 
     override fun back(): Boolean {
