@@ -262,6 +262,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
             is OfficeEvent.Geometry -> reload()
             // The engine sends the size after rows were hidden or grew, not always the word about the geometry.
             is OfficeEvent.Size -> reload()
+            is OfficeEvent.Parts -> reload()
             is OfficeEvent.State -> when (event.command) {
                 ".uno:FreezePanesColumn" -> freeze(frozenColumns, event.value)
                 ".uno:FreezePanesRow" -> freeze(frozenRows, event.value)

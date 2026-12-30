@@ -72,7 +72,6 @@
     <string name="sheet_column_left">Вставить столбец слева</string>
     <string name="sheet_column_right">Вставить столбец справа</string>
     <string name="sheet_column_delete">Удалить столбец</string>
-    <string name="sheet_column_fit">Ширина по содержимому</string>
     <string name="sheet_hide">Скрыть</string>
     <string name="sheet_insert_row_above">Строку выше</string>
     <string name="sheet_insert_row_below">Строку ниже</string>
@@ -87,7 +86,9 @@
     <string name="sheet_sort_up">Сначала меньшие, А–Я</string>
     <string name="sheet_sort_down">Сначала большие, Я–А</string>
     <string name="sheet_filter_above">Только больше %s</string>
+    <string name="sheet_filter_average">Только больше среднего</string>
     <string name="sheet_filter_filled">Только непустые</string>
+    <string name="sheet_cannot_filter">В столбце есть ячейки с переносами строк: фильтр здесь не работает</string>
     <string name="sheet_show_all">Показать все строки и столбцы</string>
     <string name="sheet_cleared">Ячейки очищены</string>
     <string name="sheet_row_deleted">Строка удалена</string>
