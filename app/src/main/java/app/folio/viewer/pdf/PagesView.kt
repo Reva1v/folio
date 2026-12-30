@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
+import app.folio.edit.DragHandler
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -32,19 +33,25 @@ class PagesActions(
     val tap: (Offset) -> Unit, val hold: (Offset) -> Unit, val holdMove: (Offset) -> Unit,
     /** The pages were pinched well below the width of the screen. */
     val shrink: () -> Unit,
+    /** Where it gives a handler, one finger draws instead of scrolling; two still scroll and zoom. */
+    val drag: ((down: Offset) -> DragHandler?)? = null,
 )
 
 @Composable
-fun PagesView(pages: PagesState, actions: PagesActions, modifier: Modifier) {
+fun PagesView(
+    pages: PagesState, actions: PagesActions, modifier: Modifier,
+    /** Drawn over each page: [corner] is its top left on the screen, [scale] the pixels in one of its points. */
+    over: DrawScope.(page: Int, corner: Offset, scale: Float) -> Unit = { _, _, _ -> },
+) {
     val act by rememberUpdatedState(actions)
     val maxSpeed = LocalViewConfiguration.current.maximumFlingVelocity
     Canvas(modifier.pointerInput(pages) { awaitEachGesture { gesture(pages, { act }, maxSpeed) } }) {
         pages.drawn
-        for (page in pages.visible) drawPage(pages, page)
+        for (page in pages.visible) drawPage(pages, page, over)
     }
 }
 
-private fun DrawScope.drawPage(pages: PagesState, page: Int) {
+private fun DrawScope.drawPage(pages: PagesState, page: Int, over: DrawScope.(Int, Offset, Float) -> Unit) {
     val left = -pages.x
     val top = pages.top(page) - pages.y
     val size = Size(pages.width * pages.zoom, pages.pageHeight(page))
@@ -66,6 +73,7 @@ private fun DrawScope.drawPage(pages: PagesState, page: Int) {
     }
     pages.matches.forEachIndexed { i, m -> if (m.page == page) mark(m.rects, if (i == pages.match) Color(0xFFFFA932) else Color(0xFFFFE08A)) }
     pages.pick?.let { if (it.page == page) mark(it.rects, Color(0xFFFFD08A)) }
+    over(page, Offset(left, top), scale)
 }
 
 private suspend fun AwaitPointerEventScope.gesture(pages: PagesState, actions: () -> PagesActions, maxSpeed: Float) {
@@ -77,6 +85,9 @@ private suspend fun AwaitPointerEventScope.gesture(pages: PagesState, actions: (
     var travelled = Offset.Zero
     var pinched = false
     var upright = false
+    // A touch that only stops a fling draws nothing
+    val draws = if (abs(carried) < 100f) actions().drag?.invoke(down.position) else null
+    val trail = ArrayList<Offset>()
 
     // Until the finger moves, lifts or stays long enough
     var lifted: PointerInputChange? = null
@@ -88,12 +99,13 @@ private suspend fun AwaitPointerEventScope.gesture(pages: PagesState, actions: (
             if (event.changes.count { it.pressed } > 1) { pinched = true; break }
             if (!change.pressed) { lifted = change; break }
             travelled += change.position - change.previousPosition
+            trail += change.position
             if (travelled.getDistance() > viewConfiguration.touchSlop) break
         }
         true
     }
 
-    if (decided == null && abs(carried) < 100f) {
+    if (decided == null && abs(carried) < 100f && draws == null) {
         actions().hold(down.position)
         while (true) {
             val change = awaitPointerEvent().changes.first()
@@ -112,6 +124,11 @@ private suspend fun AwaitPointerEventScope.gesture(pages: PagesState, actions: (
             while (awaitPointerEvent().changes.any { it.pressed }) Unit
         }
         return
+    }
+
+    if (draws != null && !pinched) {
+        if (draw(draws, if (decided == null) emptyList() else trail)) return
+        pinched = true
     }
 
     upright = !pinched && abs(travelled.y) > 2 * abs(travelled.x)
@@ -147,5 +164,24 @@ private suspend fun AwaitPointerEventScope.gesture(pages: PagesState, actions: (
     val velocity = tracker.calculateVelocity(Velocity(maxSpeed, maxSpeed))
     if (abs(velocity.y) > viewConfiguration.minimumFlingVelocity || abs(velocity.x) > viewConfiguration.minimumFlingVelocity) {
         pages.fling(Offset(if (upright) 0f else velocity.x, velocity.y), carried)
+    }
+}
+
+/** One finger drawing. False when a second one came: what it drew is taken back and the two of them move the pages. */
+private suspend fun AwaitPointerEventScope.draw(handler: DragHandler, sofar: List<Offset>): Boolean {
+    sofar.forEach(handler::move)
+    while (true) {
+        val event = awaitPointerEvent()
+        if (event.changes.count { it.pressed } > 1) {
+            handler.cancel()
+            return false
+        }
+        val change = event.changes.first()
+        change.consume()
+        if (!change.pressed) {
+            handler.end()
+            return true
+        }
+        if (change.position != change.previousPosition) handler.move(change.position)
     }
 }

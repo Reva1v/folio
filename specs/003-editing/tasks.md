@@ -61,9 +61,9 @@ Files: everything in `exact/`; `strings` none. May change `Engine.kt` only to ta
 Files: `edit/pdf/`, `strings_edit_pdf.xml`, `res/xml/` backup rules for signatures; two hooks in `viewer/pdf/PagesView.kt`
 as described in `plan.md`. Screens: PdfEdit … PdfPagesDel.
 
-- [ ] D1 `PdfModel`, operations, undo; the overlay on `PagesState`; one finger draws, two scroll.
-- [ ] D2 Marker, underline, strike-out by text; pen with three widths; eraser.
-- [ ] D3 `PdfWriter`: marks with appearances, incremental saving, own font. Then «Сохранить» works: show it to the owner.
+- [x] D1 `PdfModel`, operations, undo; the overlay on `PagesState`; one finger draws, two scroll.
+- [x] D2 Marker, underline, strike-out by text; pen with three widths; eraser.
+- [x] D3 `PdfWriter`: marks with appearances, incremental saving, own font. Then «Сохранить» works: show it to the owner.
 - [ ] D4 Signature: drawing, keeping, placing, moving, resizing.
 - [ ] D5 Text box, note.
 - [ ] D6 Form fields and check boxes, moving to the next field from the keyboard.
