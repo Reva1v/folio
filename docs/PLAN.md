@@ -98,3 +98,17 @@ name closes a stage.
 - Not seen: page grid by pinch (adb has one finger), opening from Telegram, rename, trash, print, tab animation.
 - Editing wave 1 runs in parallel: A `feat/editing`, B `feat/edit-text`, C `feat/edit-engine`, D `feat/edit-pdf`.
   Builds go one at a time through `tools/build.ps1`.
+
+## State on 2026-12-30, 23:45
+
+- Merged into `main` and installed on the owner's S23+ (19af63e): packages A, B, D, G1–G2 and I. Text and PDF editing
+  work; Word, Excel and slides wait for the engine (C, `feat/edit-engine`) and its gate C5 on the phone.
+- Seen on the phone and good: edit and save a note; CR LF, mixed endings and the byte order mark stay as they were; a guessed
+  encoding only offers a copy; copy; leave without saving; draft offered after the app was killed; new note, second one gets
+  «Заметка 2.md»; PDF marker (from the screen edge too), pen, text box, note, signature, delete and turn pages. MuPDF
+  reads the saved PDF without warnings.
+- Found and fixed there: an empty note opened without the keyboard; a marker stroke from the edge was taken for «Back»; a
+  saved file kept its old date.
+- Open: typing in a 1 MB text takes 200 ms a key (`feat/edit-text-big`).
+- Not seen: eraser, forms, moving pages, two fingers while drawing, password PDFs in the editor, saving into another
+  app's file, conflict and low space sheets, the formula bar.
