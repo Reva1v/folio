@@ -59,6 +59,7 @@ import app.folio.edit.EditSheets
 import app.folio.edit.Editors
 import app.folio.edit.Pickers
 import app.folio.edit.UndoMessage
+import app.folio.edit.create.NewFiles
 import app.folio.exact.ExactView
 import app.folio.exact.ExactViewException
 import app.folio.library.FileSheet
@@ -106,9 +107,20 @@ class ViewerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val uri = intent.data ?: IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
         if (uri == null) return finish()
-        load(uri)
+        // A new file has nothing to show yet: there is only its editor
+        val fresh = NewFiles.name(uri)
+        if (fresh == null) load(uri)
         val draft = intent.getStringExtra(DRAFT)
-        if (draft != null && savedInstanceState == null && edits.session == null) edits.session = EditSession.resume(this, draft)
+        if (savedInstanceState == null && edits.session == null) {
+            if (draft != null) {
+                edits.session = EditSession.resume(this, draft)
+            } else if (fresh != null) {
+                edits.session = EditSession.create(this, fresh)
+                if (edits.session == null) Toast.makeText(this, R.string.edit_cannot_start, Toast.LENGTH_LONG).show()
+            }
+        }
+        // Also after the process died: the draft is then offered by the library
+        if (fresh != null && edits.session == null) return finish()
         setContent {
             val chosen by settings.flow.collectAsStateWithLifecycle(null as Settings?)
             val prefs = chosen ?: return@setContent
@@ -164,8 +176,17 @@ class ViewerActivity : ComponentActivity() {
                         if (end == null) return@LaunchedEffect
                         edits.session = null
                         notice = end.message
+                        val saved = end.uri
+                        if (fresh != null && shown == null && saved == null) {
+                            // A new file that was dropped, or saved where it cannot be shown from: back to the library
+                            end.message?.let { Toast.makeText(this@ViewerActivity, it, Toast.LENGTH_SHORT).show() }
+                            finish()
+                            return@LaunchedEffect
+                        }
+                        // From now on this screen is the viewer of the saved file, also when it is made anew
+                        if (fresh != null && saved != null) intent.data = saved
                         // The file may have changed under the viewer, so it is read anew at the same place
-                        if (session.entered) reload(end.uri ?: shown?.file?.uri ?: uri)
+                        if (session.entered || saved != null) reload(saved ?: shown?.file?.uri ?: uri)
                     }
                 }
                 // Without adjustResize the keyboard's height is not told, and the tools stand on it

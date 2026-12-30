@@ -161,7 +161,11 @@ fun EditSheets(session: EditSession) {
             { session.dismiss() }, text = session.editor?.state?.info?.takeIf { it.isNotEmpty() },
             lines = listOf(
                 SheetLine(Icons.File, stringResource(R.string.edit_size), Formatter.formatShortFileSize(context, session.file.size)),
-                SheetLine(Icons.Folder, session.folder ?: stringResource(R.string.edit_elsewhere)),
+                SheetLine(
+                    Icons.Folder,
+                    session.folder
+                        ?: stringResource(if (session.target is SaveTarget.NewFile) R.string.create_not_saved else R.string.edit_elsewhere),
+                ),
             ),
         )
     }
@@ -205,7 +209,7 @@ private fun CopySheet(session: EditSession, ask: CopyAsk) {
         text = stringResource(if (fresh) R.string.edit_new_text else R.string.edit_copy_text),
         icon = if (fresh) Icons.Save else Icons.Duplicate,
     ) {
-        Text(stringResource(R.string.edit_copy_name), Modifier.padding(top = 16.dp, bottom = 6.dp), Folio.textDim, style = Type.small)
+        Text(stringResource(if (fresh) R.string.create_file_name else R.string.edit_copy_name), Modifier.padding(top = 16.dp, bottom = 6.dp), Folio.textDim, style = Type.small)
         val shape = RoundedCornerShape(15.dp)
         BasicTextField(
             name, { name = it },

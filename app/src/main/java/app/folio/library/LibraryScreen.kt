@@ -68,6 +68,7 @@ import app.folio.data.DocFile
 import app.folio.data.Settings
 import app.folio.data.Sort
 import app.folio.edit.RecoveryOffer
+import app.folio.edit.create.CreateButton
 import app.folio.ui.Backdrop
 import app.folio.ui.Chip
 import app.folio.ui.Folio
@@ -136,6 +137,7 @@ fun LibraryScreen(
                 ) { Icon(Icons.Search, stringResource(R.string.search), Modifier.size(24.dp), Folio.onAccent) }
             }
         }
+        CreateButton(shown = choice.tab == Tab.LIBRARY && state.access)
     }
     sheet?.let { file ->
         FileSheet(
