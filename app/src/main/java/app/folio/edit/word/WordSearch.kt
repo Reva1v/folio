@@ -359,11 +359,15 @@ internal class WordSearch(
         return true
     }
 
-    /** A count that was stopped half way has left the engine's cursor anywhere: it goes back to the shown find. */
+    /** A count that was stopped half way has left the engine's cursor anywhere: it goes back to the first find met. */
     private suspend fun rest() {
         if (counting) {
             counting = false
-            met.firstOrNull()?.let { goTo(searched, it.first()) }
+            met.firstOrNull()?.first()?.let {
+                // No answer is waited for: after closing the search nobody passes it on.
+                run(Uno("GoToStartOfDoc"), LONG_MILLIS)
+                run(command(searched, FIND, from = IntOffset(it.left, it.center.y)))
+            }
         }
         canvas.unmarked = false
     }
