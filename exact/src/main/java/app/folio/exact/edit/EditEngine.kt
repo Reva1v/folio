@@ -238,13 +238,20 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
         })
     }
 
-    private fun save(document: OpenDocument, target: File, format: ByteArray) {
+    /** [data] is the format, then after a zero byte the password to keep the file under, if it has one. */
+    private fun save(document: OpenDocument, target: File, data: ByteArray) {
+        val zero = data.indexOf(0.toByte())
+        val format = if (zero < 0) data else data.copyOfRange(0, zero)
+        val password = if (zero < 0) null else data.copyOfRange(zero + 1, data.size).decodeToString()
+        // In the form LibreOffice takes it from: the leading comma and the end mark are not decoration.
+        val options = password?.let { ",Password=${it}PASSWORDEND" }.orEmpty()
         document.settle()
         // The engine would make the folder and call it a success.
         if (target.parentFile?.isDirectory != true) throw OfficeException(OfficeFailure.NOT_SAVED, "no such folder")
-        val done = LokBridge.save(document.handle, url(target.path), format)
+        val done = LokBridge.save(document.handle, url(target.path), format, options.toByteArray())
         if (done && target.length() > 0) return
-        val message = LokBridge.error(office)?.decodeToString().orEmpty()
+        // What LibreOffice says may quote the options: not with a password in them.
+        val message = if (password == null) LokBridge.error(office)?.decodeToString().orEmpty() else ""
         target.delete()
         throw OfficeException(OfficeFailure.NOT_SAVED, message)
     }

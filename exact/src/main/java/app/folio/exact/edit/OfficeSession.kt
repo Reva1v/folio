@@ -209,13 +209,23 @@ class OfficeSession private constructor(
 
     /**
      * Writes the document as [format] («docx», «xlsx», …) to the new file [to] and checks that something is there. A
-     * document that was opened with a password is written without it.
+     * document that was opened with a password is written without it unless [password] is given here: then the file
+     * is encrypted with it, or the call fails. Only for what [keepsPassword] says yes to.
      */
-    suspend fun save(to: File, format: String) {
-        call(EditProtocol.SAVE, text = to.path, data = format.toByteArray())
+    suspend fun save(to: File, format: String, password: String? = null) {
+        if (password != null && !keepsPassword(format, password)) {
+            throw OfficeException(OfficeFailure.NOT_SAVED, "the password cannot be kept")
+        }
+        val data = if (password == null) format else "$format\u0000$password"
+        call(EditProtocol.SAVE, text = to.path, data = data.toByteArray())
         withContext(Dispatchers.IO) {
             try {
                 requireReadable(to, format)
+                // An encrypted package is not a zip: a zip here means that the password was passed over.
+                if (password != null && to.inputStream().use { it.read() == 'P'.code }) {
+                    to.delete()
+                    throw OfficeException(OfficeFailure.NOT_SAVED, "written without the password")
+                }
             } catch (error: ExactViewException) {
                 to.delete()
                 throw OfficeException(OfficeFailure.NOT_SAVED, error.message)
@@ -331,6 +341,18 @@ class OfficeSession private constructor(
 
         private val numbers = AtomicInteger()
         private val live = ConcurrentHashMap.newKeySet<String>()
+
+        /**
+         * Whether [save] can write [format] under [password]. The engine takes the password from a list of options
+         * that is cut at its own marks, so one that holds such a mark would be saved as something else.
+         */
+        fun keepsPassword(format: String, password: String): Boolean =
+            format.lowercase() in PROTECTABLE && password.isNotEmpty() && password.length <= 255 &&
+                password.toByteArray().decodeToString() == password &&
+                listOf("\u0000", "PASSWORDEND", ",Watermark=", ",FullSheetPreview=").none { it in password }
+
+        /** Seen encrypted and opened again only with the password (exact/probe/password.py). */
+        private val PROTECTABLE = setOf("docx", "xlsx", "pptx")
 
         /** Whether this build and phone have the engine at all. Reads a small file. */
         fun available(context: Context): Boolean = Payload.read(context.applicationContext) != null

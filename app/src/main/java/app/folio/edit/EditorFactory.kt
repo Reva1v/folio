@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.folio.data.Format
+import app.folio.edit.office.debugOffice
 import app.folio.edit.pdf.PdfEditors
 import app.folio.edit.sheet.SheetEditors
 import app.folio.edit.slides.SlidesEditors
@@ -47,7 +48,9 @@ interface EditHost {
 }
 
 object Editors {
-    private val all: List<EditorFactory> = listOf(TextEditors, PdfEditors, WordEditors, SheetEditors, SlidesEditors)
+    // The plain office editor of debug builds comes last: it only gets what no package takes yet.
+    private val all: List<EditorFactory> =
+        listOf(TextEditors, PdfEditors, WordEditors, SheetEditors, SlidesEditors) + listOfNotNull(debugOffice)
 
     /** Null: the file cannot be edited, and the viewer shows no pencil. */
     fun of(name: String, format: Format): EditorFactory? = all.firstOrNull { it.edits(name, format) }
