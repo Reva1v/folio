@@ -43,6 +43,7 @@
     <string name="storage">Память телефона</string>
     <string name="place_downloads">Загрузки</string>
     <string name="place_documents">Документы</string>
+    <string name="opening">Открываю файл</string>
     <string name="open">Открыть</string>
     <string name="share">Поделиться</string>
     <string name="favourite">Избранное</string>
@@ -73,6 +74,8 @@
     <string name="match_previous">Предыдущее совпадение</string>
     <string name="match_next">Следующее совпадение</string>
     <string name="contents">Оглавление</string>
+    <string name="copy">Копировать</string>
+    <string name="scroll_handle">Быстрая прокрутка</string>
     <string name="pages">Страницы</string>
     <string name="night">Ночной режим</string>
     <string name="night_short">Ночной</string>

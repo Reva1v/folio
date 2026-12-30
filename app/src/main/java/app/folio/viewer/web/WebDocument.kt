@@ -138,6 +138,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
             is PortMessage.Place -> state.place = "${message.chapter}.${message.past}"
             is PortMessage.Contents -> state.contents = message.entries.map { ContentsLine(it.title, it.depth, if (file.format == Format.DOCX) it.place else 0) }
             PortMessage.Failed -> state.error = ViewerError.DAMAGED
+            PortMessage.Shown -> state.loading = false
             else -> Unit
         }
     }
@@ -145,7 +146,6 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
     private inner class Client : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String) {
             openChannel()
-            state.loading = false
         }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = server.respond(request)

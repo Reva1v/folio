@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,6 +101,7 @@ fun LibraryScreen(
     Backdrop {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
             // Each page keeps the state it was left with, so that the one going away does not show the next one's files
+            val places = rememberSaveableStateHolder()
             AnimatedContent(
                 state, contentKey = { it.choice.tab to it.access },
                 transitionSpec = {
@@ -109,14 +111,14 @@ fun LibraryScreen(
                     come togetherWith go using null
                 },
             ) { page ->
-                when {
+                places.SaveableStateProvider(page.choice.tab.name + page.access) { when {
                     page.choice.tab == Tab.SETTINGS -> SettingsPage(settings, page.access, model, onAccess, room)
                     !page.access -> Welcome(onAccess, room)
                     page.choice.tab == Tab.FOLDERS -> FoldersPage(page, model, actions, room)
                     page.choice.tab == Tab.SEARCH -> SearchPage(page, settings, model, actions, room)
                     page.choice.tab == Tab.FAVOURITES -> FavouritesPage(page, model, actions, room)
                     else -> LibraryPage(page, settings, model, actions, room)
-                }
+                } }
             }
         }
         Box(

@@ -15,6 +15,8 @@ function vwCard(className) {
   el.className = className;
   el.style.display = "";
   el.textContent = "";
+  // Folio: the app shows its own loader until the page has something to show
+  vwTellApp("shown");
   return el;
 }
 
@@ -27,6 +29,7 @@ var vwShown = false;
 
 function vwStatusDone() {
   vwShown = true;
+  vwTellApp("shown");
   var el = document.getElementById("vw-status");
   if (el) el.style.display = "none";
 }
@@ -668,7 +671,6 @@ var VW_BUSY_BYTES = 1024 * 1024;
 function vwShowBusy(doc, size) {
   var el = document.getElementById("vw-status");
   if (size < VW_BUSY_BYTES || !el || el.style.display === "none") return doc;
-  el.classList.remove("vw-wait");
   return new Promise(function (resolve) {
     // The frame the card is drawn in comes after this callback, and the timeout after it
     requestAnimationFrame(function () { setTimeout(function () { resolve(doc); }, 0); });

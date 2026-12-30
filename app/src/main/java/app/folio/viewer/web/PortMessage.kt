@@ -125,6 +125,9 @@ internal sealed interface PortMessage {
      */
     data object Failed : PortMessage
 
+    /** Folio: the document, or a card that asks for something, is on the screen. */
+    data object Shown : PortMessage
+
     /**
      * The reader tapped Open in another app on that card, or on the note over a presentation
      * drawn as an outline.
@@ -221,6 +224,7 @@ internal fun parsePortMessage(data: String?): PortMessage? {
         "reflow 0" -> return PortMessage.Reflows(false)
         "simple" -> return PortMessage.SimpleView
         "failed" -> return PortMessage.Failed
+        "shown" -> return PortMessage.Shown
         "elsewhere" -> return PortMessage.OpenElsewhere
         "outline" -> return PortMessage.Outline
         "shrunk 1" -> return PortMessage.Shrunk(true)

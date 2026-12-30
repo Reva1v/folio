@@ -148,13 +148,8 @@ body { background: var(--vw-ground); }
  * document…" once the password is entered. All three should arrive at once, the first
  * because it is not progress and the other two because they answer a tap.
  */
-.vw-wait {
-  animation: vw-wait 700ms;
-}
-
-@keyframes vw-wait {
-  from, to { visibility: hidden; }
-}
+/* Folio: never shown, the app has a loader of its own. */
+.vw-wait { visibility: hidden; }
 
 /*
  * An error is the same card as every other, with its title and a stripe down its side in the

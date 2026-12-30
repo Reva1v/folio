@@ -52,5 +52,7 @@ class ViewerState(file: OpenedFile) {
     var contents by mutableStateOf<List<ContentsLine>>(emptyList())
     /** Draws a small picture of a page, for engines that can. */
     var pagePicture by mutableStateOf<(suspend (Int) -> Bitmap?)?>(null)
+    /** All pages are shown small, to look through them quickly. */
+    var overview by mutableStateOf(false)
     var commands: ViewerCommands? = null
 }

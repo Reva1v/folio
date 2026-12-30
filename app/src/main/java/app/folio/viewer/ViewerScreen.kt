@@ -130,13 +130,14 @@ fun ViewerScreen(
     }
 
     Box(Modifier.fillMaxSize().background(if (error == null) Folio.docBg else Folio.bg)) {
-        val taps = Modifier.fillMaxSize().onTap {
+        val onTap = {
             when {
                 finding -> Unit
                 drawer != Drawer.NONE -> drawer = Drawer.NONE
                 else -> bars = !bars
             }
         }
+        val taps = Modifier.fillMaxSize().onTap(onTap)
         when {
             error != null -> Failure(error, onElsewhere, onRetry)
             !allowed -> Message(Icons.Broken, stringResource(R.string.large_title), stringResource(R.string.large_detail, sizeText(file.size))) {
@@ -149,11 +150,11 @@ fun ViewerScreen(
             !measured -> Unit
             exact is Exact.On -> key(state) {
                 PdfScreen(
-                    file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), taps, onFallback = { onExact(false) },
+                    file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), bars, onTap, onFallback = { onExact(false) },
                 ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
             }
             file.format == Format.PDF && !webPdf -> PdfScreen(
-                file, state, night, PaddingValues(top = top, bottom = foot), taps, onFallback = { webPdf = true },
+                file, state, night, PaddingValues(top = top, bottom = foot), bars, onTap, onFallback = { webPdf = true },
             ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
             else -> key(state) {
                 WebDocument(
@@ -163,7 +164,19 @@ fun ViewerScreen(
                 )
             }
         }
-        if (state.loading && error == null && allowed && exact != Exact.Working) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.accent)
+        if (error == null && allowed && exact != Exact.Working) {
+            // A file that opens at once goes straight to the screen
+            var slow by remember(state) { mutableStateOf(false) }
+            LaunchedEffect(state) { delay(350); slow = true }
+            AnimatedVisibility(state.loading && slow, Modifier.align(Alignment.Center), fadeIn(), fadeOut()) {
+                Row(
+                    Modifier.glass(RoundedCornerShape(26.dp)).padding(horizontal = 24.dp, vertical = 20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(Modifier.size(28.dp), Folio.accent, 3.dp)
+                    Text(stringResource(R.string.opening), color = Folio.text, style = Type.medium)
+                }
+            }
+        }
 
         // The clock and the battery stay readable over a white page
         if (error == null) Box(Modifier.fillMaxWidth().height(insets.calculateTopPadding()).background(Folio.docBg.copy(alpha = .9f)))
@@ -200,7 +213,7 @@ fun ViewerScreen(
         val come = slideInVertically(tween(250, easing = Motion.Decel)) { it } + fadeIn(tween(200))
         val go = slideOutVertically(tween(200, easing = Motion.Standard)) { it } + fadeOut(tween(200))
         val shape = Modifier.navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 12.dp).fillMaxWidth().glass(RoundedCornerShape(26.dp))
-        AnimatedVisibility(bars && !finding && error == null && state.pages > 1, lower, come, go) {
+        AnimatedVisibility(bars && !finding && !state.overview && error == null && state.pages > 1, lower, come, go) {
             PagePanel(file, state, night, drawer, { drawer = it }, toggleNight, exact is Exact.On, onExact, shape.padding(6.dp))
         }
         AnimatedVisibility(finding, lower, come, go) { FindPanel(state, Modifier.imePadding().then(shape).padding(8.dp), ::stopFinding) }

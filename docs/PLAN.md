@@ -79,3 +79,11 @@ name closes a stage.
      left out of the library, not built.
   6. Tabs change with a slide and a fade, the dock colours flow: written, not compiled. The scroll position of a tab is
      still lost on a change (`rememberSaveableStateHolder` would keep it).
+
+## State on 2026-12-30, 22:20
+
+- Private repo: https://github.com/Reva1v/folio. Pushed after every step.
+- All the feedback above is coded and builds, none of it was seen on a screen yet. The PDF pages are now shown by our own
+  `PagesView` and `PagesState` (`viewer/pdf/`), because `PdfView` of androidx.pdf stops every fling at a new touch.
+  `androidx.pdf` only reads and renders. The scroll handle and the page grid are in `PageOverview.kt`.
+- Stage 10: engine choice and spec in progress on `feat/editing` (worktree `D:\Projects\folio-wt-edit`).
