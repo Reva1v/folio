@@ -61,6 +61,19 @@ internal class Axis(private val last: IntArray, private val size: IntArray) {
         return (pixel(i) + px[runOf(i)]) / ppt
     }
 
+    /** The index at [twips] of the document's own size, not of the zoomed one. */
+    fun indexOfSize(twips: Long): Int {
+        var at = 0L
+        var first = 0
+        for (run in last.indices) {
+            val long = size[run].toLong() * (last[run] - first + 1)
+            if (at + long >= twips && size[run] > 0) return first + ((twips - at) / size[run]).toInt().coerceIn(0, last[run] - first)
+            at += long
+            first = last[run] + 1
+        }
+        return (count - 1).coerceAtLeast(0)
+    }
+
     fun hidden(index: Int): Boolean = last.isNotEmpty() && size[runOf(index.coerceIn(0, count - 1))] == 0
 
     /** The size the sheet gives it, in twips. */

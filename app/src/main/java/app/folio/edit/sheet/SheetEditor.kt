@@ -297,7 +297,7 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
         val sheet = sheet
         // By the rows the sheet has in use, so that the head does not widen while it scrolls.
         sheet.measured
-        val used = sheet.measure()?.rows?.at(canvas.size.height.toDouble()) ?: 0
+        val used = sheet.geometry?.rows?.indexOfSize(canvas.size.height.toLong()) ?: 0
         heads = layer.sizes(used + 1)
         layer.night = night
         layer.ground = Folio.docBg

@@ -396,12 +396,10 @@ internal class Sheet(val canvas: OfficeCanvasState) {
 
     suspend fun goto(address: String): Boolean = canvas.run(Uno("GoToCell", mapOf("ToPoint" to UnoArg.text(address))))
 
-    /** What a part change leaves behind. */
+    /** What a part change leaves behind. The engine tells the new cursor by itself, maybe before this. */
     fun turned() {
         geometry = null
         measured++
-        cursor = Block(0, 0, 0, 0)
-        range = null
         addressed = null
         sum = null
         average = null
