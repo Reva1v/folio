@@ -111,11 +111,11 @@ XlEdit … XlLandKb. G1 and G2 need neither C nor E.
 
 Files: `edit/slides/`, `strings_edit_slides.xml`. Screens: SlEdit … SlLandKb.
 
-- [ ] H1 Slide, thumbnails, text editing. Show it to the owner.
-- [ ] H2 Objects: select, move, resize, turn, layers, copy, delete, look; insert text, picture, shapes.
-- [ ] H3 Slides: add, duplicate, delete, reorder by dragging.
-- [ ] H4 Notes: engine's notes mode, shown as our text field under the slide.
-- [ ] H5 Landscape.
+- [x] H1 Slide, thumbnails, text editing. Show it to the owner.
+- [x] H2 Objects: select, move, resize, turn, layers, copy, delete, look; insert text, picture, shapes.
+- [x] H3 Slides: add, duplicate, delete, reorder by dragging.
+- [x] H4 Notes: engine's notes mode, shown as our text field under the slide.
+- [x] H5 Landscape. H1-H5 by code and a clean build; the engine's side tried in the Linux probe, not yet seen on a device.
 
 ## I. New files
 

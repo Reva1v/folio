@@ -122,7 +122,8 @@ internal fun SlideScreen(
         OfficeCanvas(canvas, PaddingValues(left, top, right, bottom.coerceAtLeast(0.dp)), night, touches, modifier)
 
         val typingOnSlide = canvas.cursor != null && up
-        val show = notes.focused || if (landscape) editor.noting else !typingOnSlide && !editor.panel && !zoomed
+        val under = !landscape && !typingOnSlide && !editor.panel && !zoomed
+        val show = notes.focused || editor.noting || under
         if (show) {
             Notes(
                 editor, canvas, notes, current,

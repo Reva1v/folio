@@ -10,7 +10,6 @@ import app.folio.edit.EditorFactory
 import app.folio.edit.Precheck
 import app.folio.edit.ZipParts
 import app.folio.edit.office.OfficeFiles
-import app.folio.edit.office.debugOffice
 import app.folio.ui.Icons
 import java.io.File
 import java.io.IOException
@@ -21,9 +20,7 @@ import kotlinx.coroutines.withContext
 object SlidesEditors : EditorFactory {
     private val extensions = setOf("pptx", "ppt", "odp")
 
-    // Debug builds only until the editor is whole.
-    override fun edits(name: String, format: Format) =
-        debugOffice != null && Format.extensionOf(name) in extensions && OfficeFiles.available
+    override fun edits(name: String, format: Format) = Format.extensionOf(name) in extensions && OfficeFiles.available
 
     override suspend fun check(context: Context, file: File): Precheck {
         val common = OfficeFiles.check(context, file)
