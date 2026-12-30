@@ -63,3 +63,11 @@ name closes a stage.
   (JPG, PNG): leave images out of it, they have their own apps.
 - The owner's editing design is ready: pages «Правка: …» of the same artifact; the main screens are saved in
   `docs/design/editing/` (`canvas.json` lists all of them). Stage 10 starts with the engine choice and a spec.
+- Owner's feedback from the phone, not coded yet:
+  1. A one-page PDF sits too low, it must be in the middle of the screen. Cause: `PdfView.minVerticalScrollPosition` centres
+     without the padding and `contentPadding` is then added on top. Fix in `PdfScreen`: load the document first; if the
+     page at fit width leaves room for the bar above it, use no padding and `VERTICAL_ALIGNMENT_CENTER`, else the padding
+     and `VERTICAL_ALIGNMENT_TOP`. The library reads `contentPadding` once, when the view is created.
+  2. Pinch out on a long PDF opens a grid of all pages (3 columns, `state.pagePicture` with an LruCache) with a slider for
+     fast scrolling; a tap goes to the page. Set `minZoom` near half of the fit zoom and go back to fit after the pinch.
+  Test file: `Folio-тест-300-страниц.pdf` on the desktop and in the phone's Download folder.
