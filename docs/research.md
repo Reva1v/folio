@@ -30,3 +30,15 @@ READMEs and were not tested by us.
   it, which does not concern a sideloaded app.
 - [Developer verification](https://developer.android.com/developer-verification/guides) goes global in 2027.
   ADB installs keep working; a free limited distribution account covers up to 20 devices.
+
+## Stack check for speed, 2026-12-30
+
+Vendor numbers, not ours. Our own measurements on the owner's phone belong to stage 5.
+
+| Part | Evidence | What we do |
+|---|---|---|
+| Compose | [Google's benchmark](https://developer.android.com/develop/ui/compose/performance/herobenchmark), Compose 1.13: 0% excess jank against Views on a lazy image grid; cold start 148 ms against 153 ms; scroll frame 3.5 ms against 3.1 ms. No independent 2026 benchmark found | R8 full mode and a baseline profile in release; judge speed on release builds only |
+| Haze | [Performance page](https://chrisbanes.github.io/haze/latest/performance/): cost depends on area and changing background | Blur on bars and sheets only, `HazePerformanceMode.Performance`, never over an open document's whole area |
+| `androidx.pdf` | [Release notes](https://developer.android.com/jetpack/androidx/releases/pdf) of the first alphas: slow on files over 250 MB; no fix recorded | Test a large file; fall back to pdf.js |
+| SheetJS | [Out of memory on workbooks of tens of MB](https://github.com/SheetJS/sheetjs/issues/1295) | Handle `onRenderProcessGone`, warn before opening a very large workbook |
+| Thumbnails | Rendering a page per card is the heaviest part of the library screen | One at a time in the background, small, cached on disk |
