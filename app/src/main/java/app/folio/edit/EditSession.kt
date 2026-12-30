@@ -142,7 +142,7 @@ class EditSession private constructor(override val context: Context, private val
             val own = extensionOf(meta.name, meta.format)
             val reason = (meta.target as? SaveTarget.CopyOnly)?.reason
             return when {
-                reason == CopyReason.FORMAT_NOT_WRITABLE && own == "xlsb" -> "xlsx"
+                reason == CopyReason.FORMAT_NOT_WRITABLE && own in setOf("xlsb", "xltx") -> "xlsx"
                 reason == CopyReason.MACROS && own in setOf("docm", "xlsm", "pptm") -> own.dropLast(1) + "x"
                 else -> own
             }
