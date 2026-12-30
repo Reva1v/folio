@@ -1060,7 +1060,7 @@ function odtEntry(zip, name) {
   if (!entry) return Promise.resolve(null);
   var size = entry._data && entry._data.uncompressedSize;
   if (size > ODT_MAX_XML) {
-    return Promise.reject(new Error("This document is too large to open here."));
+    return Promise.reject(new Error("Документ слишком большой."));
   }
   return entry.async("string");
 }
@@ -1084,7 +1084,7 @@ function vwReadOdt(buffer, container) {
             throw new Error("This document is protected by a password, and Gander " +
               "cannot open password-protected OpenDocument files.");
           }
-          if (!parts[0]) throw new Error("This file has no document inside it.");
+          if (!parts[0]) throw new Error("Внутри файла нет документа.");
           return {
             zip: zip,
             content: odtParse(parts[0], "text"),
@@ -1099,7 +1099,7 @@ function vwReadOdt(buffer, container) {
 
   return opened.then(function (file) {
     var body = file.content.getElementsByTagNameNS(ODT_NS.office, "text")[0];
-    if (!body) throw new Error("This is not an OpenDocument text document.");
+    if (!body) throw new Error("Это не текстовый документ OpenDocument.");
 
     var state = {
       prose: vwProseOpen(container),

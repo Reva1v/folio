@@ -314,7 +314,7 @@
     s.failed = true;
     var note = document.createElement("div");
     note.className = "pg-note";
-    note.textContent = "This page could not be drawn";
+    note.textContent = "Страницу не удалось показать";
     s.box.appendChild(note);
     if (!shown) {
       shown = true;

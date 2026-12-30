@@ -28,7 +28,7 @@
     --vw-ink: #1E1B15;
     --vw-field: #ffffff;
     --vw-field-line: #CFC5B2;
-    --vw-accent: #af2d18;
+    --vw-accent: #0B6E99;
     --vw-accent-ink: #ffffff;
     --vw-error-ink: #8c1d18;
     --vw-shadow: rgba(0, 0, 0, 0.15);
@@ -279,36 +279,36 @@
    */
   html.vw-night {
     --vw-gridline: #4D4636;
-    --vw-head-ground: #221F19;
+    --vw-head-ground: #17191D;
     --vw-head-ink: #B5AC9C;
-    --vw-head-line: #5A5242;
+    --vw-head-line: #3A3F48;
     --vw-lit-ground: #4A2A22;
     --vw-bar-line: #4D4636;
-    --vw-ground: #17130A;
-    --vw-card: #2D2A23;
-    --vw-ink: #E7E2D9;
-    --vw-field: #17130A;
-    --vw-field-line: #6B6250;
-    --vw-accent: #FFB39E;
-    --vw-accent-ink: #650B00;
+    --vw-ground: #0B0C0F;
+    --vw-card: #1B1D22;
+    --vw-ink: #F3F4F6;
+    --vw-field: #0B0C0F;
+    --vw-field-line: #4A4F59;
+    --vw-accent: #60CDFF;
+    --vw-accent-ink: #05202E;
     --vw-error-ink: #F2B8B5;
     --vw-shadow: rgba(0, 0, 0, 0.5);
   }
   html.vw-night body { background: var(--vw-ground); }
   html.vw-night table.vw-t { background: var(--vw-ground); }
   html.vw-night .vw-t td { color: var(--vw-ink); }
-  html.vw-night #tabs { background: #221F19; }
+  html.vw-night #tabs { background: #17191D; }
   html.vw-night #tabs button { color: var(--vw-head-ink); }
   html.vw-night #tabs button.active { background: var(--vw-card); color: var(--vw-ink); }
   html.vw-night #cellbar { background: var(--vw-card); box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4); }
-  html.vw-night .vw-art-text { background: var(--vw-ground); color: var(--vw-ink); border-color: #5A5242; }
-  html.vw-night .vw-art-missing { background: rgba(34, 31, 25, 0.94); border-color: #5A5242; color: var(--vw-head-ink); }
+  html.vw-night .vw-art-text { background: var(--vw-ground); color: var(--vw-ink); border-color: #3A3F48; }
+  html.vw-night .vw-art-missing { background: rgba(34, 31, 25, 0.94); border-color: #3A3F48; color: var(--vw-head-ink); }
   html.vw-night .vw-art-missing b { color: var(--vw-ink); }
 </style>
 <script src="lib/xlsx.full.min.js"></script>
 </head>
 <body>
-<div id="vw-status" class="vw-status vw-wait">Loading spreadsheet…</div>
+<div id="vw-status" class="vw-status vw-wait">Открываю таблицу…</div>
 <div id="sheet" data-vw-find><div id="grid"></div></div>
 <div id="cellbar" role="region" aria-label="Selected cell" hidden>
   <div class="vw-cb-top">

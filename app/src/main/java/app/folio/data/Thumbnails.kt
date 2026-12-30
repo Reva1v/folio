@@ -3,6 +3,7 @@ package app.folio.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.util.LruCache
 import android.util.Size
 import androidx.pdf.SandboxedPdfLoader
@@ -62,7 +63,14 @@ class Thumbnails(private val context: Context) {
     /** Office can save a picture of the first page inside the file. */
     private fun savedInside(file: DocFile): Bitmap? = ZipFile(file.path).use { zip ->
         val entry = zip.getEntry("docProps/thumbnail.jpeg") ?: return null
-        zip.getInputStream(entry).use { BitmapFactory.decodeStream(it) }
+        zip.getInputStream(entry).use { BitmapFactory.decodeStream(it) }?.takeUnless(::blank)
+    }
+
+    /** Some programs save an empty white picture, which says less than the format's own card. */
+    private fun blank(picture: Bitmap): Boolean {
+        val small = Bitmap.createScaledBitmap(picture, 16, 16, true)
+        val greens = (0 until 256).map { Color.green(small.getPixel(it % 16, it / 16)) }
+        return greens.max() - greens.min() < 12
     }
 
     private fun id(file: DocFile) = "${file.path}|${file.size}|${file.modified}"

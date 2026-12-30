@@ -22,11 +22,14 @@ import app.folio.viewer.ViewerCommands
 import app.folio.viewer.ViewerError
 import app.folio.viewer.ViewerState
 
-/** Shows a document with Gander's web pages. [top] and [foot] are the room for the bars, in dp. */
+/** Shows a document with Gander's web pages. [room] is what the bars cover. */
+class BarRoom(val top: Int, val foot: Int, /** How much of the top bar is out of sight. */ val gone: Int)
+
 @Composable
-fun WebDocument(file: OpenedFile, state: ViewerState, night: Boolean, top: Int, foot: Int, modifier: Modifier = Modifier) = AndroidView(
-    factory = { context -> DocumentWebView(context, file, state).apply { open(night, top, foot) } },
+fun WebDocument(file: OpenedFile, state: ViewerState, night: Boolean, room: BarRoom, modifier: Modifier = Modifier) = AndroidView(
+    factory = { context -> DocumentWebView(context, file, state).apply { open(night, room) } },
     modifier = modifier,
+    update = { it.keepClear(room) },
     onRelease = { it.release() },
 )
 
@@ -35,6 +38,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
     WebView(context), ViewerCommands {
     private val server = DocumentServer(context, file)
     private var port: WebMessagePortCompat? = null
+    private var room: BarRoom? = null
 
     init {
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -55,16 +59,24 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
         state.commands = this
     }
 
-    fun open(night: Boolean, top: Int, foot: Int) {
+    fun open(night: Boolean, room: BarRoom) {
         val query = buildString {
             append("?name=${Uri.encode(file.name)}&ext=${Uri.encode(Format.extensionOf(file.name))}")
             append("&ranged=${if (useRanges(file.size)) 1 else 0}")
             if (file.size > 0) append("&length=${file.size}")
-            append("&night=${if (night) 1 else 0}&top=$top&foot=$foot")
+            append("&night=${if (night) 1 else 0}&top=${room.top}&foot=${room.foot}")
             if (file.page > 1) append("&resume=${file.page}")
             file.place?.let { append("&at=$it") }
         }
         loadUrl("https://$HOST/assets/viewer/${file.format.page}$query")
+    }
+
+    /** The system tells the height of its bars only after the first frame, and the bars come and go. */
+    fun keepClear(room: BarRoom) {
+        this.room = room
+        tell(PortCommand.barHeight(room.top.toString()))
+        tell(PortCommand.footRoom(room.foot.toString()))
+        tell(PortCommand.barGone(room.gone.toString()))
     }
 
     fun release() {
@@ -103,6 +115,7 @@ private class DocumentWebView(context: Context, private val file: OpenedFile, pr
         )
         port = mine
         WebViewCompat.postWebMessage(this, WebMessageCompat("vw-search-port", arrayOf(theirs)), Uri.parse("https://$HOST"))
+        room?.let(::keepClear)
     }
 
     private fun heard(message: PortMessage?) {

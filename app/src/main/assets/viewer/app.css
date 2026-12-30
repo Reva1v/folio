@@ -14,7 +14,7 @@
   /* The password prompt's field */
   --vw-field: #ffffff;
   --vw-field-line: #CFC5B2;
-  --vw-accent: #af2d18;
+  --vw-accent: #0B6E99;
   --vw-accent-ink: #ffffff;
   --vw-error-ink: #8c1d18;
   --vw-shadow: rgba(0, 0, 0, 0.15);
@@ -256,13 +256,13 @@ body { background: var(--vw-ground); }
  */
 @media (prefers-color-scheme: dark) {
   :root {
-    --vw-ground: #17130A;
-    --vw-card: #2D2A23;
-    --vw-ink: #E7E2D9;
-    --vw-field: #17130A;
-    --vw-field-line: #6B6250;
-    --vw-accent: #FFB39E;
-    --vw-accent-ink: #650B00;
+    --vw-ground: #0B0C0F;
+    --vw-card: #1B1D22;
+    --vw-ink: #F3F4F6;
+    --vw-field: #0B0C0F;
+    --vw-field-line: #4A4F59;
+    --vw-accent: #60CDFF;
+    --vw-accent-ink: #05202E;
     --vw-error-ink: #F2B8B5;
     --vw-shadow: rgba(0, 0, 0, 0.5);
   }
@@ -275,10 +275,10 @@ body { background: var(--vw-ground); }
  * own, so a phone that is in dark mode sees no change and the two routes agree.
  */
 @media screen {
-  html.vw-night .vw-status { background: #2D2A23; color: #E7E2D9; }
+  html.vw-night .vw-status { background: #1B1D22; color: #F3F4F6; }
   html.vw-night .vw-status.vw-error { border-left-color: #F2B8B5; }
   html.vw-night .vw-error-title { color: #F2B8B5; }
-  html.vw-night .vw-elsewhere-btn { background: #FFB39E; color: #650B00; }
+  html.vw-night .vw-elsewhere-btn { background: #60CDFF; color: #05202E; }
 }
 
 /*

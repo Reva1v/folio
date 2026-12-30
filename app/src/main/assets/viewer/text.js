@@ -51,7 +51,7 @@ function showPage() {
     if (page.done) {
       more.hidden = true;
     } else {
-      moreNote.textContent = "Showing the first " + vwFormatSize(shown) + " of this file.";
+      moreNote.textContent = "Показано начало файла: " + vwFormatSize(shown) + ".";
       more.hidden = false;
       moreBtn.disabled = false;
     }
@@ -59,7 +59,7 @@ function showPage() {
 }
 
 moreBtn.addEventListener("click", function () {
-  showPage().catch(function (e) { vwError("Could not read the rest of this file", String(e), true); });
+  showPage().catch(function (e) { vwError("Не получилось прочитать остаток файла", String(e), true); });
 });
 
 /* Draws more of the file until [past] letters of it are on the page, or all of it is */

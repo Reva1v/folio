@@ -15,8 +15,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --epub-paper: #17130A;
-    --epub-ink: #E7E2D9;
+    --epub-paper: #0B0C0F;
+    --epub-ink: #F3F4F6;
     --epub-quiet: #A8A294;
     --epub-line: #3A362D;
   }

@@ -533,7 +533,7 @@ var MISSING = {
   chart: "A chart that cannot be shown here",
   table: "A table that cannot be shown here",
   diagram: "A diagram that cannot be shown here",
-  object: "An object that cannot be shown here",
+  object: "Объект, который здесь нельзя показать",
   picture: "A picture that cannot be shown here",
   format: "A picture in a format that cannot be shown here",
   shape: "A shape that cannot be shown here"
@@ -646,7 +646,7 @@ try {
     mediaProcess: true
   });
 } catch (e) {
-  vwError("Could not render this presentation", String(e));
+  vwError("Не получилось показать презентацию", String(e));
 }
 var vwChecks = 0;
 var vwPoll = setInterval(function () {
@@ -666,8 +666,8 @@ var vwPoll = setInterval(function () {
   } else if (vwChecks > 40) {
     clearInterval(vwPoll);
     vwError(
-      "Could not render this presentation",
-      "This .pptx may use features the built-in renderer does not understand yet."
+      "Не получилось показать презентацию",
+      "Возможно, в ней есть элементы, которые просмотр пока не понимает."
     );
   }
 }, 500);

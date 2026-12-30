@@ -142,13 +142,13 @@ var vwEpub = (function () {
     "  margin: 0 !important; padding: 0 !important; overflow: hidden !important;",
     "  transform-origin: 0 0 !important; }",
     "@media (prefers-color-scheme: dark) {",
-    "  .vw-flow html, .vw-flow body, .vw-flow body * { color: #E7E2D9 !important; }",
+    "  .vw-flow html, .vw-flow body, .vw-flow body * { color: #F3F4F6 !important; }",
     "  .vw-flow html, .vw-flow body, .vw-flow body *:not(img):not(svg):not(video) {",
     "    background-color: transparent !important; }",
-    "  .vw-flow a, .vw-flow a * { color: #FFB39E !important; }",
-    "  .vw-flow svg text, .vw-flow svg tspan { fill: #E7E2D9 !important; }",
+    "  .vw-flow a, .vw-flow a * { color: #60CDFF !important; }",
+    "  .vw-flow svg text, .vw-flow svg tspan { fill: #F3F4F6 !important; }",
     "  .vw-flow img[data-vw-ground=\"ink\"] { filter: invert(0.9) !important; }",
-    "  .vw-flow img[data-vw-ground=\"paper\"] { background-color: #E7E2D9 !important; }",
+    "  .vw-flow img[data-vw-ground=\"paper\"] { background-color: #F3F4F6 !important; }",
     "}"
   ].join("\n");
 
@@ -555,7 +555,7 @@ var vwEpub = (function () {
       var file = readFrom(refs[r].getAttribute("idref"));
       if (!file || !entry(file) || index[file] !== undefined) continue;
       if (locked[file]) {
-        throw problem("This book is locked",
+        throw problem("Книга защищена",
           "It is protected against copying (DRM), so only the app of the shop or library " +
           "it came from can open it.");
       }
@@ -724,7 +724,7 @@ var vwEpub = (function () {
       if (!entry("META-INF/container.xml")) throw new Error("not a book");
       return readLocks();
     }).catch(function () {
-      throw problem("Could not open this book", "It is not an EPUB, or the file is damaged.");
+      throw problem("Не получилось открыть книгу", "Это не EPUB, или файл повреждён.");
     }).then(function () {
       return text("META-INF/container.xml");
     }).then(function (source) {
@@ -944,7 +944,7 @@ var vwEpub = (function () {
       // One chapter that cannot be read leaves the rest of the book readable
       var holder = document.createElement("body");
       var said = document.createElement("p");
-      said.textContent = "This part of the book could not be read.";
+      said.textContent = "Эту часть книги не удалось прочитать.";
       holder.appendChild(said);
       return { body: holder, html: {}, own: {}, styles: [], drawn: null };
     }).then(function (made) {
@@ -2278,7 +2278,7 @@ var vwEpub = (function () {
   });
 
   function fail(e) {
-    vwError((e && e.vwTitle) || "Could not open this book", String((e && e.message) || e));
+    vwError((e && e.vwTitle) || "Не получилось открыть книгу", String((e && e.message) || e));
   }
 
   vwFetchDoc("buffer").then(open).then(function () {

@@ -560,13 +560,13 @@ var DOC_LID_CODEPAGES = {
 function docOpen(bytes) {
   var file = docCompound(bytes);
   var main = file.stream("WordDocument");
-  if (!main || main.length < 0x200) docFail("This is not a Word document: it has no text inside it.");
-  if (docU16(main, 0) !== 0xA5EC && docU16(main, 0) !== 0xA5DC) docFail("This is not a Word document.");
+  if (!main || main.length < 0x200) docFail("Это не документ Word: внутри нет текста.");
+  if (docU16(main, 0) !== 0xA5EC && docU16(main, 0) !== 0xA5DC) docFail("Это не документ Word.");
 
   var nFib = docU16(main, 2);
   var flags = docU16(main, 0x0A);
   if (flags & 0x100) {
-    docFail("This document is protected by a password, and Gander cannot open password-protected Word documents.");
+    docFail("Документ защищён паролем. Старые документы Word с паролем пока не открываются.");
   }
   var old = nFib < 0xC1;
   var doc = {
@@ -579,7 +579,7 @@ function docOpen(bytes) {
   };
   if (!doc.table) {
     if (old) doc.table = main;   // a Word 6 file keeps its tables in the one stream
-    else docFail("This Word document is damaged: its table stream is missing.");
+    else docFail("Документ Word повреждён.");
   }
 
   // The FIB's table of offsets: where each structure lies in the table stream
@@ -609,7 +609,7 @@ function docOpen(bytes) {
   }
   doc.at = entries;
   doc.ccp.all = doc.ccp.text + doc.ccp.ftn + doc.ccp.hdd + doc.ccp.mcr + doc.ccp.atn + doc.ccp.edn + doc.ccp.txbx + doc.ccp.hdrTxbx;
-  if (doc.ccp.all < 0 || doc.ccp.all > 64 * 1024 * 1024) docFail("This Word document is damaged.");
+  if (doc.ccp.all < 0 || doc.ccp.all > 64 * 1024 * 1024) docFail("Документ Word повреждён.");
 
   docPieces(doc);
   return doc;

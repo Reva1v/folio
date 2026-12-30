@@ -166,7 +166,7 @@ function vwSheetCells(grid, bar, host) {
     var text = sheet.text(cell);
     valueEl.textContent = text;
     valueEl.classList.toggle("vw-cb-none", !text);
-    if (!text) valueEl.textContent = "Empty";
+    if (!text) valueEl.textContent = "Пусто";
     moreEl.textContent = "";
     if (cell && cell.f) moreEl.appendChild(line("vw-cb-formula", "", "=" + cell.f));
     else if (cell && !sheet.written && (cell.t === "n" || cell.t === "d") && cell.v !== undefined) {

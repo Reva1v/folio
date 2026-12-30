@@ -1032,7 +1032,7 @@ function vwReadRtf(buffer, container) {
     if (b === 0x7B) {                       // {
       rtfFlushBytes(state);
       state.skip = 0;
-      if (stack.length > 2000) throw new Error("This document is nested too deeply to read.");
+      if (stack.length > 2000) throw new Error("Документ устроен слишком сложно.");
       stack.push(g);
       var twin = g.unicodeTwin;
       g.unicodeTwin = false;

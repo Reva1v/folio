@@ -245,12 +245,12 @@ function pptOpen(bytes) {
   var doc = dual || file.stream("PowerPoint Document");
   var user = dual ? file.stream("PP97_DUALSTORAGE/Current User") : file.stream("Current User");
   if (!doc) {
-    if (file.stream("EncryptionInfo")) docFail("This presentation is protected by a password, and Gander cannot open password-protected presentations.");
-    if (file.stream("PP40") || file.stream("Header")) docFail("This is a PowerPoint 95 presentation or older, which Gander cannot read.");
-    docFail("This is not a PowerPoint presentation.");
+    if (file.stream("EncryptionInfo")) docFail("Презентация защищена паролем. Старые презентации с паролем пока не открываются.");
+    if (file.stream("PP40") || file.stream("Header")) docFail("Презентация из PowerPoint 95 или старше, такой формат не читается.");
+    docFail("Это не презентация PowerPoint.");
   }
   if (user && user.length >= 20 && docU32(user, 12) === 0xF3D1C4DF) {
-    docFail("This presentation is protected by a password, and Gander cannot open password-protected presentations.");
+    docFail("Презентация защищена паролем. Старые презентации с паролем пока не открываются.");
   }
 
   // The last save, from Current User, or failing that the last one in the stream
@@ -300,7 +300,7 @@ function pptOpen(bytes) {
     var tops = pptChildren(doc, 0, doc.length);
     for (var d = 0; d < tops.length; d++) if (tops[d].type === 0x03E8) docRec = tops[d];
   }
-  if (!docRec) docFail("This PowerPoint presentation is damaged.");
+  if (!docRec) docFail("Презентация повреждена.");
 
   // The pictures: the blip store's entries, each holding its picture or pointing into
   // the Pictures stream, decoded only when a slide shows one
@@ -426,7 +426,7 @@ var PPT_BULLETS = ["•", "–", "•", "–", "»"];
  */
 function vwReadPpt(buffer, container) {
   var deck = pptOpen(new Uint8Array(buffer));
-  if (!deck.slides.length) docFail("This presentation has no slides.");
+  if (!deck.slides.length) docFail("В презентации нет слайдов.");
   var prose = vwProseOpen(container);
   vwPptNote(prose);
 
@@ -463,7 +463,7 @@ function vwReadPpt(buffer, container) {
 
   for (var s = 0; s < deck.slides.length; s++) {
     var slide = deck.slides[s];
-    var label = "Slide " + (s + 1);
+    var label = "Слайд " + (s + 1);
     var named = slide.title.map(function (t) { return t.text; }).join("\n").replace(/^\s+|\s+$/g, "");
 
     // The slide's number over its title, or as its heading when it has none, so that a
@@ -499,7 +499,7 @@ function vwReadPpt(buffer, container) {
     if (!named && !blocks.length && !slide.notes.length) {
       var none = document.createElement("p");
       none.className = empty;
-      none.textContent = "No text or pictures on this slide";
+      none.textContent = "На слайде нет текста и картинок";
       body.appendChild(none);
     }
 
@@ -508,7 +508,7 @@ function vwReadPpt(buffer, container) {
       notes.className = notesBox;
       var nh = document.createElement("p");
       nh.className = notesHead + " vw-keep-next";
-      nh.textContent = "Notes";
+      nh.textContent = "Заметки";
       notes.appendChild(nh);
       paragraphs(notes, slide.notes, 12);
       body.appendChild(notes);
@@ -535,7 +535,7 @@ function vwPptNote(prose) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "vw-elsewhere-btn";
-    button.textContent = "Open in another app";
+    button.textContent = "Открыть в другом приложении";
     button.addEventListener("click", function () { vwTellApp("elsewhere"); });
     note.appendChild(button);
   });

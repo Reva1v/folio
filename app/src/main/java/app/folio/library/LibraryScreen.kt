@@ -242,7 +242,7 @@ private fun FileCard(file: DocFile, record: FileRecord?, thumbnails: Thumbnails,
     modifier.clip(CardShape).border(1.dp, Folio.Outline, CardShape).combinedClickable(onLongClick = onMenu, onClick = onOpen),
 ) {
     Picture(file, thumbnails, Modifier.fillMaxSize())
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.4f to Color.Transparent, .8f to Color(0xD9000000), 1f to Color(0xF2000000))))
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(.25f to Color.Transparent, .62f to Color(0xCC000000), 1f to Color(0xF2000000))))
     Badge(file.format, file.name, Modifier.padding(10.dp))
     if (record?.favourite == true) Icon(Icons.StarOn, null, Modifier.align(Alignment.TopEnd).padding(10.dp).size(18.dp), Color(0xFFFFC83D))
     Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 11.dp)) {

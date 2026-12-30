@@ -78,7 +78,10 @@ fun PdfScreen(
             onFallback()
         }
     }
-    DisposableEffect(document) { onDispose { document?.close() } }
+    DisposableEffect(document) {
+        val shown = document
+        onDispose { shown?.close() }
+    }
     LaunchedEffect(document) {
         if (document == null) return@LaunchedEffect
         snapshotFlow { viewer.firstVisiblePage }.distinctUntilChanged().collect { if (!state.loading) state.page = it + 1 }
@@ -166,7 +169,7 @@ private class PdfCommands(
 
     private companion object {
         const val PART = 20
-        const val CURRENT = 0x99FF9800.toInt()
-        const val OTHER = 0x66FFE066
+        const val CURRENT = 0xFFFFA726.toInt()
+        const val OTHER = 0xFFFFEE8C.toInt()
     }
 }

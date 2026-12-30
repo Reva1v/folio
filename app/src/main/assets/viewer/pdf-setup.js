@@ -31,7 +31,7 @@ if (vwPdfBlocked && vwParams.get("simple") === "1") {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "vw-simple-btn";
-    button.textContent = "Open in simple view";
+    button.textContent = "Открыть упрощённо";
     button.setAttribute("aria-describedby", "vw-simple-caveat");
     var caveat = document.createElement("div");
     caveat.id = "vw-simple-caveat";

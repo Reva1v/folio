@@ -86,5 +86,5 @@ vwFetchDoc("buffer")
       { skip: Math.abs(vwProseRectScale - 1) > 0.02 });
   })
   .catch(function (e) {
-    vwOpenFailed("Could not open this document", String(e && e.message || e));
+    vwOpenFailed("Не получилось открыть документ", String(e && e.message || e));
   });

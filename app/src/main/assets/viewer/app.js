@@ -56,7 +56,7 @@ function vwError(title, detail, kept) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "vw-elsewhere-btn";
-    button.textContent = "Open in another app";
+    button.textContent = "Открыть в другом приложении";
     button.addEventListener("click", function () { vwTellApp("elsewhere"); });
     el.appendChild(button);
   });
@@ -116,14 +116,14 @@ function vwAskPassword(heading, wrong, answer) {
     retryNote.id = "vw-pw-alert";
     retryNote.className = "vw-ask-alert";
     retryNote.setAttribute("role", "alert");
-    retryNote.textContent = "That password did not work.";
+    retryNote.textContent = "Пароль не подошёл.";
     el.appendChild(retryNote);
   }
 
   var label = document.createElement("label");
   label.className = "vw-ask-label";
   label.htmlFor = "vw-pw";
-  label.textContent = "Enter its password to open it.";
+  label.textContent = "Введи пароль, чтобы открыть файл.";
   el.appendChild(label);
 
   /* A form, not a bare button, so the on-screen keyboard's Go key submits too. */
@@ -160,7 +160,7 @@ function vwAskPassword(heading, wrong, answer) {
     /* Drop the answer out of the DOM on the way past, and put the status line
        back so that decrypting a large document does not read as a dead tap. */
     input.value = "";
-    vwStatus("Opening document…");
+    vwStatus("Открываю документ…");
     answer(pw);
   });
 
@@ -979,5 +979,5 @@ window.onerror = function (message) {
   /* A drawn document stays, with Search, Night mode and Print; the engine still logs the error,
      since this does not return true. */
   if (vwShown) return;
-  vwError("Something went wrong while rendering", String(message));
+  vwError("Не получилось показать документ", String(message));
 };

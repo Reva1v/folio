@@ -7,7 +7,7 @@
    matched on lightness rather than picked by eye: this is L* 29.0 where the Blue Grey
    700 it replaces was 29.1, so a page sits against exactly as much contrast as it did
    before and only the temperature has moved. */
-body { background: #48443D; }
+body { background: #14161A; }
 
 /* The strip between two pages. One declaration, three consumers: .pg's margin draws
    it, .vw-gap bridges it so a selection can cross it, and PAGE_PITCH counts it into

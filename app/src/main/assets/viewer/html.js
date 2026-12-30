@@ -178,5 +178,5 @@
       vwStatusDone();
       vwSpot.keep(function () { return body; });
     })
-    .catch(function (e) { vwOpenFailed("Could not show this web page", String(e)); });
+    .catch(function (e) { vwOpenFailed("Не получилось показать страницу", String(e)); });
 })();

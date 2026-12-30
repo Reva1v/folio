@@ -23,7 +23,7 @@ if (!vwWebViewTooOld("Markdown files")) {
         vwSpot.keep(function () { return content; });
       });
     })
-    .catch(function (e) { vwOpenFailed("Could not render this Markdown file", String(e)); });
+    .catch(function (e) { vwOpenFailed("Не получилось показать файл Markdown", String(e)); });
 }
 
 /* The file's HTML shares the page with Gander's card and title bar, so it may not bring a

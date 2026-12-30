@@ -482,5 +482,5 @@ if (!vwWebViewTooOld("Word documents")) {
       vwResume();
       vwReadContents();
     })
-    .catch(function (e) { vwOpenFailed("Could not render this Word document", String(e)); });
+    .catch(function (e) { vwOpenFailed("Не получилось показать документ Word", String(e)); });
 }

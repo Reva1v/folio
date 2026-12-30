@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -61,6 +61,7 @@ import app.folio.ui.MainButton
 import app.folio.ui.Message
 import app.folio.ui.glass
 import app.folio.viewer.pdf.PdfScreen
+import app.folio.viewer.web.BarRoom
 import app.folio.viewer.web.WebDocument
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -81,6 +82,12 @@ fun ViewerScreen(
     val top = insets.calculateTopPadding() + 68.dp
     val foot = insets.calculateBottomPadding() + 8.dp
     val error = state.error
+    // The system reports its bars after the first frame; a document laid out before that starts under our bar
+    var measured by remember { mutableStateOf(false) }
+    LaunchedEffect(insets.calculateTopPadding()) {
+        if (insets.calculateTopPadding() == 0.dp) delay(150)
+        measured = true
+    }
 
     fun stopFinding() {
         finding = false
@@ -98,12 +105,20 @@ fun ViewerScreen(
             !allowed -> Message(stringResource(R.string.large_title), stringResource(R.string.large_detail, sizeText(file.size))) {
                 MainButton(stringResource(R.string.open_anyway)) { allowed = true }
             }
+            !measured -> Unit
             file.format == Format.PDF && !webPdf -> PdfScreen(
                 file, state, night, PaddingValues(top = top, bottom = foot), taps, onFallback = { webPdf = true },
             ) { wrong, onPassword -> PasswordDialog(wrong, onBack, onPassword) }
-            else -> WebDocument(file, state, night, top.value.roundToInt(), foot.value.roundToInt(), taps)
+            else -> WebDocument(
+                file, state, night,
+                BarRoom(top.value.roundToInt(), foot.value.roundToInt(), if (bars || finding) 0 else (top - insets.calculateTopPadding()).value.roundToInt()),
+                taps,
+            )
         }
         if (state.loading && error == null && allowed) CircularProgressIndicator(Modifier.align(Alignment.Center), Folio.Accent)
+
+        // The clock and the battery stay readable over a white page
+        Box(Modifier.fillMaxWidth().height(insets.calculateTopPadding()).background(Folio.Background.copy(alpha = .85f)))
 
         AnimatedVisibility(
             bars || finding, Modifier.align(Alignment.TopCenter),
@@ -153,7 +168,7 @@ private fun PageBar(state: ViewerState, modifier: Modifier) = Row(
 
 @Composable
 private fun FindBar(state: ViewerState, modifier: Modifier, onClose: () -> Unit) = Row(
-    modifier.imePadding().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically,
+    modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
