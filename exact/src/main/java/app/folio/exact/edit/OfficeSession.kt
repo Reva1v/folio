@@ -169,16 +169,16 @@ class OfficeSession private constructor(
     // Commands
 
     /**
-     * Waits until the engine has carried [command] out; false after 10 s. True does not mean that something changed:
-     * the engine's own word for that is wrong, look at the state and at [OfficeEvent.Dirty].
+     * Waits until the engine has carried [command] out; false after [limit] ms, 10 s by itself. True does not mean that
+     * something changed: the engine's own word for that is wrong, look at the state and at [OfficeEvent.Dirty].
      */
-    suspend fun run(command: Uno): Boolean {
+    suspend fun run(command: Uno, limit: Long = COMMAND_MILLIS): Boolean {
         UnoCatalog.check(command)
         val request = requests.incrementAndGet()
         val reply = CompletableDeferred<ByteArray?>()
         try {
             send(request, reply) { it.command(number, request, ".uno:${command.name}", command.json()) }
-            return withTimeoutOrNull(COMMAND_MILLIS) { reply.await() } != null || reply.isCompleted
+            return withTimeoutOrNull(limit) { reply.await() } != null || reply.isCompleted
         } finally {
             if (replies.remove(request) != null) tell { it.cancel(number, request) }
         }
