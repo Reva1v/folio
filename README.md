@@ -24,11 +24,12 @@ PDF, Word, Excel, PowerPoint, Markdown and text files open on the phone itself; 
 
 | | |
 |---|---|
-| 📚 **All documents in one place** | Every document on the phone, with folders, search by name, recent files, favourites, sorting, grid or list. Rename, share, move to the trash. |
+| 📚 **All documents in one place** | Every document on the phone with a picture of its first page, with folders, search by name, recent files, favourites, sorting, grid or list. Rename, share, move to the trash. |
 | 📖 **Comfortable reading** | Zoom, find in the document, table of contents, page strip and page grid, return to where you stopped. |
 | 🎯 **Exact view** | Word documents, spreadsheets and presentations laid out by LibreOffice, closer to what you see on a computer. |
 | ✏️ **Text and Markdown editing** | Edit notes, code and CSV as text, with a Markdown preview. Encoding and line endings stay as they were. |
 | 🖊️ **PDF marks and signature** | Highlight, underline, strike out, draw, add text boxes and notes, sign, fill in forms. |
+| 📝 **Word, Excel and PowerPoint editing** | Text, styles, lists, tables and find and replace in documents; cells, formulas, formats, sorting and rows in spreadsheets; text, shapes, pictures and notes on slides. |
 | 🗂️ **PDF pages** | Turn, delete, reorder, add pages from another PDF, save some as a separate file. |
 | 🛟 **Drafts** | Editing starts with the pencil, and the original does not change until you save. Unsaved work is kept as a draft. |
 | 🌙 **Look** | Dark, light or system theme, five accent colours, night mode for documents. |
@@ -49,9 +50,9 @@ The interface is in Russian only.
 | Text and code | `txt`, `log`, `json`, `xml`, `yaml`, `yml`, `toml`, `ini`, `cfg`, `conf`, `properties`, `gradle`, `kt`, `java`, `py`, `js`, `ts`, `css`, `sh`, `c`, `cpp`, `h`, `hpp`, `rs`, `go`, `rb`, `php`, `sql`, `swift`, `dart`, `tex`, `srt`, `vtt`, `nfo` |
 | Images | `jpg`, `jpeg`, `png`, `webp`, `bmp`, `gif`, `svg`, `avif`, `ico` — shown by the viewer, not listed in the library |
 
-## In progress
+## Editing Office files
 
-Editing of Word documents, Excel spreadsheets and slides is written on a separate branch and not checked yet. It is not part of the app described here.
+`docx`, `docm`, `doc`, `odt`, `rtf`, `xlsx`, `xlsm`, `xls`, `ods`, `pptx`, `ppt` and `odp` are edited by the LibreOffice engine; `xltx` and `xlsb` only as an `xlsx` copy. When a file holds something that saving may change (macros, charts, comments in threads and the like), Folio says so first and offers to work on a copy. Keep a copy of important files: this editing is new.
 
 ## Installation
 
