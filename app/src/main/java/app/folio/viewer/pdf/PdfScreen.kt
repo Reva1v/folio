@@ -126,12 +126,11 @@ private fun Pages(
     LaunchedEffect(pages) {
         try {
             snapshotFlow { pages.width }.first { it > 0 }
-            val sizes = launch { pages.measure() }
-            snapshotFlow { pages.pageHeight(0) }.first { it > 0f }
-            if (file.page > 1) pages.goTo(file.page - 1)
+            val page = (file.page - 1).coerceIn(0, pages.count - 1)
+            pages.openAt(page)
             state.commands = PdfCommands(pages, state, scope)
             state.loading = false
-            sizes.join()
+            pages.measureAll()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

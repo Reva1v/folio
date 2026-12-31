@@ -140,11 +140,9 @@ private fun Sheets(editor: PdfEditor, shown: Shown, room: PaddingValues, night: 
     LaunchedEffect(pages) {
         try {
             snapshotFlow { pages.width }.first { it > 0 }
-            val sizes = launch { pages.measure() }
-            snapshotFlow { pages.pageHeight(0) }.first { it > 0f }
-            val back = shown.pages.indexOfFirst { it.id == editor.at }
-            if (back > 0) pages.goTo(back)
-            sizes.join()
+            val back = shown.pages.indexOfFirst { it.id == editor.at }.coerceIn(0, pages.count - 1)
+            pages.openAt(back)
+            pages.measureAll()
             snapshotFlow { pages.current }.collect { editor.at = shown.pages.getOrNull(it)?.id }
         } catch (e: CancellationException) {
             throw e
