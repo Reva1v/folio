@@ -8,6 +8,10 @@ Downloads the official F-Droid build of "LibreOffice Viewer" (org.documentfounda
 it against the SHA-256 published in F-Droid's signed index, and takes out of it the native libraries and the data
 LibreOfficeKit needs. The installed ABIs are exactly the requested ones.
 
+That APK lacks the language tag data of liblangtag, without which LibreOffice refuses every tag such as «ru-RU» and
+silently stays in English («$», a decimal point, month first). It is added from the source archive that LibreOffice
+itself builds from, pinned to the SHA-256 in its download.lst.
+
 .EXAMPLE
 pwsh exact/fetch-payload.ps1
 .EXAMPLE
@@ -44,21 +48,7 @@ New-Item -ItemType Directory -Force $CacheDir | Out-Null
 function Get-Apk([string] $abiName) {
     $pin = $pins[$abiName]
     $name = "org.documentfoundation.libreoffice_$($pin.code).apk"
-    $apk = Join-Path $CacheDir $name
-    if (-not (Test-Path $apk) -or (Get-FileHash $apk -Algorithm SHA256).Hash -ne $pin.sha256) {
-        $part = "$apk.part"
-        Write-Host "Downloading $name (about 90 MB)"
-        curl.exe -sSfL --retry 3 --speed-time 60 --speed-limit 10000 -o $part "https://f-droid.org/repo/$name"
-        if ($LASTEXITCODE -ne 0) { throw "download of $name failed (curl $LASTEXITCODE)" }
-        $actual = (Get-FileHash $part -Algorithm SHA256).Hash
-        if ($actual -ne $pin.sha256) {
-            Remove-Item $part
-            throw "SHA-256 of $name is $actual, expected $($pin.sha256)"
-        }
-        Move-Item -Force $part $apk
-    }
-    Write-Host "SHA-256 of $name is correct"
-    $apk
+    Get-Pinned $name "https://f-droid.org/repo/$name" $pin.sha256 'about 90 MB'
 }
 
 function Expand-Entry($entry, [string] $root, [string] $relative) {
@@ -68,8 +58,37 @@ function Expand-Entry($entry, [string] $root, [string] $relative) {
     [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
 }
 
+# LANGTAG: LIBLANGTAG_TARBALL and LIBLANGTAG_SHA256SUM in download.lst of libreoffice-26.2.7.3.
+$langtag = @{
+    name = 'liblangtag-0.6.8'; sha256 = 'a96975b79ddd8fef6d9295c083fe3f1afa1a8898a57235d4069255ade44e5cf2'
+}
+# Where the engine on Android looks: <its data directory>/share/liblangtag.
+$langtagFiles = @('language-subtag-registry.xml', 'common/bcp47/*.xml', 'common/supplemental/likelySubtags.xml',
+    'common/supplemental/supplementalMetadata.xml')
+
+# A file of the cache, downloaded unless it is there and whole.
+function Get-Pinned([string] $name, [string] $url, [string] $sha256, [string] $size) {
+    $file = Join-Path $CacheDir $name
+    if (-not (Test-Path $file) -or (Get-FileHash $file -Algorithm SHA256).Hash -ne $sha256) {
+        $part = "$file.part"
+        Write-Host "Downloading $name ($size)"
+        curl.exe -sSfL --retry 3 --speed-time 60 --speed-limit 10000 -o $part $url
+        if ($LASTEXITCODE -ne 0) { throw "download of $name failed (curl $LASTEXITCODE)" }
+        $actual = (Get-FileHash $part -Algorithm SHA256).Hash
+        if ($actual -ne $sha256) {
+            Remove-Item $part
+            throw "SHA-256 of $name is $actual, expected $sha256"
+        }
+        Move-Item -Force $part $file
+    }
+    Write-Host "SHA-256 of $name is correct"
+    $file
+}
+
 $apks = [ordered]@{}
 foreach ($abiName in $Abi) { $apks[$abiName] = Get-Apk $abiName }
+$langtagArchive = Get-Pinned "$($langtag.name).tar.bz2" "https://dev-www.libreoffice.org/src/$($langtag.name).tar.bz2" `
+    $langtag.sha256 'about 1 MB'
 
 $jni = Join-Path $payload 'jniLibs'
 $assets = Join-Path $payload 'assets'
@@ -99,6 +118,25 @@ foreach ($abiName in $apks.Keys) {
         throw "no liblo-native-code.so for $abiName in the APK"
     }
 }
+
+# Copied into the engine's data directory with the rest of assets/unpack.
+$extracted = Join-Path $CacheDir $langtag.name
+if (Test-Path $extracted) { Remove-Item -Recurse -Force $extracted }
+tar -xjf $langtagArchive -C $CacheDir
+if ($LASTEXITCODE -ne 0) { throw "$($langtag.name).tar.bz2 was not unpacked (tar $LASTEXITCODE)" }
+$data = Join-Path $extracted 'data'
+foreach ($pattern in $langtagFiles) {
+    $found = @(Get-ChildItem -File (Join-Path $data $pattern))
+    if (-not $found) { throw "no $pattern in $($langtag.name)" }
+    foreach ($file in $found) {
+        $relative = 'share/liblangtag/' + [IO.Path]::GetRelativePath($data, $file.FullName).Replace('\', '/')
+        $target = Join-Path $assets "unpack/$relative"
+        New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+        Copy-Item $file.FullName $target
+        $unpack.Add($relative)
+    }
+}
+Remove-Item -Recurse -Force $extracted
 
 # What the app reads at run time: the version, the ABIs present and the files to copy out of the APK.
 $lines = @("version=$version") + @($apks.Keys | ForEach-Object { "abi=$_" }) +
