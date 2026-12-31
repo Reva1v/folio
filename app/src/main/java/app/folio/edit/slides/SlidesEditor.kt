@@ -330,6 +330,8 @@ internal class SlidesEditor(host: EditHost) : OfficeEditor(host) {
         open.run(
             if (name.startsWith("Line")) Uno(name) else Uno(name, mapOf("CreateDirectly" to UnoArg.flag(true))),
         )
+        // The tool stays in the engine's hand, and the next touch would draw a second, tiny shape.
+        open.run(Uno("SelectObject"))
     }
 
     fun insertPicture() {
