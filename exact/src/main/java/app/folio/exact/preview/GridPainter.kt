@@ -22,6 +22,9 @@ internal object GridPainter {
     private const val SMALLEST = 1.2f
     private const val LARGEST = 1.9f
     private const val PAD = 3f
+
+    /** The smallest part of its size that a number is written in before it becomes ###. */
+    private const val SHRINK = 0.72f
     private const val GRID = 0xFFD5DAE0.toInt()
 
     fun paint(grid: Grid, locale: Locale): Bitmap {
@@ -152,16 +155,25 @@ internal object GridPainter {
                 var digits = 9
                 while (text.measureText(shown) > room && digits > 1) shown = CellFormat.general(number, locale, digits--)
             }
-            // A number is never cut: a part of it would read as another number.
-            if (number != null && text.measureText(shown) > room) shown = "###"
+            // A number is never cut: a part of it would read as another number. Excel writes ### as soon as it does not
+            // fit; on a preview a slightly smaller number says more.
+            if (number != null) {
+                val fits = (box.width() - pad) / text.measureText(shown)
+                if (fits < SHRINK) shown = "###" else if (fits < 1) text.textSize *= fits
+            }
 
             if (look.wrap && number == null) return writeWrapped(shown, box, pad, across, look)
             shown = shown.replace('\n', ' ')
             val width = text.measureText(shown)
-            val x = when (across) {
-                Across.RIGHT -> box.right - pad - width
+            var x = when (across) {
+                Across.RIGHT -> maxOf(box.right - pad - width, if (number == null) -Float.MAX_VALUE else box.left)
                 Across.CENTER -> box.centerX() - width / 2
                 else -> box.left + pad
+            }
+            // A centred title that is too long keeps its beginning in sight: of the merged area, or of the picture.
+            if (across == Across.CENTER && number == null && width > room) {
+                x = if (grid.rightToLeft) minOf(x, (if (free) WIDTH.toFloat() else box.right) - pad - width)
+                else maxOf(x, (if (free) 0f else box.left) + pad)
             }
             val metrics = text.fontMetrics
             val baseline = when (look.down) {

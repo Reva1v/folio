@@ -29,6 +29,10 @@ Word or slide preview.
 It is bound without `BIND_IMPORTANT`, its worker thread has nice 5. Not the background scheduling group: it would keep
 the engine on the small cores and the picture would come several times later.
 
+The grid is 480 x 740 pixels, narrower than any card, so cutting it to a card does not cut its sides. A number that
+does not fit its column is written up to 28 % smaller before it becomes `###`. Charts, pictures in sheets, table
+styles and conditional formatting are not drawn.
+
 ## Giving way
 
 Drawing is allowed (`Previewer.allowed`) between `MainActivity.onStart` and `onStop`. `ViewerActivity.onStart`
