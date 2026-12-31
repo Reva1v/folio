@@ -19,15 +19,37 @@ internal class Refused(val text: Int) : Exception()
 internal object Installation {
     /**
      * Writes [apk] into a new session and returns its id. The digest is taken of the very bytes the installer gets.
-     * Throws [Refused] for a file that is not our newer version.
+     * Throws [Refused] for a file that is not our newer version. The profile of the release, where it lies beside the
+     * APK and is what the release says, goes in too; a session that does not take it is made again without.
      */
     fun write(context: Context, apk: File, release: Release): Int {
         check(context, apk)
+        val profile = profile(apk, release) ?: return session(context, apk, release, null)
+        return runCatching { session(context, apk, release, profile) }.getOrElse {
+            if (it is Refused) throw it
+            profileOf(apk, release).delete()
+            session(context, apk, release, null)
+        }
+    }
+
+    fun profileOf(apk: File, release: Release) = File(apk.parentFile, release.profileFile)
+
+    /** The bytes to hand over, read whole so that exactly what was checked is written. */
+    private fun profile(apk: File, release: Release): ByteArray? {
+        val expected = release.profile ?: return null
+        return runCatching {
+            val file = profileOf(apk, release)
+            if (file.length() != expected.size) return null
+            file.readBytes().takeIf { MessageDigest.getInstance("SHA-256").digest(it).toHexString() == expected.sha256 }
+        }.getOrNull()
+    }
+
+    private fun session(context: Context, apk: File, release: Release, profile: ByteArray?): Int {
         val installer = context.packageManager.packageInstaller
         installer.mySessions.forEach { abandon(context, it.sessionId) }
         val params = SessionParams(SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
-            setSize(release.size)
+            setSize(release.size + (profile?.size ?: 0))
             setInstallReason(PackageManager.INSTALL_REASON_USER)
             // Honoured once this app has installed itself before; until then the system asks
             setRequireUserAction(SessionParams.USER_ACTION_NOT_REQUIRED)
@@ -51,6 +73,11 @@ internal object Installation {
                     session.fsync(to)
                 }
                 if (written != release.size || digest.digest().toHexString() != release.sha256) throw Refused(R.string.update_problem_broken)
+                // Named as the APK is: the system takes a .dm for the APK of the same name
+                if (profile != null) session.openWrite("Folio.dm", 0, profile.size.toLong()).use { to ->
+                    to.write(profile)
+                    session.fsync(to)
+                }
             }
         } catch (e: Exception) {
             abandon(context, id)

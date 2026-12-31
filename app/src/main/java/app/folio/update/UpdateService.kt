@@ -18,6 +18,7 @@ import android.os.SystemClock
 import app.folio.MainActivity
 import app.folio.R
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -158,7 +159,7 @@ class UpdateService : Service() {
         tell(state(STATE_LOADING, version, 0, release.size))
         downloads.execute {
             val problem = try {
-                fetch(release, url, sha, stop)
+                fetch(release, url, sha, stop).also { if (it == null && !stop.get()) fetchProfile(release) }
             } catch (_: ForeignAddress) {
                 Problem.ADDRESS
             } catch (_: IOException) {
@@ -195,7 +196,8 @@ class UpdateService : Service() {
         val target = File(folder, release.file)
         // The digest is in the name: a release published anew never goes on from the old bytes
         val part = File(folder, "${release.file}-${sha.take(12)}.part")
-        folder.listFiles().orEmpty().filter { it != target && it != part }.forEach { it.delete() }
+        val profile = File(folder, release.profileFile)
+        folder.listFiles().orEmpty().filter { it != target && it != part && it != profile }.forEach { it.delete() }
         if (target.length() == release.size && hash(target) == sha) return null
         target.delete()
         if (part.length() > release.size) part.delete()
@@ -241,6 +243,27 @@ class UpdateService : Service() {
             return Problem.BROKEN
         }
         return if (part.renameTo(target)) null else Problem.INTERRUPTED
+    }
+
+    /** The profile beside the APK, whole and checked, or none: it is small, one try, and its failure is nobody's. */
+    private fun fetchProfile(release: Release) {
+        val profile = release.profile ?: return
+        val target = File(folder(), release.profileFile)
+        if (target.length() == profile.size && hash(target) == profile.sha256) return
+        target.delete()
+        runCatching {
+            val connection = get(profile.url, mapOf("Accept-Encoding" to "identity", "Accept" to "application/octet-stream"))
+            try {
+                if (connection.responseCode != 200) return
+                // Exactly as many bytes as the release says, more are never read; a shorter answer throws
+                val bytes = ByteArray(profile.size.toInt())
+                DataInputStream(connection.inputStream).use { it.readFully(bytes) }
+                target.writeBytes(bytes)
+                if (hash(target) != profile.sha256) target.delete()
+            } finally {
+                connection.disconnect()
+            }
+        }.onFailure { target.delete() }
     }
 
     private fun discard(part: File): Problem? {

@@ -347,9 +347,19 @@ class Updater private constructor(private val app: Context) {
             PackageInstaller.STATUS_SUCCESS -> idle()
             else -> {
                 idle(Installation.textOf(status))
-                scope.launch { app.updates.edit { it.remove(INSTALLING) } }
+                scope.launch {
+                    app.updates.edit { it.remove(INSTALLING) }
+                    // A profile the system does not accept is no reason to stay on the old version
+                    if (status == PackageInstaller.STATUS_FAILURE_INVALID && dropProfile()) update()
+                }
             }
         }
+    }
+
+    /** True when there was one to drop, so the install is tried again only once. */
+    private suspend fun dropProfile(): Boolean {
+        val release = release() ?: return false
+        return Installation.profileOf(apk(release), release).delete()
     }
 
     private fun textOf(problem: String) = when (Problem.entries.find { it.name == problem }) {
