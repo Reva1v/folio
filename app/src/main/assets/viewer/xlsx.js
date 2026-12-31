@@ -32,10 +32,15 @@ function refuseSheetsElsewhere(bytes) {
  * Folio: SheetJS takes bytes it does not know for text, and would show a damaged file as a sheet of noise. A workbook
  * begins with the mark of a zip, of OLE or of a bare BIFF stream; text in an old code page or in UTF-16 goes too.
  */
+function workbookMark(bytes) {
+  var a = bytes[0], b = bytes[1];
+  return (a === 0x50 && b === 0x4B) || (a === 0xD0 && b === 0xCF) ||
+    (a === 0x09 && (b === 0 || b === 2 || b === 4 || b === 8));
+}
+
 function workbookLike(bytes) {
   var a = bytes[0], b = bytes[1];
-  if ((a === 0x50 && b === 0x4B) || (a === 0xD0 && b === 0xCF)) return true;
-  if (a === 0x09 && (b === 0 || b === 2 || b === 4 || b === 8)) return true;
+  if (workbookMark(bytes)) return true;
   if ((a === 0xFF && b === 0xFE) || (a === 0xFE && b === 0xFF)) return true;
   for (var i = 0, end = Math.min(bytes.length, 4096); i < end; i++) {
     var c = bytes[i];
@@ -61,7 +66,8 @@ function readWorkbook(bytes, guessed) {
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch (e) {
-      // Not UTF-8
+      // Not UTF-8. UTF-16 is left to SheetJS, which knows it by its mark
+      if (guessed && !workbookMark(bytes) && bytes[0] < 0xFE) text = vwDecoder(guessed).decode(bytes);
     }
   }
   if (text === null && !workbookLike(bytes)) throw new Error("neither a workbook nor text");
@@ -1345,6 +1351,14 @@ function unlocked(bytes) {
 var guessed = null;
 vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guessed = label; })
   .then(function (buf) { return unlocked(new Uint8Array(buf)); })
+  .then(function (bytes) {
+    // Folio: old programs save text or HTML as .xls, in the code page of their Windows
+    if (!WORKBOOK_EXT.test(vwExt) || workbookMark(bytes) || !workbookLike(bytes)) return bytes;
+    return fetch(vwDocUrl() + "?encoding=guess").then(function (r) {
+      guessed = r.headers.get("X-Gander-Encoding");
+      return bytes;
+    }, function () { return bytes; });
+  })
   .then(function (bytes) {
     var wb = readWorkbook(bytes, guessed);
     if (!wb.SheetNames.length) throw new Error("The workbook has no sheets");

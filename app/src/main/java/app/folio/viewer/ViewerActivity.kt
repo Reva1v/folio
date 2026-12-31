@@ -115,8 +115,7 @@ class ViewerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
-        val uri = intent.data ?: IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-        if (uri == null) return finish()
+        val uri = asked(intent) ?: return finish()
         // A new file has nothing to show yet: there is only its editor
         val fresh = NewFiles.name(uri)
         if (fresh == null) {
@@ -250,6 +249,30 @@ class ViewerActivity : ComponentActivity() {
         Previewer.pause()
     }
 
+    private fun asked(intent: Intent): Uri? =
+        intent.data ?: IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+
+    /**
+     * Another file for the open viewer. Without this Android would only bring the task to the front when it had begun
+     * with that same file, and the one opened later would stay.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val uri = asked(intent) ?: return
+        if (uri == shown?.file?.uri && !intent.hasExtra(DRAFT)) return
+        if (edits.session != null || intent.hasExtra(DRAFT) || NewFiles.name(uri) != null) {
+            // What is being edited stays where it is
+            startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))
+            return
+        }
+        setIntent(intent)
+        save()
+        looked = null
+        early?.drop()
+        early = null
+        reload(uri)
+    }
+
     /** Wakes the engine the file will need, at the same time as the first frame is drawn. */
     private fun getAhead(uri: Uri) {
         val type = intent.type ?: runCatching { contentResolver.getType(uri) }.getOrNull()
@@ -281,7 +304,15 @@ class ViewerActivity : ComponentActivity() {
         shown?.state?.web?.release()
     }
 
-    private fun load(uri: Uri) = lifecycleScope.launch {
+    private var loading: Job? = null
+
+    private fun load(uri: Uri) {
+        // The file asked for last is the one to show
+        loading?.cancel()
+        loading = lifecycleScope.launch { show(uri) }
+    }
+
+    private suspend fun show(uri: Uri) {
         val file = looked?.await()?.file ?: withContext(Dispatchers.IO) { describe(uri) }
         looked = null
         val state = ViewerState(file)

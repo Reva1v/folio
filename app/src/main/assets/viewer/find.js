@@ -464,6 +464,8 @@ var vwFind = (function () {
       if (q === query) return;
       query = q;
       if (!q) { clear(); return; }
+      /* Folio: a page that shows only the start of its file reads the rest for a search */
+      if (window.vwFindWanted) window.vwFindWanted();
       search();
       begin();
     } else if (verb === "n") {

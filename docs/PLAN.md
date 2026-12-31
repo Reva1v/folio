@@ -144,6 +144,5 @@ name closes a stage.
   xlsx and pptx were right in Microsoft Office.
 - 0.3.0 is published; the update from 0.2.1 went through on the emulator.
 - Next: times on the phone for small docx and xlsx, memory with the library open, scans, a library of 1,000 files; then J and stage 11.
-- To fix after 0.3.0: a file opened from another app first in Folio's task, then another file, then the first again: Android only brings the task to
-  the front and the second file stays (seen with `am start`, which starts a new task). An `.xls` that is really cp1251 text shows wrong letters.
-  Search in a text file over 5 MB looks only through the part that is shown and does not say so.
+- Fixed after 0.3.0, seen on the emulator: another file for a viewer that is already open (`onNewIntent`), `.xls` files that are text or HTML in an old
+  code page, search in a text over 5 MB (it reads up to 32 million letters).

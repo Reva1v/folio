@@ -128,6 +128,25 @@ function drawTo(past) {
   return showPage().then(function () { return drawTo(past); });
 }
 
+/* A search is over the file, not over the part that was shown so far; a huge log stops here */
+var VW_FIND_MOST = 32 * 1024 * 1024;
+var reading = false;
+window.vwFindParts = {
+  count: function () { return 1; },
+  root: function () { return content; },
+  show: function () { return content; },
+  shown: function () { return 0; },
+  busy: function () { return reading; }
+};
+window.vwFindWanted = function () {
+  if (reading || whole || !doc || drawn >= VW_FIND_MOST) return;
+  reading = true;
+  drawTo(VW_FIND_MOST).catch(function (e) { console.error(e); }).then(function () {
+    reading = false;
+    vwFind.reread();
+  });
+};
+
 vwOpenText()
   .then(function (d) {
     doc = d;
