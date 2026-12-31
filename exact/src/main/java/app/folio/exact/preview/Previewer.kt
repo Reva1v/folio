@@ -200,7 +200,7 @@ class Previewer private constructor(private val app: Context) {
     companion object {
         private const val TAG = "FolioPreview"
         private const val CONNECT_MILLIS = 10_000L
-        private const val ANSWER_MILLIS = 60_000L
+        private const val ANSWER_MILLIS = 150_000L
         private const val IDLE_MILLIS = 4_000L
         private const val ENGINE_TRIES = 2
 

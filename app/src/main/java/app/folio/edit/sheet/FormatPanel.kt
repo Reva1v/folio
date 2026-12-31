@@ -114,7 +114,7 @@ internal fun ColumnScope.FormatPanel(editor: SheetEditor) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
             Look.entries.forEach { look ->
                 Chip(stringResource(look.title), on = look == now) {
-                    if (look == Look.MONEY) editor.money() else editor.format(Uno(look.command))
+                    editor.format(Uno(look.command))
                 }
             }
         }

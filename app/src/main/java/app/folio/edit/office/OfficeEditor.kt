@@ -145,10 +145,13 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         load()
     }
 
+    /** Another locale for the engine than that of the app. */
+    protected open fun locale(): String? = null
+
     private suspend fun load() {
         val work = work ?: return
         val session = try {
-            OfficeSession.open(host.context, work, LOCALE, password)
+            OfficeSession.open(host.context, work, locale() ?: LOCALE, password)
         } catch (e: OfficeException) {
             when (e.failure) {
                 OfficeFailure.PASSWORD -> ask()

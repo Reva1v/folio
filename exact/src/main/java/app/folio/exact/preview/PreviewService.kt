@@ -162,10 +162,10 @@ class PreviewService : Service() {
     // Shared by the instances of the service: the engine lives as long as the process.
     private companion object {
         const val TAG = "FolioPreview"
-        const val FILE_MILLIS = 8_000L
+        const val FILE_MILLIS = 30_000L
 
         /** The first start after an install also unpacks the engine's data and lists the phone's fonts. */
-        const val START_MILLIS = 40_000L
+        const val START_MILLIS = 90_000L
         const val IDLE_MILLIS = 20_000L
         const val EXIT_DELAY_MILLIS = 200L
 

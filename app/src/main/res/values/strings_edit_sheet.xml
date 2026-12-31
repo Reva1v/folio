@@ -124,7 +124,6 @@
     <string name="sheet_format_money">Деньги</string>
     <string name="sheet_format_percent">Процент</string>
     <string name="sheet_format_date">Дата</string>
-    <string name="sheet_format_failed">Не удалось применить формат</string>
     <string name="sheet_bold">Жирный</string>
     <string name="sheet_align_left">По левому краю</string>
     <string name="sheet_align_center">По центру</string>
