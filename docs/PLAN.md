@@ -146,3 +146,6 @@ name closes a stage.
 - Next: times on the phone for small docx and xlsx, memory with the library open, scans, a library of 1,000 files; then J and stage 11.
 - Fixed after 0.3.0, seen on the emulator: another file for a viewer that is already open (`onNewIntent`), `.xls` files that are text or HTML in an old
   code page, search in a text over 5 MB (it reads up to 32 million letters).
+- Measured on the S23+ after a profile compile, cold, from the tap to the page: PDF of 300 pages 0.28 s, small xlsx 0.37, small docx 0.65, docx of
+  180 pages 0.55, pptx of 25 MB 0.61, text of 6.6 MB 0.29, xlsx of 2.9 MB 2.5 (the slow one, next to look at). Warm docx 0.14 s. Slides and a sheet edited
+  and saved on the phone.
