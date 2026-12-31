@@ -122,7 +122,8 @@ foreach ($abiName in $apks.Keys) {
 # Copied into the engine's data directory with the rest of assets/unpack.
 $extracted = Join-Path $CacheDir $langtag.name
 if (Test-Path $extracted) { Remove-Item -Recurse -Force $extracted }
-tar -xjf $langtagArchive -C $CacheDir
+# Not the tar of Git Bash, which takes «C:» for the name of a computer.
+& "$env:SystemRoot/System32/tar.exe" -xjf $langtagArchive -C $CacheDir
 if ($LASTEXITCODE -ne 0) { throw "$($langtag.name).tar.bz2 was not unpacked (tar $LASTEXITCODE)" }
 $data = Join-Path $extracted 'data'
 foreach ($pattern in $langtagFiles) {
