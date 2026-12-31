@@ -101,6 +101,19 @@ try {
     $sha = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
     $size = (Get-Item -LiteralPath $asset).Length
     Write-Output "Checked: $asset, $size bytes, sha256 $sha, versionCode $code"
+    $assets = @($asset)
+
+    # The profile the installer compiles by (the app takes a release without it too). The build lists a .dm for each
+    # range of Android versions; the app's minSdk is 31, so the one that reaches the newest serves every phone.
+    $built = Split-Path -Parent $apk
+    $listed = (Get-Content -LiteralPath (Join-Path $built 'output-metadata.json') -Raw | ConvertFrom-Json).baselineProfiles |
+        Sort-Object maxApi | Select-Object -Last 1
+    if ($listed) {
+        $dm = Join-Path $out "Folio-$Version.dm"
+        Copy-Item -LiteralPath (Join-Path $built $listed.baselineProfiles[0]) -Destination $dm -Force
+        $assets += $dm
+        Write-Output "With: $dm, $((Get-Item -LiteralPath $dm).Length) bytes"
+    } else { Write-Warning 'The build made no .dm: the release goes without it' }
 
     if ($DryRun) {
         Write-Output 'Dry run: stopped before the commit, the version in the tree is put back'
@@ -118,7 +131,7 @@ try {
 
 git tag $tag; Assert-Exit 'git tag'
 git push --atomic origin main $tag; Assert-Exit 'git push'
-gh release create $tag $asset --repo $repository --title "Folio $Version" --notes-file $notesFile --latest --verify-tag
+gh release create $tag @assets --repo $repository --title "Folio $Version" --notes-file $notesFile --latest --verify-tag
 Assert-Exit 'gh release create'
 
 # What the app will see: asked without a token, as the app asks
