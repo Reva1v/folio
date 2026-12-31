@@ -87,7 +87,8 @@ fun PdfScreen(
     LaunchedEffect(password) {
         if (locked && password == null) return@LaunchedEffect
         try {
-            val opened = SandboxedPdfLoader(context).openDocument(file.uri, password)
+            val early = state.early?.takeIf { it.uri == file.uri && password == null }?.take()
+            val opened = early ?: SandboxedPdfLoader(context).openDocument(file.uri, password)
             locked = false
             pages = PagesState(opened, scope, decay)
             state.pagePicture = opened.pictures()

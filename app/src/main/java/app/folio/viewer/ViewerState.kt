@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.folio.data.DocFile
 import app.folio.data.Format
+import app.folio.viewer.pdf.EarlyPdf
 
 /** The file being shown. [page] and [place] are where the reader stopped last time. */
 data class OpenedFile(
@@ -55,4 +56,6 @@ class ViewerState(file: OpenedFile) {
     /** All pages are shown small, to look through them quickly. */
     var overview by mutableStateOf(false)
     var commands: ViewerCommands? = null
+    /** The PDF asked for before there was a screen. */
+    var early: EarlyPdf? = null
 }
