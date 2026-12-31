@@ -10,3 +10,6 @@ captures/
 
 # LibreOffice engine, installed by exact/fetch-payload.ps1
 exact/payload/
+
+# Working copies and notes of the agents, all in this folder
+.local/
