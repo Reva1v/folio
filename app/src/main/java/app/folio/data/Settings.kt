@@ -28,7 +28,7 @@ class SettingsStore(context: Context) {
         Settings(
             p.pick(LOOK, Look.DARK), p.pick(ACCENT, Accent.AMBER), p[NIGHT] ?: false, p[GRID] ?: true, p[COLUMNS] ?: 2,
             p.pick(SORT, Sort.DATE), p[SEARCHES].orEmpty().split('\n').filter { it.isNotBlank() }, p[EXACT] ?: false,
-        )
+        ).also { last = it }
     }
 
     suspend fun save(settings: Settings) {
@@ -49,14 +49,18 @@ class SettingsStore(context: Context) {
     private inline fun <reified T : Enum<T>> Preferences.pick(key: Preferences.Key<String>, default: T): T =
         enumValues<T>().find { it.name == this[key] } ?: default
 
-    private companion object {
-        val LOOK = stringPreferencesKey("look")
-        val ACCENT = stringPreferencesKey("accent")
-        val NIGHT = booleanPreferencesKey("night")
-        val GRID = booleanPreferencesKey("grid")
-        val COLUMNS = intPreferencesKey("columns")
-        val SORT = stringPreferencesKey("sort")
-        val EXACT = booleanPreferencesKey("exact")
-        val SEARCHES = stringPreferencesKey("searches")
+    companion object {
+        /** What was read last, so that a second screen need not wait for the disk. */
+        @Volatile var last: Settings? = null
+            private set
+
+        private val LOOK = stringPreferencesKey("look")
+        private val ACCENT = stringPreferencesKey("accent")
+        private val NIGHT = booleanPreferencesKey("night")
+        private val GRID = booleanPreferencesKey("grid")
+        private val COLUMNS = intPreferencesKey("columns")
+        private val SORT = stringPreferencesKey("sort")
+        private val EXACT = booleanPreferencesKey("exact")
+        private val SEARCHES = stringPreferencesKey("searches")
     }
 }

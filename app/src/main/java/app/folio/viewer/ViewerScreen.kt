@@ -1,6 +1,8 @@
 package app.folio.viewer
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -68,6 +70,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -96,8 +99,24 @@ import app.folio.viewer.web.WebDocument
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private const val LARGE_SHEET = 15L * 1024 * 1024
+internal const val LARGE_SHEET = 15L * 1024 * 1024
 private const val LARGE_PDF = 250L * 1024 * 1024
+
+private const val BAR_ABOVE = 70
+private const val BAR_BELOW = 8
+
+/** The bars of the system as the window will have them, known before it is on the screen. */
+private fun systemBars(context: Context): PaddingValues {
+    val bars = context.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.systemBars())
+    val density = context.resources.displayMetrics.density
+    return PaddingValues(top = (bars.top / density).dp, bottom = (bars.bottom / density).dp)
+}
+
+/** What the bars cover when a file opens. */
+fun roomAtStart(context: Context): BarRoom {
+    val bars = systemBars(context)
+    return BarRoom((bars.calculateTopPadding().value + BAR_ABOVE).roundToInt(), (bars.calculateBottomPadding().value + BAR_BELOW).roundToInt(), 0)
+}
 
 @Composable
 fun ViewerScreen(
@@ -112,16 +131,13 @@ fun ViewerScreen(
     var drawer by rememberSaveable { mutableStateOf(Drawer.NONE) }
     var webPdf by rememberSaveable { mutableStateOf(file.size > LARGE_PDF) }
     var allowed by rememberSaveable { mutableStateOf(file.format != Format.SHEET || file.size < LARGE_SHEET) }
-    val insets = WindowInsets.systemBars.asPaddingValues()
-    val top = insets.calculateTopPadding() + 70.dp
-    val foot = insets.calculateBottomPadding() + 8.dp
+    // The system reports its bars after the first frame, and a document laid out before that would start under our bar
+    val told = WindowInsets.systemBars.asPaddingValues()
+    val known = systemBars(LocalContext.current)
+    val insets = if (told.calculateTopPadding() > 0.dp) told else known
+    val top = insets.calculateTopPadding() + BAR_ABOVE.dp
+    val foot = insets.calculateBottomPadding() + BAR_BELOW.dp
     val error = state.error
-    // The system reports its bars after the first frame; a document laid out before that starts under our bar
-    var measured by remember { mutableStateOf(false) }
-    LaunchedEffect(insets.calculateTopPadding()) {
-        if (insets.calculateTopPadding() == 0.dp) delay(150)
-        measured = true
-    }
 
     fun stopFinding() {
         finding = false
@@ -152,7 +168,6 @@ fun ViewerScreen(
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally), Folio.accent)
                 MainButton(stringResource(R.string.exact_cancel), Modifier.fillMaxWidth(), Tone.PLAIN) { onExact(false) }
             }
-            !measured -> Unit
             exact is Exact.On -> key(state) {
                 PdfScreen(
                     file.copy(uri = exact.pdf), state, night, PaddingValues(top = top, bottom = foot), bars && !finding, onTap, onFallback = { onExact(false) },

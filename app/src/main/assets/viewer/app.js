@@ -1,6 +1,7 @@
 "use strict";
 
-var vwParams = new URLSearchParams(location.search);
+/* Folio: the page is asked for before the app knows its file; facts.js, which DocumentServer writes, brings what an address would */
+var vwParams = new URLSearchParams(window.vwFacts || location.search);
 var vwName = vwParams.get("name") || "file";
 var vwExt = (vwParams.get("ext") || "").toLowerCase();
 
@@ -646,7 +647,18 @@ function vwOfferAddress(address) {
   a.click();
 }
 
+/* Folio: whether the head of the page has asked for the document already, by this one address */
+function vwAskedAhead() {
+  return !!document.querySelector('link[as="fetch"][href="/doc/file"]');
+}
+
+/* The address that comes with a guess at the code page of a text; the app gives one by itself for /doc/file */
+function vwGuessUrl() {
+  return vwDocUrl() + (vwAskedAhead() ? "" : "?encoding=guess");
+}
+
 function vwDocUrl() {
+  if (vwAskedAhead()) return "/doc/file";
   return "/doc/file" + (vwExt ? "." + vwExt : "");
 }
 
@@ -668,6 +680,18 @@ function vwDocUrl() {
 var VW_BUSY_BYTES = 1024 * 1024;
 
 /* [doc], once the card is on screen if [size] says reading it will take a while. */
+/* Folio: [then] is called once what is on the page now has been painted, or soon after where nothing paints */
+function vwAfterPaint(then) {
+  var done = false;
+  function go() {
+    if (done) return;
+    done = true;
+    then();
+  }
+  requestAnimationFrame(function () { setTimeout(go, 0); });
+  setTimeout(go, 250);
+}
+
 function vwShowBusy(doc, size) {
   var el = document.getElementById("vw-status");
   if (size < VW_BUSY_BYTES || !el || el.style.display === "none") return doc;
@@ -682,7 +706,7 @@ function vwShowBusy(doc, size) {
  * page the app takes the file to be written in, or null: see vwEncodingOf.
  */
 function vwFetchDoc(kind, guessed) {
-  return fetch(vwDocUrl() + (guessed ? "?encoding=guess" : "")).then(function (r) {
+  return fetch(guessed ? vwGuessUrl() : vwDocUrl()).then(function (r) {
     if (!r.ok) throw new Error("Could not read the file (HTTP " + r.status + ")");
     if (guessed) guessed(r.headers.get("X-Gander-Encoding"));
     return kind === "text" ? r.text() : r.arrayBuffer();
@@ -743,15 +767,15 @@ function vwOpenText() {
   return vwOpenTextPages().then(function (doc) {
     // A page is read into the DOM in one piece, like any other document: see VW_BUSY_BYTES
     var next = doc.next;
-    doc.next = function () {
-      return next().then(function (page) { return vwShowBusy(page, page.bytes); });
+    doc.next = function (bytes) {
+      return next(bytes).then(function (page) { return vwShowBusy(page, page.bytes); });
     };
     return doc;
   });
 }
 
 function vwOpenTextPages() {
-  return fetch(vwDocUrl() + "?encoding=guess").then(function (r) {
+  return fetch(vwGuessUrl()).then(function (r) {
     if (!r.ok) throw new Error("Could not read the file (HTTP " + r.status + ")");
     var guessed = r.headers.get("X-Gander-Encoding");
 
@@ -770,12 +794,14 @@ function vwOpenTextPages() {
     var ended = false;
 
     return {
-      next: function () {
+      next: function (bytes) {
+        // Folio: fewer than a page for the first look into a long file
+        var most = bytes || VW_TEXT_PAGE;
         // Overshoot the page by a chunk rather than stopping level with it, so
         // a file that ends exactly on the boundary is known to be finished and
         // does not offer an empty page
         function pump() {
-          if (ended || held > VW_TEXT_PAGE) return Promise.resolve();
+          if (ended || held > most) return Promise.resolve();
           return reader.read().then(function (res) {
             if (res.done) { ended = true; return; }
             pending.push(res.value);
@@ -784,7 +810,7 @@ function vwOpenTextPages() {
           });
         }
         return pump().then(function () {
-          var take = Math.min(held, VW_TEXT_PAGE);
+          var take = Math.min(held, most);
           var page = new Uint8Array(take);
           var off = 0;
           while (off < take) {
