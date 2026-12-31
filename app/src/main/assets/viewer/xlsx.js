@@ -38,8 +38,8 @@ function refuseSheetsElsewhere(bytes) {
  */
 function readWorkbook(bytes, guessed) {
   refuseSheetsElsewhere(bytes);
-  var text = csvText(bytes, guessed);
-  if (text !== null) text = withSeparator(text);
+  var text = csvText(bytes, guessed), csv = text !== null;
+  if (csv) text = withSeparator(text);
   else {
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -47,9 +47,55 @@ function readWorkbook(bytes, guessed) {
       // Not UTF-8
     }
   }
-  return text === null
-    ? XLSX.read(bytes, { type: "array", cellDates: true, cellNF: true, dense: true, bookFiles: true, nodim: true })
-    : XLSX.read(text, { type: "string", cellDates: true, dense: true, nodim: true });
+  var options = text === null
+    ? { type: "array", cellDates: true, cellNF: true, dense: true, bookFiles: true, nodim: true }
+    : { type: "string", cellDates: true, dense: true, nodim: true };
+  var zipped = text === null && bytes[0] === 0x50 && bytes[1] === 0x4B && bytes.length > QUICK_ZIP;
+  if (!window.Worker || !(zipped || (csv && text.length > QUICK_CSV))) return XLSX.read(text === null ? bytes : text, options);
+
+  // Folio: a big workbook is up by its first rows, and a worker reads all of it meanwhile
+  var wb = csv ? XLSX.read(firstLines(text), options) : XLSX.read(bytes, Object.assign({ sheetRows: QUICK_ROWS }, options));
+  wb.SheetNames.forEach(function (name) {
+    var merges = wb.Sheets[name]["!merges"];
+    if (merges) wb.Sheets[name]["!merges"] = merges.filter(function (m) { return m.s.r < QUICK_ROWS; });
+  });
+  if (zipped) wb.vwRows = QUICK_ROWS;
+  wb.vwRest = function (done) {
+    options.bookFiles = false;
+    var worker = new Worker("xlsx-worker.js"), sheets = {}, source = text === null ? bytes : text;
+    worker.onmessage = function (e) {
+      var said = e.data;
+      if (said.sheet !== undefined) {
+        sheets[said.sheet] = said.about;
+        said.about["!data"] = [];
+      } else if (said.rows) {
+        var data = sheets[said.of]["!data"];
+        for (var i = 0; i < said.rows.length; i++) data[said.from + i] = said.rows[i];
+      } else {
+        worker.terminate();
+        done(sheets);
+      }
+    };
+    // Slower and on this thread, but all of the rows
+    worker.onerror = function () {
+      worker.terminate();
+      done(XLSX.read(source, options).Sheets);
+    };
+    worker.postMessage({ source: source, options: options });
+    source = bytes = text = null;
+  };
+  return wb;
+}
+
+/* How big a zipped workbook, in bytes, and a CSV, in characters, are read twice, and how many rows the first reading takes */
+var QUICK_ZIP = 200 * 1024;
+var QUICK_CSV = 256 * 1024;
+var QUICK_ROWS = 200;
+
+function firstLines(text) {
+  var end = 0;
+  for (var i = 0; i < QUICK_ROWS && end >= 0; i++) end = text.indexOf("\n", end + 1);
+  return end < 0 ? text : text.slice(0, end + 1);
 }
 
 /*
@@ -1587,6 +1633,37 @@ vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guesse
       if (spotMoved) spotMoved();
     }
 
+    /*
+     * Folio: all the rows of a workbook that was opened by its first, put under the reader's eyes at the
+     * same place. What was on the page is drawn there again at once, so that nothing blinks.
+     */
+    var filling = !!wb.vwRest;
+    function fillIn(full) {
+      var was = current, across = window.pageXOffset, down = window.pageYOffset, picked = cells.selected();
+      var drawn = was.pieces.filter(function (p) { return p.block && p.block.parentNode === grid; }).length;
+      wb.Sheets = full;
+      wb.vwRows = 0;
+      styles.again();
+      sheets.forEach(function (sheet, i) {
+        sheet.ws = full[sheet.name] || {};
+        sheet.data = sheet.ws["!data"] || [];
+        sheet.style = styles.sheet(i);
+        sheet.laid = false;
+        sheet.head = sheet.art = undefined;
+      });
+      parts = null;
+      filling = false;
+      current = null;
+      show(was);
+      for (var k = 0; k < drawn && k < was.pieces.length; k++) place(k);
+      window.scrollTo(across, down);
+      if (picked && picked.sheet === was) {
+        var merge = was.mergeAt(picked.r, picked.c);
+        cells.select({ r: picked.r, c: picked.c, merge: merge || null });
+      }
+      vwFind.reread();
+    }
+
     shown.forEach(function (sheet) {
       var b = document.createElement("button");
       b.textContent = sheet.name;
@@ -1663,6 +1740,7 @@ vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guesse
       return parts;
     }
     window.vwFindParts = {
+      busy: function () { return filling; },
       count: function () { return partsOf().length; },
       root: function (i) {
         var p = partsOf()[i];
@@ -1685,6 +1763,10 @@ vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guesse
     vwStatusDone();
     held();
 
+    if (filling) vwAfterPaint(function () { wb.vwRest(function (full) { fillIn(full); keepSpot(); }); });
+    else keepSpot();
+
+    function keepSpot() {
     if (spotAsked && spotAsked.past > 0 && !vwSpot.touched()) {
       // Pieces are drawn as they come on screen, and each may come out a little taller or
       // shorter than the stand-in it replaces, so the place is held while they settle
@@ -1701,5 +1783,6 @@ vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guesse
       if (current === firstSheet && down === 0) return [0, 0];
       return [shown.indexOf(current) + 1, down];
     });
+    }
   })
   .catch(function (e) { vwOpenFailed("Could not open this spreadsheet", e.vwPlain ? e.message : String(e)); });

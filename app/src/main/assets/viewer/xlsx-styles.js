@@ -1343,19 +1343,29 @@ function vwXlsxStyles(wb, looks) {
       var bytes = sheetParts[i];
       sheetParts[i] = null;
       if (!bytes) return null;
-      var ref = wb.Sheets[name] && wb.Sheets[name]["!ref"];
-      var lastColumn = ref ? XLSX.utils.decode_range(ref).e.c : -1;
       var sheet;
       return function () {
-        if (sheet === undefined) {
-          sheet = vwXlsxSheet(vwXmlText(bytes), lookOf, lastColumn, normal, theme, palette, dxfs);
+        if (sheet === undefined || sheet.vwPart) {
+          var ref = wb.Sheets[name] && wb.Sheets[name]["!ref"];
+          var lastColumn = ref ? XLSX.utils.decode_range(ref).e.c : -1;
+          var xml = vwXmlText(bytes), start = wb.vwRows ? vwFirstRows(xml, wb.vwRows) : null;
+          sheet = vwXlsxSheet(start || xml, lookOf, lastColumn, normal, theme, palette, dxfs);
           sheet.tables = tableLists[i] || [];
-          bytes = null;
+          sheet.vwPart = !!start;
+          if (!start) bytes = null;
         }
         return sheet;
       };
     })
   };
+}
+
+/* Folio: a sheet's XML without the rows past its first [count], or null where it has no more or they cannot be told */
+function vwFirstRows(xml, count) {
+  var at = xml.indexOf("<sheetData");
+  for (var i = 0; i <= count && at >= 0; i++) at = xml.indexOf("<row ", at + 1);
+  var end = at < 0 ? -1 : xml.indexOf("</sheetData>", at);
+  return end < 0 ? null : xml.slice(0, at) + xml.slice(end);
 }
 
 /* Excel 97-2003's fill patterns, by the number an .xls gives one */
@@ -1613,6 +1623,8 @@ function vwWorkbookStyles(wb) {
     active: read ? read.active : null,
     /* What sheet k's drawing holds: see vwXlsxArt */
     art: function (k) { return (read && read.arts && read.arts[k]) || []; },
+    /* Folio: to be asked for once more, now that all the rows are read */
+    again: function () { made = []; },
     sheet: function (k) {
       if (made[k]) return made[k];
       var get = read && read.sheets[k], sheet = null;
