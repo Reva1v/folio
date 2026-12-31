@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.folio.exact.preview.Previewer
 import app.folio.library.LibraryModel
 import app.folio.library.LibraryScreen
 import app.folio.ui.FolioTheme
@@ -37,6 +38,17 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // Previews of Office files are drawn only while the library is in front.
+    override fun onStart() {
+        super.onStart()
+        Previewer.allow()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Previewer.pause()
     }
 
     override fun onNewIntent(intent: Intent) {

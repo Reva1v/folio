@@ -108,10 +108,10 @@ fun UpdateSettings() {
                 Said(state.note)
             } else {
                 Heading(release)
-                if (release.notes.isNotEmpty()) {
-                    Text(release.notes, color = Folio.textDim, style = Type.small, fontSize = 13.sp, lineHeight = 18.sp)
-                }
                 if (release.url == null) Said(state.note) else Actions(state, updater, release, canPostpone = false)
+                if (release.summary.isNotEmpty()) {
+                    Text(release.summary, color = Folio.textDim, style = Type.small, fontSize = 13.sp, lineHeight = 18.sp)
+                }
             }
         }
     }

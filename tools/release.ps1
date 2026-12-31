@@ -1,5 +1,6 @@
 # Publishes Folio X.Y.Z as a GitHub release, which the installed app offers as an update.
 # pwsh tools/release.ps1 0.2.0 -Notes notes.md [-DryRun]
+# The app shows the notes up to their first heading: begin them with a few lines in Russian, then «### …» in English.
 # Run it from a clean, pushed main that has the engine payload. -DryRun builds and checks the APK and stops before
 # the commit: nothing is committed, tagged, pushed or published.
 param(

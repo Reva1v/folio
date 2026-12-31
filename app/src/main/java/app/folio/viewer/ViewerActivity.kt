@@ -64,6 +64,7 @@ import app.folio.edit.UndoMessage
 import app.folio.edit.create.NewFiles
 import app.folio.exact.ExactView
 import app.folio.exact.ExactViewException
+import app.folio.exact.preview.Previewer
 import app.folio.library.FileSheet
 import app.folio.ui.Folio
 import app.folio.ui.FolioTheme
@@ -237,6 +238,12 @@ class ViewerActivity : ComponentActivity() {
             },
             onDelete = { failed -> lifecycleScope.launch { if (index.trash(doc)) finish() else failed() } },
         )
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The file, its exact view and its editor need the phone to themselves.
+        Previewer.pause()
     }
 
     /** Wakes the engine the file will need, at the same time as the first frame is drawn. */
