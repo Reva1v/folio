@@ -7,6 +7,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Markdown</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="lib/marked.umd.js">
+<link rel="preload" as="script" href="lib/purify.min.js">
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="spot.js">
+<link rel="preload" as="script" href="md-math.js">
+<link rel="preload" as="script" href="md.js">
 <link rel="stylesheet" href="app.css">
 <style>
   body { background: #ffffff; }
@@ -25,6 +36,8 @@
     margin-top: 1.4em;
   }
   #content h1:first-child { margin-top: 0.2em; }
+  /* A long file is laid out as it comes to the screen */
+  #content.vw-long > * { content-visibility: auto; contain-intrinsic-size: auto 120px; }
   #content a { color: #0969da; }
   #content code {
     font-family: "Roboto Mono", Menlo, monospace;
@@ -90,6 +103,7 @@
 <body>
 <div id="vw-status" class="vw-status vw-wait">Открываю…</div>
 <article id="content" data-vw-find></article>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="spot.js"></script>

@@ -6,6 +6,24 @@
      keeps this copy word for word the same as that one, in every page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Document</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="lib/jszip3.min.js">
+<link rel="preload" as="script" href="zip-native.js">
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="spot.js">
+<link rel="preload" as="script" href="symbol-fonts.js">
+<link rel="preload" as="script" href="metafile.js">
+<link rel="preload" as="script" href="prose-draw.js">
+<link rel="preload" as="script" href="prose-odt.js">
+<link rel="preload" as="script" href="prose-rtf.js">
+<link rel="preload" as="script" href="prose-doc.js">
+<link rel="preload" as="script" href="prose-ppt.js">
+<link rel="preload" as="script" href="night.js">
+<link rel="preload" as="script" href="prose.js">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="prose.css">
 <link rel="stylesheet" href="night.css">
@@ -22,10 +40,12 @@
   html { touch-action: manipulation; }
 </style>
 <script src="lib/jszip3.min.js"></script>
+<script src="zip-native.js"></script>
 </head>
 <body>
 <div id="vw-status" class="vw-status vw-wait">Открываю документ…</div>
 <div id="container" data-vw-find></div>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="spot.js"></script>

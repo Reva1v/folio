@@ -6,9 +6,22 @@
      keeps this copy word for word the same as that one, in every page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Presentation</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="lib/pptx/jquery.min.js">
+<link rel="preload" as="script" href="lib/pptx/jszip2.min.js">
+<link rel="preload" as="script" href="lib/pptx/filereader.js">
+<link rel="preload" as="script" href="lib/pptx/pptxjs.js">
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="spot.js">
+<link rel="preload" as="script" href="symbol-fonts.js">
+<link rel="preload" as="script" href="metafile.js">
+<link rel="preload" as="script" href="pptx.js">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="lib/pptx/pptxjs.css">
-<link rel="stylesheet" href="lib/pptx/nv.d3.min.css">
 <style>
   /* No viewport meta on this page, so the WebView lays out at its 980 CSS px default
      and zooms that down to fit the screen. That shrinks the status card along with
@@ -59,6 +72,8 @@
    * ordinary white-space would fold it into one.
    */
   #result .text-block { white-space: pre-wrap; }
+  /* A slide off the screen is neither laid out nor painted: it says its own size */
+  #result .slide { content-visibility: auto; }
   #result .slide { margin: 14px auto; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 
   /* PowerPoint draws a slide with no background on white, and PPTXjs draws none for a
@@ -125,13 +140,12 @@
 <script src="lib/pptx/jquery.min.js"></script>
 <script src="lib/pptx/jszip2.min.js"></script>
 <script src="lib/pptx/filereader.js"></script>
-<script src="lib/pptx/d3.min.js"></script>
-<script src="lib/pptx/nv.d3.min.js"></script>
 <script src="lib/pptx/pptxjs.js"></script>
 </head>
 <body>
 <div id="vw-status" class="vw-status vw-wait">Открываю презентацию…</div>
 <div id="result" data-vw-find></div>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="spot.js"></script>

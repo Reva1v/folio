@@ -42,14 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewStartUpConfig
 import app.folio.MainActivity
 import app.folio.R
 import app.folio.data.DocFile
 import app.folio.data.FileIndex
 import app.folio.data.Format
-import app.folio.data.Settings
 import app.folio.data.SettingsStore
 import app.folio.data.Store
 import app.folio.data.Thumbnails
@@ -70,11 +67,15 @@ import app.folio.ui.Folio
 import app.folio.ui.FolioTheme
 import app.folio.ui.Motion
 import app.folio.viewer.pdf.EarlyPdf
+import app.folio.viewer.web.DocumentWebView
+import app.folio.viewer.web.PageFacts
+import app.folio.viewer.web.SpareWeb
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -90,6 +91,9 @@ class ViewerActivity : ComponentActivity() {
     private val converter by lazy { ExactView(this) }
     private var converting: Job? = null
     private var early: EarlyPdf? = null
+    /** The page started before the file was looked into, and what that look finds. */
+    private var web: DocumentWebView? = null
+    private var looked: Deferred<PageFacts>? = null
 
     private val edits by viewModels<EditModel>()
     /** Said by the editor on its way out: «Сохранено». */
@@ -131,7 +135,7 @@ class ViewerActivity : ComponentActivity() {
         // Also after the process died: the draft is then offered by the library
         if (fresh != null && edits.session == null) return finish()
         setContent {
-            val chosen by settings.flow.collectAsStateWithLifecycle(null as Settings?)
+            val chosen by settings.flow.collectAsStateWithLifecycle(SettingsStore.last)
             val prefs = chosen ?: return@setContent
             FolioTheme(prefs.look, prefs.accent) {
                 val session = edits.session
@@ -249,25 +253,44 @@ class ViewerActivity : ComponentActivity() {
     /** Wakes the engine the file will need, at the same time as the first frame is drawn. */
     private fun getAhead(uri: Uri) {
         val type = intent.type ?: runCatching { contentResolver.getType(uri) }.getOrNull()
-        when (Format.detect(uri.lastPathSegment.orEmpty(), type)) {
+        when (val format = Format.detect(uri.lastPathSegment.orEmpty(), type)) {
             Format.PDF -> early = EarlyPdf(this, uri)
             Format.UNKNOWN -> Unit
-            else -> WebViewCompat.startUpWebView(
-                applicationContext, WebViewStartUpConfig.Builder(Dispatchers.Default.asExecutor()).build(),
-                WebViewCompat.WebViewStartUpCallback { },
-            )
+            else -> {
+                val room = roomAtStart(this)
+                val facts = lifecycleScope.async(Dispatchers.IO) {
+                    val night = async { settings.flow.first().night }
+                    PageFacts(describe(uri), night.await(), room)
+                }
+                looked = facts
+                if (SpareWeb.started) return openAhead(format, facts)
+                // Most of the engine's start goes on beside the first frame, which keeps the main thread
+                SpareWeb.start(this) { if (looked === facts && !isDestroyed) openAhead(format, facts) }
+            }
         }
+    }
+
+    private fun openAhead(format: Format, facts: Deferred<PageFacts>) {
+        web = SpareWeb.take(this).also { it.open(format, facts) }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         early?.drop()
+        web?.release()
+        shown?.state?.web?.release()
     }
 
     private fun load(uri: Uri) = lifecycleScope.launch {
-        val file = withContext(Dispatchers.IO) { describe(uri) }
+        val file = looked?.await()?.file ?: withContext(Dispatchers.IO) { describe(uri) }
+        looked = null
         val state = ViewerState(file)
         state.early = early
+        val direct = file.size >= 0 && file.format != Format.UNKNOWN && file.format != Format.PDF &&
+            (file.format != Format.SHEET || file.size < LARGE_SHEET) && !(file.format.hasExact && settings.flow.first().exact)
+        state.web = web?.takeIf { direct && it.suits(file) }
+        if (state.web == null) web?.release()
+        web = null
         shown = Shown(file, state)
         when {
             file.size < 0 -> state.error = ViewerError.GONE

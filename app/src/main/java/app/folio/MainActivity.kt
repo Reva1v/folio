@@ -17,6 +17,7 @@ import app.folio.library.LibraryModel
 import app.folio.library.LibraryScreen
 import app.folio.ui.FolioTheme
 import app.folio.viewer.ViewerActivity
+import app.folio.viewer.WarmEngines
 import app.folio.viewer.printPdf
 import app.folio.viewer.shareFile
 
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) follow(intent)
+        WarmEngines(this)
         setContent {
             val state by model.state.collectAsStateWithLifecycle()
             val settings = state.settings ?: return@setContent

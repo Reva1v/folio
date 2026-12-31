@@ -6,24 +6,54 @@ if (!vwWebViewTooOld("Markdown files")) {
   vwFetchDoc("text")
     .then(function (txt) {
       marked.use(vwMath.extension);
-      var html = marked.parse(txt, { gfm: true, breaks: false });
-      var content = document.getElementById("content");
       DOMPurify.addHook("uponSanitizeAttribute", notAHook);
-      content.innerHTML = DOMPurify.sanitize(html, PURIFY);
-      pointPicturesBeside(content);
-      markToDos(content);
-      // Code reads left to right in a document of any language, unless the code
-      // itself says otherwise.
-      content.querySelectorAll("pre, code").forEach(function (el) {
-        if (!el.hasAttribute("dir") && !el.parentElement.closest("pre[dir], code[dir]")) el.dir = "ltr";
-      });
-      return vwMath.draw(content).then(function () {
-        content.dir = vwMostlyRightToLeft(proseText(content)) ? "rtl" : "ltr";
+      var start = beginningOf(txt);
+      if (!start) return draw(txt).then(vwStatusDone);
+      // The first screens of a long file are up while the rest is read
+      return draw(start).then(function () {
         vwStatusDone();
-        vwSpot.keep(function () { return content; });
+        return new Promise(vwAfterPaint);
+      }).then(function () {
+        document.getElementById("content").classList.add("vw-long");
+        return draw(txt);
       });
     })
+    .then(function () { vwSpot.keep(function () { return document.getElementById("content"); }); })
     .catch(function (e) { vwOpenFailed("Не получилось показать файл Markdown", String(e)); });
+}
+
+/* Letters a long file is opened by, and how long it has to be */
+var VW_START = 24 * 1024;
+var VW_LONG = 4 * VW_START;
+
+/* The beginning of a long file, up to a blank line outside a block of code; null for a short one */
+function beginningOf(txt) {
+  if (txt.length < VW_LONG) return null;
+  var lines = txt.slice(0, VW_LONG).split("\n"), fence = "", length = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var mark = /^ {0,3}(`{3,}|~{3,})/.exec(lines[i]);
+    if (mark && !fence) fence = mark[1].charAt(0);
+    else if (mark && mark[1].charAt(0) === fence) fence = "";
+    if (length > VW_START && !fence && !lines[i].trim()) return txt.slice(0, length);
+    length += lines[i].length + 1;
+  }
+  return null;
+}
+
+/* Resolves once [txt] is on the page, in place of what was there */
+function draw(txt) {
+  var content = document.getElementById("content");
+  content.innerHTML = DOMPurify.sanitize(marked.parse(txt, { gfm: true, breaks: false }), PURIFY);
+  pointPicturesBeside(content);
+  markToDos(content);
+  // Code reads left to right in a document of any language, unless the code
+  // itself says otherwise.
+  content.querySelectorAll("pre, code").forEach(function (el) {
+    if (!el.hasAttribute("dir") && !el.parentElement.closest("pre[dir], code[dir]")) el.dir = "ltr";
+  });
+  return vwMath.draw(content).then(function () {
+    content.dir = vwMostlyRightToLeft(proseText(content)) ? "rtl" : "ltr";
+  });
 }
 
 /* The file's HTML shares the page with Gander's card and title bar, so it may not bring a

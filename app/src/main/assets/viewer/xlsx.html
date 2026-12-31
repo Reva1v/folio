@@ -9,6 +9,22 @@
      the sheet itself, so that its headings and frozen panes stay on screen. See xlsx.js. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>Spreadsheet</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="lib/xlsx.full.min.js">
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="spot.js">
+<link rel="preload" as="script" href="xlsx-tables.js">
+<link rel="preload" as="script" href="xlsx-styles.js">
+<link rel="preload" as="script" href="xlsx-rules.js">
+<link rel="preload" as="script" href="xlsx-zoom.js">
+<link rel="preload" as="script" href="xlsx-cells.js">
+<link rel="preload" as="script" href="metafile.js">
+<link rel="preload" as="script" href="office-crypt.js">
+<link rel="preload" as="script" href="xlsx.js">
 <link rel="stylesheet" href="app.css">
 <style>
   :root {
@@ -327,6 +343,7 @@
   </div>
 </div>
 <div id="tabs" role="tablist" aria-label="Sheets" hidden></div>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="spot.js"></script>

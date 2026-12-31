@@ -7,6 +7,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Text</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="spot.js">
+<link rel="preload" as="script" href="text.js">
 <link rel="stylesheet" href="app.css">
 <style>
   body { background: #ffffff; }
@@ -20,6 +28,8 @@
     unicode-bidi: isolate;
     color: #212121;
   }
+  /* A long file is laid out a part at a time, as each comes to the screen */
+  .vw-part { content-visibility: auto; }
   .more {
     margin: 0;
     padding: 4px 14px 24px;
@@ -60,6 +70,7 @@
   <p id="moreNote" aria-live="polite"></p>
   <button type="button" id="moreBtn">Показать ещё</button>
 </div>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="spot.js"></script>
