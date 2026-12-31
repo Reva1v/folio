@@ -83,6 +83,10 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
     private val patches = HashMap<Int, Patch>()
     private val failed = HashSet<Pair<Int, Kind>>()
 
+    /** What the last preview and the last whole page took to arrive, in ns; 0 until there was one. */
+    private var previewTook = 0L
+    private var pageTook = 0L
+
     class Patch(val zoom: Float, val area: Rect, val image: ImageBitmap)
 
     private enum class Kind { PREVIEW, PAGE, PATCH }
@@ -284,6 +288,7 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
         while (true) {
             val job = snapshotFlow { drawn; next() }.first { it != null } ?: continue
             try {
+                val from = System.nanoTime()
                 val full = Size((width * job.zoom).roundToInt(), (pageHeight(job.page) / zoom * job.zoom).roundToInt().coerceAtLeast(1))
                 val image = document.getPageBitmapSource(job.page).use { source ->
                     when (job.kind) {
@@ -293,8 +298,14 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
                     }
                 }.also(Bitmap::prepareToDraw).asImageBitmap()
                 when (job.kind) {
-                    Kind.PREVIEW -> previews.put(job.page, image)
-                    Kind.PAGE -> pages.put(job.page, image)
+                    Kind.PREVIEW -> {
+                        previews.put(job.page, image)
+                        previewTook = System.nanoTime() - from
+                    }
+                    Kind.PAGE -> {
+                        pages.put(job.page, image)
+                        pageTook = System.nanoTime() - from
+                    }
                     Kind.PATCH -> {
                         patches.keys.retainAll { it in visible }
                         patches[job.page] = Patch(job.zoom, job.area!!, image)
@@ -317,9 +328,13 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
             Kind.PREVIEW -> picture(page) == null
             else -> pages[page] == null
         }
-        seen.find { lacks(it, Kind.PREVIEW) }?.let { return Job1(it, Kind.PREVIEW) }
         val calm = !held && abs(speed) < 3 * height
-        if (calm && zoom > .7f) seen.find { lacks(it, Kind.PAGE) }?.let { return Job1(it, Kind.PAGE) }
+        val sharp = calm && zoom > .7f
+        // A preview of a scan decodes the same picture and costs nearly what the page does: where the page is drawn
+        // next anyway, it goes without. Held and flying pages keep their previews, and so do pages that failed.
+        val straight = sharp && pageTook > 0 && previewTook * 2 > pageTook
+        seen.find { lacks(it, Kind.PREVIEW) && (!straight || it to Kind.PAGE in failed) }?.let { return Job1(it, Kind.PREVIEW) }
+        if (sharp) seen.find { lacks(it, Kind.PAGE) }?.let { return Job1(it, Kind.PAGE) }
         if (calm && speed == 0f && zoom > 1.05f) {
             for (page in seen) {
                 val top = top(page) - y
