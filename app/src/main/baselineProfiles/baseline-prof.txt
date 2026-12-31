@@ -1,0 +1,33 @@
+# Methods that Android compiles ahead of time, so that the first start and the first document are not interpreted.
+# The libraries bring their own rules; these add our code and what the screens at start call in them.
+# Wildcards are expanded by the build and renamed by R8 together with the code. Editing is left out.
+
+# Ours: start, the library, the viewers
+Lapp/folio/MainActivity*;
+Lapp/folio/library/**;
+Lapp/folio/ui/**;
+Lapp/folio/data/**;
+Lapp/folio/viewer/**;
+Lapp/folio/update/Updater*;
+HSPLapp/folio/MainActivity*->**(**)**
+HSPLapp/folio/library/**->**(**)**
+HSPLapp/folio/ui/**->**(**)**
+HSPLapp/folio/data/**->**(**)**
+HSPLapp/folio/viewer/**->**(**)**
+HSPLapp/folio/update/Updater*->**(**)**
+HSPLapp/folio/update/Update*Kt*->**(**)**
+
+# Under the screens
+HSPLandroidx/activity/**->**(**)**
+HSPLandroidx/lifecycle/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/material3/**->**(**)**
+HSPLandroidx/datastore/**->**(**)**
+HSPLandroidx/room/**->**(**)**
+HSPLandroidx/sqlite/**->**(**)**
+HSPLandroidx/pdf/**->**(**)**
+HSPLkotlin/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**
