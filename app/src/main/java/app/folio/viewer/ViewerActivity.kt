@@ -42,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewStartUpConfig
 import app.folio.MainActivity
 import app.folio.R
 import app.folio.data.DocFile
@@ -66,10 +68,12 @@ import app.folio.library.FileSheet
 import app.folio.ui.Folio
 import app.folio.ui.FolioTheme
 import app.folio.ui.Motion
+import app.folio.viewer.pdf.EarlyPdf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -84,6 +88,7 @@ class ViewerActivity : ComponentActivity() {
 
     private val converter by lazy { ExactView(this) }
     private var converting: Job? = null
+    private var early: EarlyPdf? = null
 
     private val edits by viewModels<EditModel>()
     /** Said by the editor on its way out: «Сохранено». */
@@ -109,7 +114,10 @@ class ViewerActivity : ComponentActivity() {
         if (uri == null) return finish()
         // A new file has nothing to show yet: there is only its editor
         val fresh = NewFiles.name(uri)
-        if (fresh == null) load(uri)
+        if (fresh == null) {
+            if (edits.session == null) getAhead(uri)
+            load(uri)
+        }
         val draft = intent.getStringExtra(DRAFT)
         if (savedInstanceState == null && edits.session == null) {
             if (draft != null) {
@@ -231,9 +239,28 @@ class ViewerActivity : ComponentActivity() {
         )
     }
 
+    /** Wakes the engine the file will need, at the same time as the first frame is drawn. */
+    private fun getAhead(uri: Uri) {
+        val type = intent.type ?: runCatching { contentResolver.getType(uri) }.getOrNull()
+        when (Format.detect(uri.lastPathSegment.orEmpty(), type)) {
+            Format.PDF -> early = EarlyPdf(this, uri)
+            Format.UNKNOWN -> Unit
+            else -> WebViewCompat.startUpWebView(
+                applicationContext, WebViewStartUpConfig.Builder(Dispatchers.Default.asExecutor()).build(),
+                WebViewCompat.WebViewStartUpCallback { },
+            )
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        early?.drop()
+    }
+
     private fun load(uri: Uri) = lifecycleScope.launch {
         val file = withContext(Dispatchers.IO) { describe(uri) }
         val state = ViewerState(file)
+        state.early = early
         shown = Shown(file, state)
         when {
             file.size < 0 -> state.error = ViewerError.GONE

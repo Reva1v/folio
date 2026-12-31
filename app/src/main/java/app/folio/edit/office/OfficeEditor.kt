@@ -242,7 +242,8 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
         if (event is OfficeEvent.State) {
             when (event.command) {
                 ".uno:Undo" -> state.canUndo = event.value == ENABLED
-                ".uno:Redo" -> state.canRedo = event.value == ENABLED
+                // Slides offer to «repeat» what the engine did as it opened them
+                ".uno:Redo" -> state.canRedo = event.value == ENABLED && state.revision > 0L
                 // The net under edited(): a change that nobody reported must not let «Готово» leave without a word.
                 // It comes once, with the first change; what the engine does while it opens a file is not one.
                 ".uno:ModifiedStatus" -> if (event.value == "true" && openedAt > 0 &&

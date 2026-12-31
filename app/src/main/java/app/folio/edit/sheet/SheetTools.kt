@@ -153,7 +153,7 @@ private fun Tab(name: String, on: Boolean, up: Boolean = on, onClick: () -> Unit
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
             Text(
-                name, Modifier.weight(1f, fill = false), ink, style = Type.body,
+                name, Modifier.widthIn(max = 200.dp), ink, style = Type.body,
                 fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (up) Icon(Icons.Up, null, Modifier.size(16.dp), ink)
