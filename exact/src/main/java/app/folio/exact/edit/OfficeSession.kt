@@ -202,8 +202,15 @@ class OfficeSession private constructor(
     /** The selection in a text format (plain, html, rtf). */
     suspend fun selected(mime: String = TEXT): ByteArray? = call(EditProtocol.SELECTED, text = mime)
 
-    suspend fun paste(mime: String, data: ByteArray): Boolean =
-        call(EditProtocol.PASTE, text = mime, data = data)?.firstOrNull() == 1.toByte()
+    suspend fun paste(mime: String, data: ByteArray): Boolean {
+        val answer = withTimeoutOrNull(PASTE_MILLIS) { call(EditProtocol.PASTE, text = mime, data = data) ?: NOTHING }
+        if (answer == null) {
+            // It waits inside for a dialog that nobody sees, for ever. The draft is kept by the editor.
+            if (link.isAlone(connection)) Process.killProcess(connection.pid)
+            throw OfficeException(OfficeFailure.ENGINE_DIED, "the paste did not come back")
+        }
+        return answer.firstOrNull() == 1.toByte()
+    }
 
     /** Slides: puts [parts] before the one that has the number [before] now; the number of slides for the end. */
     suspend fun moveParts(parts: List<Int>, before: Int) {
@@ -356,6 +363,10 @@ class OfficeSession private constructor(
 
         private const val OPEN_MILLIS = 120_000L
         private const val COMMAND_MILLIS = 10_000L
+
+        /** A page of text takes a second or two on a phone. */
+        private const val PASTE_MILLIS = 40_000L
+        private val NOTHING = ByteArray(0)
         private const val CLOSE_MILLIS = 60_000L
 
         /** com.sun.star.awt.KeyModifier as VCL adds it to a code. */

@@ -143,6 +143,12 @@ class OfficeCanvasState(val session: OfficeSession, internal val density: Densit
         private set
     var fillHandle by mutableStateOf<IntRect?>(null)
         private set
+    /**
+     * True when nothing may be pasted where the cursor is, and that was said. The engine answers a paste into a protected
+     * cell or into an array with a dialog that nobody can close, and never comes back.
+     */
+    var refusesPaste: () -> Boolean = { false }
+
     var formula by mutableStateOf("")
         private set
     var shown by mutableStateOf("")

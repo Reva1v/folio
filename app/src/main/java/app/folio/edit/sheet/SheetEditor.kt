@@ -106,6 +106,14 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
             // Only while the grid shows the sheet of that cell.
             made.onElsewhere = { if (canvas.part == made.part) sheet.adopt(it) }
             made.onArray = { state.say(host.context.getString(R.string.sheet_array_formula)) }
+            canvas.refusesPaste = {
+                when {
+                    canvas.cellOpen -> false
+                    canvas.parts.getOrNull(canvas.part)?.locked == true -> true.also { refused(canvas.part) }
+                    canvas.formula.startsWith("{=") -> true.also { made.onArray() }
+                    else -> false
+                }
+            }
             made.onPart(canvas.part)
             made.onFormula(canvas.formula)
             bar = made

@@ -45,6 +45,7 @@ class OfficeClipboard(private val context: Context, private val canvas: OfficeCa
     }
 
     suspend fun paste() {
+        if (canvas.refusesPaste()) return
         val item = runCatching { clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0) }.getOrNull() ?: return
         // A cell that is being typed in takes text only.
         val html = item.htmlText?.takeUnless { canvas.cellOpen }
