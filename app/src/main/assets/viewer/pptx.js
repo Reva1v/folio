@@ -32,7 +32,8 @@ JSZip.prototype.load = function () {
   var presentation = zip.file("ppt/presentation.xml");
   var sized = presentation && sizeWhereNoneIsGiven(presentation.asText());
   if (sized && sized !== presentation.asText()) zip.file("ppt/presentation.xml", sized);
-  zip.file(/^ppt\/(slides|slideLayouts|slideMasters)\/[^/]+\.xml$/).forEach(function (part) {
+  // Folio: a slide is put right when its turn comes (vwReadySlide), so a long deck shows its first at once
+  zip.file(/^ppt\/(slideLayouts|slideMasters)\/[^/]+\.xml$/).forEach(function (part) {
     var xml = part.asText();
     var drawable = bulletsAPhoneDraws(breaksPptxjsKeeps(pathsPptxjsDraws(xml)));
     if (drawable !== xml) zip.file(part.name, drawable);
@@ -43,18 +44,26 @@ JSZip.prototype.load = function () {
     var drawable = bulletsAPhoneDraws(xml);
     if (drawable !== xml) zip.file(part.name, drawable);
   });
-  var designs = {};
-  zip.file(/^ppt\/slides\/[^/]+\.xml$/).forEach(function (part) {
-    var xml = part.asText();
-    var styled = styleTheDesignGives(zip, part.name, xml, designs);
-    if (styled !== xml) zip.file(part.name, styled);
-  });
-  zip.file(/^ppt\/(slides|slideLayouts|slideMasters)\/[^/]+\.xml$/).forEach(function (part) {
-    var xml = part.asText();
-    var marked = placeTheDesignGives(zip, part.name, linesLeftWhole(zip, part.name, xml, designs), designs);
-    if (marked !== xml) zip.file(part.name, marked);
-  });
+  zip.vwDesigns = {};
+  var parts = zip.file(/^ppt\/(slideLayouts|slideMasters)\/[^/]+\.xml$/);
+  parts.forEach(function (part) { designPart(zip, part.name, zip.vwDesigns); });
+  parts.forEach(function (part) { placeAndLeaveWhole(zip, part.name, part.asText()); });
   return zip;
+};
+
+function placeAndLeaveWhole(zip, name, xml) {
+  var marked = placeTheDesignGives(zip, name, linesLeftWhole(zip, name, xml, zip.vwDesigns), zip.vwDesigns);
+  if (marked !== xml) zip.file(name, marked);
+}
+
+/* Called by PPTXjs before it reads a slide */
+window.vwReadySlide = function (zip, name) {
+  var part = zip.file(name);
+  if (!part) return;
+  var xml = bulletsAPhoneDraws(breaksPptxjsKeeps(pathsPptxjsDraws(part.asText())));
+  xml = styleTheDesignGives(zip, name, xml, zip.vwDesigns);
+  zip.file(name, xml);
+  placeAndLeaveWhole(zip, name, xml);
 };
 
 /*
@@ -466,15 +475,12 @@ function spacesThatBreak(root) {
  * draws them and other sans-serif faces in Roboto, which has one, so the text came out in
  * Roboto Thin, with a third of the ink. The weight goes back to normal in the rules PPTXjs
  * wrote it in, which leaves a bold run's own weight alone. PPTXjs appends those rules after
- * the last slide, in the same task, so the observer below finds them too.
+ * the slides, in the same task.
  */
-function regularWeight(root) {
-  var styles = root.querySelectorAll("style");
-  for (var i = 0; i < styles.length; i++) {
-    var rules = styles[i].sheet ? styles[i].sheet.cssRules : [];
-    for (var j = 0; j < rules.length; j++) {
-      if (rules[j].style && rules[j].style.fontWeight === "100") rules[j].style.fontWeight = "normal";
-    }
+function regularWeight(style) {
+  var rules = style.sheet ? style.sheet.cssRules : [];
+  for (var j = 0; j < rules.length; j++) {
+    if (rules[j].style && rules[j].style.fontWeight === "100") rules[j].style.fontWeight = "normal";
   }
 }
 
@@ -595,52 +601,67 @@ function markMissing(block, kind) {
   box.textContent = "";
 }
 
-new MutationObserver(function (records, observer) {
-  var result = document.getElementById("result");
-  if (!result.querySelector(".slide")) return;
-  observer.disconnect();
-  spacesThatBreak(result);
-  regularWeight(result);
-  bulletsHang(result);
-  whatIsMissing(result);
-}).observe(document.getElementById("result"), { childList: true });
-
 /*
- * The card goes up for a deck that will take a while to read, as it does for any other
- * document (VW_BUSY_BYTES in app.js). PPTXjs fetches the deck itself, so the card is put up
- * between the fetch and the reading, which PPTXjs does in one piece on the main thread.
- *
- * A deck's slides cost as much to read as its bytes do, so each counts as VW_SLIDE_BYTES on
- * top of the file's size. Measured in Chromium with the CPU slowed 6x, reading took about
- * 14 ms a slide and 175 ms a megabyte of pictures: a deck of a hundred slides of text, 130 KB,
- * took as long as one of eight photos, 8 MB. JSZip reads a package's parts only when asked,
- * so counting the slides here took 3 to 8 ms of that.
+ * Folio: what draws charts, a third of a megabyte of script, is loaded only for a deck that has one.
+ * PPTXjs fetches the deck itself, so the look into it stands between the fetch and the reading.
  */
-var VW_SLIDE_BYTES = 80 * 1024;
-
 var vwFetchDeck = JSZipUtils.getBinaryContent;
-/* Whether the deck has arrived, however long whatever it is read from took to send it. */
-var vwDeckHere = false;
 JSZipUtils.getBinaryContent = function (url, done) {
   vwFetchDeck(url, function (err, content) {
-    vwDeckHere = true;
-    if (err || !content) return done(err, content);
-    var slides = 0;
+    var charts = false;
     try {
-      slides = vwOpenPackage.call(new JSZip(), content).file(/^ppt\/slides\/slide\d+\.xml$/).length;
+      charts = !err && content && vwOpenPackage.call(new JSZip(), content).file(/^ppt\/charts\//).length > 0;
     } catch (e) {
-      // Not a package this can count in; PPTXjs says so itself when it reads it
+      // Not a package this can look into; PPTXjs says so itself when it reads it
     }
-    var shown = vwShowBusy(content, content.byteLength + slides * VW_SLIDE_BYTES);
-    if (shown === content) return done(err, content);
     // In a task of its own, so that anything PPTXjs throws still reaches window.onerror
-    shown.then(function () { setTimeout(function () { done(err, content); }, 0); });
+    function go() { setTimeout(function () { done(err, content); }, 0); }
+    if (!charts) return go();
+    var look = document.createElement("link");
+    look.rel = "stylesheet";
+    look.href = "lib/pptx/nv.d3.min.css";
+    document.head.insertBefore(look, document.querySelector("style"));
+    ["lib/pptx/d3.min.js", "lib/pptx/nv.d3.min.js"].reduce(function (before, src) {
+      return before.then(function () {
+        return new Promise(function (loaded) {
+          var script = document.createElement("script");
+          script.src = src;
+          script.onload = script.onerror = loaded;
+          document.head.appendChild(script);
+        });
+      });
+    }, Promise.resolve()).then(go);
   });
+};
+
+/* Called by PPTXjs with the slides it has just put on the page, and the rules they brought */
+window.vwSlidesDrawn = function (slides, style, reached, count) {
+  regularWeight(style);
+  slides.forEach(function (slide) {
+    spacesThatBreak(slide);
+    bulletsHang(slide);
+    whatIsMissing(slide);
+    vwDisarmLinks(slide);
+  });
+  /* Each slide prints on a sheet of its own size, which Android's print fits to the paper */
+  vwPrintSizes(slides);
+  if (vwShown) return;
+  if (!slides.length) {
+    vwError(
+      "Не получилось показать презентацию",
+      "Возможно, в ней есть элементы, которые просмотр пока не понимает."
+    );
+    return;
+  }
+  /* Once the slides exist, because it is they that widen the layout viewport. */
+  vwFitHeight();
+  vwStatusDone();
+  vwSpot.keepParts(function () { return document.querySelectorAll("#result .slide"); });
 };
 
 try {
   $("#result").pptxToHtml({
-    pptxFileUrl: "/doc/file.pptx",
+    pptxFileUrl: vwDocUrl(),
     slideMode: false,
     keyBoardShortCut: false,
     mediaProcess: true
@@ -648,26 +669,3 @@ try {
 } catch (e) {
   vwError("Не получилось показать презентацию", String(e));
 }
-var vwChecks = 0;
-var vwPoll = setInterval(function () {
-  // The wait is for the slides to be drawn, which cannot begin before the deck is here
-  if (!vwDeckHere) return;
-  vwChecks++;
-  var slides = document.querySelectorAll("#result .slide");
-  if (slides.length > 0) {
-    vwDisarmLinks(document.getElementById("result"));
-    /* Each slide prints on a sheet of its own size, which Android's print fits to the paper */
-    vwPrintSizes(slides);
-    /* Once the slides exist, because it is they that widen the layout viewport. */
-    vwFitHeight();
-    vwStatusDone();
-    clearInterval(vwPoll);
-    vwSpot.keepParts(function () { return document.querySelectorAll("#result .slide"); });
-  } else if (vwChecks > 40) {
-    clearInterval(vwPoll);
-    vwError(
-      "Не получилось показать презентацию",
-      "Возможно, в ней есть элементы, которые просмотр пока не понимает."
-    );
-  }
-}, 500);

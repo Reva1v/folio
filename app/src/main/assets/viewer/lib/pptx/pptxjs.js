@@ -179,84 +179,53 @@
             var zip = new JSZip(), s;
             //if (typeof file === 'string') { // Load
             zip = zip.load(file);  //zip.load(file, { base64: true });
-            var rslt_ary = processPPTX(zip);
-            //s = readXmlFile(zip, 'ppt/tableStyles.xml');
-            //var slidesHeight = $("#" + divId + " .slide").height();
-            for (var i = 0; i < rslt_ary.length; i++) {
-                switch (rslt_ary[i]["type"]) {
-                    case "slide":
-                        $result.append(rslt_ary[i]["data"]);
-                        break;
-                    case "pptx-thumb":
-                        //$("#pptx-thumb").attr("src", "data:image/jpeg;base64," +rslt_ary[i]["data"]);
-                        break;
-                    case "slideSize":
-                        slideWidth = rslt_ary[i]["data"].width;
-                        slideHeight = rslt_ary[i]["data"].height;
-                        /*
-                        $("#"+divId).css({
-                            'width': slideWidth + 80,
-                            'height': slideHeight + 60
-                        });
-                        */
-                        break;
-                    case "globalCSS":
-                        //console.log(rslt_ary[i]["data"])
-                        $result.append("<style>" + rslt_ary[i]["data"] + "</style>");
-                        break;
-                    case "ExecutionTime":
-                        processMsgQueue(MsgQueue);
-                        setNumericBullets($(".block"));
-                        setNumericBullets($("table td"));
+            // Folio: upstream read the whole deck and then put all of it on the page, so a long one
+            // was a blank screen for seconds. The first slides are put there as soon as they are read,
+            // and the rest after them, a few in each task, so that the page answers a finger meanwhile.
+            var deck = processPPTX(zip);
+            slideWidth = deck.slideSize.width;
+            slideHeight = deck.slideSize.height;
+            var $slides = $("<div id='all_slides_warpper' class='slides'></div>").appendTo($result);
+            var stylesWritten = 0;
+            var next = 0;
 
-                        isDone = true;
-
-                        if (settings.slideMode && !isSlideMode) {
-                            isSlideMode = true;
-                            initSlideMode(divId, settings);
-                        } else if (!settings.slideMode) {
-                            $(".slides-loadnig-msg").remove();
-                        }
-                        break;
-                    case "progress-update":
-                        //console.log(rslt_ary[i]["data"]); //update progress bar - TODO
-                        updateProgressBar(rslt_ary[i]["data"])
-                        break;
-                    default:
-                }
-            }
-            if (!settings.slideMode || (settings.slideMode && settings.slideType == "revealjs")) {
-
-                if (document.getElementById("all_slides_warpper") === null) {
-                    $("#" + divId + " .slide").wrapAll("<div id='all_slides_warpper' class='slides'></div>");
-                    //$("#" + divId + " .slides").wrap("<div class='reveal'></div>");
-                }
-
-                if (settings.slideMode && settings.slideType == "revealjs") {
-                    $("#" + divId).addClass("reveal")
-                }
+            function draw(htmls) {
+                // Each parsed on its own: a slide can leave a tag open
+                var slides = $(htmls.map(function (html) { return $(html).filter(".slide").get(0); }).filter(Boolean)).appendTo($slides);
+                var css = genGlobalCSS(stylesWritten);
+                stylesWritten = Object.keys(styleTable).length;
+                var style = $("<style>" + css + "</style>").appendTo($result);
+                processMsgQueue(MsgQueue);
+                MsgQueue.length = 0;
+                setNumericBullets(slides.find(".block"));
+                setNumericBullets(slides.find("table td"));
+                if (window.vwSlidesDrawn) window.vwSlidesDrawn(slides.get(), style.get(0), next, deck.count);
             }
 
-            var sScale = settings.slidesScale;
-            var trnsfrmScl = "";
-            if (sScale != "") {
-                var numsScale = parseInt(sScale);
-                var scaleVal = numsScale / 100;
-                if (settings.slideMode && settings.slideType != "revealjs") {
-                    trnsfrmScl = 'transform:scale(' + scaleVal + '); transform-origin:top';
+            function some(least, ms) {
+                var until = performance.now() + ms, htmls = [];
+                for (var n = 0; next < deck.count && (n < least || performance.now() < until); n++) {
+                    if (next < FIRST_SLIDES) {
+                        htmls.push(deck.slide(next++));
+                        continue;
+                    }
+                    // What is on the page already stays when a later slide cannot be read
+                    try {
+                        htmls.push(deck.slide(next++));
+                    } catch (e) {
+                        console.error(e);
+                    }
                 }
+                draw(htmls);
             }
 
-            var slidesHeight = $("#" + divId + " .slide").height();
-            var numOfSlides = $("#" + divId + " .slide").length;
-            var sScaleVal = (sScale != "") ? scaleVal : 1;
-            //console.log("slidesHeight: " + slidesHeight + "\nnumOfSlides: " + numOfSlides + "\nScale: " + sScaleVal)
-
-            $("#all_slides_warpper").attr({
-                style: trnsfrmScl + ";height: " + (numOfSlides * slidesHeight * sScaleVal) + "px"
-            })
-
-            //}
+            var FIRST_SLIDES = 2;
+            some(FIRST_SLIDES, 0);
+            $(".slides-loadnig-msg").remove();
+            isDone = true;
+            (function rest() {
+                if (next < deck.count) vwAfterPaint(function () { some(1, 40); rest(); });
+            })();
         }
 
         function initSlideMode(divId, settings) {
@@ -319,77 +288,21 @@
 
         }
 
+        /* Folio: what upstream did for all the slides at once is asked for a slide at a time */
         function processPPTX(zip) {
-            var post_ary = [];
-            var dateBefore = new Date();
-
-            if (zip.file("docProps/thumbnail.jpeg") !== null) {
-                var pptxThumbImg = base64ArrayBuffer(zip.file("docProps/thumbnail.jpeg").asArrayBuffer());
-                post_ary.push({
-                    "type": "pptx-thumb",
-                    "data": pptxThumbImg,
-                    "slide_num": -1
-                });
-            }
-
             var filesInfo = getContentTypes(zip);
             var slideSize = getSlideSizeAndSetDefaultTextStyle(zip);
             tableStyles = readXmlFile(zip, "ppt/tableStyles.xml");
-            //console.log("slideSize: ", slideSize)
-            post_ary.push({
-                "type": "slideSize",
-                "data": slideSize,
-                "slide_num": 0
-            });
-
-            var numOfSlides = filesInfo["slides"].length;
-            for (var i = 0; i < numOfSlides; i++) {
-                var filename = filesInfo["slides"][i];
-                var filename_no_path = "";
-                var filename_no_path_ary = [];
-                if (filename.indexOf("/") != -1) {
-                    filename_no_path_ary = filename.split("/");
-                    filename_no_path = filename_no_path_ary.pop();
-                } else {
-                    filename_no_path = filename;
-                }
-                var filename_no_path_no_ext = "";
-                if (filename_no_path.indexOf(".") != -1) {
-                    var filename_no_path_no_ext_ary = filename_no_path.split(".");
-                    var slide_ext = filename_no_path_no_ext_ary.pop();
-                    filename_no_path_no_ext = filename_no_path_no_ext_ary.join(".");
-                }
+            return {
+                slideSize: slideSize,
+                count: filesInfo["slides"].length,
                 // Gander: the slides come in the deck's order (slidesInOrder), whatever their files' numbers
-                var slide_number = i + 1;
-                var slideHtml = processSingleSlide(zip, filename, i, slideSize);
-                post_ary.push({
-                    "type": "slide",
-                    "data": slideHtml,
-                    "slide_num": slide_number,
-                    "file_name": filename_no_path_no_ext
-                });
-                post_ary.push({
-                    "type": "progress-update",
-                    "slide_num": (numOfSlides + i + 1),
-                    "data": (i + 1) * 100 / numOfSlides
-                });
-            }
-
-            post_ary.sort(function (a, b) {
-                return a.slide_num - b.slide_num;
-            });
-
-            post_ary.push({
-                "type": "globalCSS",
-                "data": genGlobalCSS()
-            });
-
-            var dateAfter = new Date();
-            post_ary.push({
-                "type": "ExecutionTime",
-                "data": dateAfter - dateBefore
-            });
-            return post_ary;
+                slide: function (i) {
+                    var filename = filesInfo["slides"][i];
+                    if (window.vwReadySlide) window.vwReadySlide(zip, filename);
+                    return processSingleSlide(zip, filename, i, slideSize);
+                }
+            };
         }
 
         function readXmlFile(zip, filename, isSlideContent) {
@@ -9898,10 +9811,13 @@
             return [marLStr, maginVal];
         }
 
-        function genGlobalCSS() {
+        function genGlobalCSS(from) {
             var cssText = "";
+            // Folio: only the classes past the first [from], which are on the page already
+            var place = 0;
             //console.log("styleTable: ", styleTable)
             for (var key in styleTable) {
+                if (place++ < from) continue;
                 var tagname = "";
                 // if (settings.slideMode && settings.slideType == "revealjs") {
                 //     tagname = "section";
