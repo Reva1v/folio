@@ -32,6 +32,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import app.folio.R
 import app.folio.data.DocFile
 import app.folio.data.FileRecord
+import app.folio.data.Format
 import app.folio.data.Thumbnails
 import app.folio.ui.Folio
 import app.folio.ui.IconButton
@@ -54,13 +56,20 @@ import app.folio.ui.Type
 
 private val shade = Brush.verticalGradient(0f to Color(0x0008090A), .4f to Color(0xD608090A), 1f to Color(0xF208090A))
 
+/** A slide or a page on its side lies on the white card whole; an upright one fills the card as a PDF page does. */
+private val paper = object : ContentScale {
+    override fun computeScaleFactor(srcSize: Size, dstSize: Size) =
+        (if (srcSize.width > srcSize.height) ContentScale.FillWidth else ContentScale.Crop).computeScaleFactor(srcSize, dstSize)
+}
+
 @Composable
 fun Picture(file: DocFile, thumbnails: Thumbnails, modifier: Modifier, iconSize: Dp = 24.dp, lift: Dp = 0.dp) {
     val picture by produceState(thumbnails.cached(file), file.path, file.modified) { value = thumbnails.load(file) }
     Box(modifier.background(Folio.surfaceStrong), contentAlignment = Alignment.Center) {
         val shown = picture
         if (shown != null) {
-            Image(shown.asImageBitmap(), null, Modifier.fillMaxSize().background(Color.White), Alignment.TopCenter, ContentScale.Crop)
+            val scale = if (file.format == Format.PDF) ContentScale.Crop else paper
+            Image(shown.asImageBitmap(), null, Modifier.fillMaxSize().background(Color.White), Alignment.TopCenter, scale)
         } else {
             Icon(Icons.File, null, Modifier.offset(y = -lift).size(iconSize), Folio.textDim)
         }

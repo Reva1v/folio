@@ -32,6 +32,7 @@
             <process android:process="${applicationId}" />
             <process android:process=":exact" />
             <process android:process=":edit" />
+            <process android:process=":preview" />
             <process android:process=":update">
                 <allow-permission android:name="android.permission.INTERNET" />
             </process>
