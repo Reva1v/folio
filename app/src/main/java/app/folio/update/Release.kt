@@ -24,6 +24,12 @@ data class Version(val major: Int, val minor: Int, val patch: Int) : Comparable<
 
 /** A published release. [url] is null when it has no APK of ours, [sha256] when GitHub gave no usable digest. */
 data class Release(val version: Version, val notes: String, val url: String?, val size: Long, val sha256: String?) {
+    /** What the notes say before their first heading: the few lines for people, as plain text. */
+    val summary: String
+        get() = notes.lineSequence().takeWhile { !it.startsWith("#") }
+            .joinToString("\n") { it.trimEnd().replace(Regex("^[-*] "), "• ").replace("`", "").replace("**", "") }
+            .replace(Regex("\n{3,}"), "\n\n").trim()
+
     val file: String get() = assetName(version)
 }
 
