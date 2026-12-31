@@ -58,7 +58,7 @@ function workbookLike(bytes) {
  * nodim ignores the size a file declares, which a crafted one can make the largest Excel allows,
  * and measures the cells there are. [guessed] is the code page the app took the file for, or null.
  */
-function readWorkbook(bytes, guessed) {
+function readWorkbook(bytes, guessed, quick) {
   refuseSheetsElsewhere(bytes);
   var text = csvText(bytes, guessed), csv = text !== null;
   if (csv) text = withSeparator(text);
@@ -78,12 +78,13 @@ function readWorkbook(bytes, guessed) {
   if (!window.Worker || !(zipped || (csv && text.length > QUICK_CSV))) return XLSX.read(text === null ? bytes : text, options);
 
   // Folio: a big workbook is up by its first rows, and a worker reads all of it meanwhile
-  var wb = csv ? XLSX.read(firstLines(text), options) : XLSX.read(bytes, Object.assign({ sheetRows: QUICK_ROWS }, options));
+  var wb = csv ? XLSX.read(firstLines(text), options) : XLSX.read(quick ? quick.bytes : bytes, Object.assign({ sheetRows: QUICK_ROWS }, options));
   wb.SheetNames.forEach(function (name) {
     var merges = wb.Sheets[name]["!merges"];
     if (merges) wb.Sheets[name]["!merges"] = merges.filter(function (m) { return m.s.r < QUICK_ROWS; });
   });
   if (zipped) wb.vwRows = QUICK_ROWS;
+  if (quick) wb.vwWhole = quick.whole;
   wb.vwRest = function (done) {
     options.bookFiles = false;
     var worker = new Worker("xlsx-worker.js"), sheets = {}, source = text === null ? bytes : text;
@@ -1360,7 +1361,12 @@ vwFetchDoc("buffer", WORKBOOK_EXT.test(vwExt) ? null : function (label) { guesse
     }, function () { return bytes; });
   })
   .then(function (bytes) {
-    var wb = readWorkbook(bytes, guessed);
+    var big = bytes[0] === 0x50 && bytes[1] === 0x4B && bytes.length > QUICK_ZIP && window.Worker;
+    return (big ? vwQuickPackage(bytes, QUICK_ROWS) : Promise.resolve(null)).then(function (quick) {
+      return readWorkbook(bytes, guessed, quick);
+    });
+  })
+  .then(function (wb) {
     if (!wb.SheetNames.length) throw new Error("The workbook has no sheets");
     var root = document.documentElement;
     var tabs = document.getElementById("tabs");

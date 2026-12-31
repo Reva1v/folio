@@ -1317,6 +1317,11 @@ function vwXlsxStyles(wb, looks) {
   });
 
   var sheetParts = paths.map(function (path) { return path ? part(path) : null; });
+  // Folio: the sheets of which [files] has only the beginning, see xlsx-quick.js
+  var whole = wb.vwWhole || {};
+  var wholeParts = paths.map(function (path) { return path && whole[path.replace(/^\//, "").toLowerCase()] || null; });
+  whole = null;
+  delete wb.vwWhole;
   var arts = paths.map(function (path) {
     try {
       return path ? vwXlsxArt(path, part) : [];
@@ -1348,11 +1353,12 @@ function vwXlsxStyles(wb, looks) {
         if (sheet === undefined || sheet.vwPart) {
           var ref = wb.Sheets[name] && wb.Sheets[name]["!ref"];
           var lastColumn = ref ? XLSX.utils.decode_range(ref).e.c : -1;
+          if (!wb.vwRows && wholeParts[i]) bytes = wholeParts[i];
           var xml = vwXmlText(bytes), start = wb.vwRows ? vwFirstRows(xml, wb.vwRows) : null;
           sheet = vwXlsxSheet(start || xml, lookOf, lastColumn, normal, theme, palette, dxfs);
           sheet.tables = tableLists[i] || [];
           sheet.vwPart = !!start;
-          if (!start) bytes = null;
+          if (!start) bytes = wholeParts[i] = null;
         }
         return sheet;
       };

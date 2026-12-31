@@ -149,3 +149,6 @@ name closes a stage.
 - Measured on the S23+ after a profile compile, cold, from the tap to the page: PDF of 300 pages 0.28 s, small xlsx 0.37, small docx 0.65, docx of
   180 pages 0.55, pptx of 25 MB 0.61, text of 6.6 MB 0.29, xlsx of 2.9 MB 2.5 (the slow one, next to look at). Warm docx 0.14 s. Slides and a sheet edited
   and saved on the phone.
+- Large workbooks (`xlsx-quick.js`): the engine unpacks the parts, SheetJS gets the first 200 rows of each sheet. A sheet of 25 MB: 0.2 s instead of 0.5 on
+  the PC, the same cells; on the emulator about 1.8 s after the tap where 0.3.1 needed over 3. To measure on the phone (0.3.1: 2.5 s or more, the recording ended
+  there). Left: when the rest arrives, the looks of the whole sheet are read on the page's thread (160 ms on the PC); a large `.ods` is slow (9 s on the PC).
