@@ -37,6 +37,9 @@ git fetch --quiet --tags origin; Assert-Exit 'git fetch'
 if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw 'main and origin/main differ: pull or push first' }
 if (git tag --list $tag) { throw "The tag $tag exists" }
 if (-not $DryRun) { gh auth status *> $null; Assert-Exit 'gh auth status' }
+if (-not (Test-Path 'exact/payload/assets/unpack/share/liblangtag')) {
+    throw 'The engine payload is without its language data: run exact/fetch-payload.ps1 again'
+}
 if (-not (Test-Path 'exact/payload/jniLibs/arm64-v8a/liblo-native-code.so')) {
     throw 'No engine payload in exact/payload: the APK would miss LibreOffice. Run exact/fetch-payload.ps1'
 }

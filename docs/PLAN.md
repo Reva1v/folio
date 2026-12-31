@@ -134,3 +134,12 @@ name closes a stage.
 - An independent review of that branch for lost or damaged data is running; its findings are fixed before the merge into `main`.
 - In `main` and not on the phone yet: the page number shows only in fast flight, neighbour pages are sharp earlier (288347f).
 - Waiting for the phone: that scrolling, then Word, Excel, slides with files checked in Microsoft Office.
+
+## State on 2026-12-31, 05:00
+
+- In `main` and in release 0.3.0: editing of Word, Excel and PowerPoint, previews of Office files (specs/005), faster viewers, updates from the app
+  (0.2.0 to 0.2.1 went through on an emulator), a baseline profile of our own code.
+- Seen on the phone: Word (format, styles, list, table, replace, save), Excel (input, undo, format, save), scrolling of a long PDF, a PDF open in
+  0.23 s. Seen on the emulator only: slides, sort, filter, rows, undo across sheets, protected sheet, hryvnia, previews. The saved docx,
+  xlsx and pptx were right in Microsoft Office.
+- Next: times on the phone for small docx and xlsx, memory with the library open, scans, a library of 1,000 files; then J and stage 11.
