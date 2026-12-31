@@ -6,6 +6,21 @@
      keeps this copy word for word the same as that one, in every page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Word document</title>
+<!-- Folio: Chromium looks ahead for scripts only until it meets a policy in the page, so without these each
+     would be asked for after the one before it has run; the document itself is on its way with them -->
+<link rel="preload" as="fetch" href="/doc/file" crossorigin>
+<link rel="preload" as="script" href="lib/jszip3.min.js">
+<link rel="preload" as="script" href="zip-native.js">
+<link rel="preload" as="script" href="lib/docx-preview.min.js">
+<link rel="preload" as="script" href="facts.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="find.js">
+<link rel="preload" as="script" href="docx-pages.js">
+<link rel="preload" as="script" href="docx-lines.js">
+<link rel="preload" as="script" href="night.js">
+<link rel="preload" as="script" href="metafile.js">
+<link rel="preload" as="script" href="symbol-fonts.js">
+<link rel="preload" as="script" href="docx.js">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="night.css">
 <style>
@@ -38,6 +53,8 @@
    * landscape page, which at 1056 px is wider than the 980 the WebView lays out at, and
    * where 100vh stops being the height the reader can see.
    */
+  /* Folio: a long document is drawn out of sight while its first pages, in #first, are being read; see docx.js */
+  #container.vw-drawing { position: absolute; top: 0; left: 0; width: 100%; height: 0; overflow: hidden; visibility: hidden; }
   .docx-wrapper {
     background: var(--vw-ground) !important;
     padding: 16px 8px !important;
@@ -117,7 +134,7 @@
    */
   @media screen {
     html.vw-night body,
-    html.vw-night #container .docx-wrapper { background: #000 !important; }
+    html.vw-night #container .docx-wrapper, html.vw-night #first .docx-wrapper { background: #000 !important; }
     html.vw-night .docx-wrapper > section.docx {
       --vw-edge: calc(1px * var(--vw-zoom) / var(--vw-page-zoom, 1));
       box-shadow: 0 calc(-1 * var(--vw-edge)) 0 #474747 !important;
@@ -158,11 +175,14 @@
   }
 </style>
 <script src="lib/jszip3.min.js"></script>
+<script src="zip-native.js"></script>
 <script src="lib/docx-preview.min.js"></script>
 </head>
 <body>
 <div id="vw-status" class="vw-status vw-wait">Открываю документ…</div>
 <div id="container" data-vw-find></div>
+<div id="first"></div>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 <script src="find.js"></script>
 <script src="docx-pages.js"></script>

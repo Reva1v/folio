@@ -106,7 +106,7 @@ function fixSymbolChars(root) {
  * is 980 CSS px either way.
  */
 function fitPageWidth() {
-  var wrap = document.querySelector(".docx-wrapper");
+  var wrap = document.querySelector("#container > .docx-wrapper");
   var pages = wrap ? wrap.querySelectorAll("section.docx") : [];
   if (!pages.length) return;
 
@@ -272,17 +272,21 @@ var VW_DRAW = {
  * styles from the XML it has just parsed (keepOrigin keeps it) instead of parsing it again, and
  * docx-pages.js can write in the page records it measured on the first drawing.
  */
-function vwDrawWord(buf) {
-  return vwWordObjectsAsPictures(buf)
+function vwReadWord(buf) {
+  vwWordPackage = vwWordPackage || vwWordObjectsAsPictures(buf);
+  return vwWordPackage
     .then(function (word) { return docx.parseAsync(word, VW_DRAW); })
     .then(function (doc) {
       vwWordMetafiles(doc);
       vwContextualSpacing(doc);
       vwOutlineLevels(doc);
-      var model = vwNumberModel(doc);
-      if (vwPages.turns) vwAddTurns(model, vwPages.turns);
-      return docx.renderDocument(doc, VW_DRAW);
-    })
+      doc.vwModel = vwNumberModel(doc);
+      return doc;
+    });
+}
+
+function vwDrawWord(doc) {
+  return docx.renderDocument(doc, VW_DRAW)
     .then(function (nodes) {
       var container = document.getElementById("container");
       container.innerHTML = "";
@@ -336,6 +340,12 @@ function vwWordObjectsAsPictures(buf) {
       return part.async("string").then(function (xml) { return { name: part.name, xml: xml }; });
     })).then(function (read) {
       var objects = read.filter(function (part) { return part.xml.indexOf("<w:object") >= 0; });
+      if (JSZip.vwTakesPackage) {
+        /* Read once, here: docx-preview is given the open package */
+        read.forEach(function (part) { zip.file(part.name).vwText = part.xml; });
+        objects.forEach(function (part) { zip.file(part.name, vwObjectsAsPictures(part.xml)); });
+        return zip;
+      }
       if (!objects.length) return buf;
       objects.forEach(function (part) { zip.file(part.name, vwObjectsAsPictures(part.xml)); });
       // JSZip passes an entry on unread where it is asked for the method it already has, and
@@ -384,17 +394,145 @@ function vwPicturesInLine(container) {
 }
 
 /*
- * A second drawing makes its pictures afresh, so the first one's are let go. The first drawing
- * leaves the page before the second is parsed, so that both are not held at once.
+ * A second drawing makes its pictures afresh, so the first one's are let go. Folio: it is made
+ * from the document already read, with the measured pages written in, not from the file anew.
  */
-function vwDrawWordAgain(buf) {
+function vwDrawWordAgain(doc) {
   var container = document.getElementById("container");
-  var pictures = [].map.call(container.querySelectorAll('img[src^="blob:"]'),
-    function (img) { return img.src; });
+  var pictures = vwPictureUrls(container);
   container.innerHTML = "";
-  return vwDrawWord(buf).then(function () {
-    pictures.forEach(function (url) { URL.revokeObjectURL(url); });
+  if (vwPages.turns) vwAddTurns(doc.vwModel, vwPages.turns);
+  return vwDrawWord(doc).then(function () { vwLetGo(pictures); });
+}
+
+function vwPictureUrls(root) {
+  return [].map.call(root.querySelectorAll('img[src^="blob:"]'), function (img) { return img.src; });
+}
+
+function vwLetGo(urls) {
+  urls.forEach(function (url) { URL.revokeObjectURL(url); });
+}
+
+var vwWordPackage = null;
+
+/* The document, or the blocks of it vwPages.few asks for, on its pages in #container, out of sight */
+function vwLayWord(doc) {
+  return vwDrawWord(doc)
+    .then(function () {
+      /* Out of sight until its pages are final, or a second drawing would move them on screen */
+      document.getElementById("container").style.visibility = "hidden";
+      return vwPause();
+    })
+    .then(vwFindMissingPages)
+    .then(function (missing) { if (missing) return vwDrawWordAgain(doc); })
+    .then(function () {
+      /* Tabs are lined up once the fonts are in, which docx-preview's own pass waited half a second for */
+      document.body.getBoundingClientRect();
+      return document.fonts.ready;
+    });
+}
+
+/* Brings what vwLayWord drew on the screen */
+function vwShowWord() {
+  var container = document.getElementById("container");
+  vwNightSheets = container.querySelectorAll("style");
+  container.style.visibility = "";
+  vwDisarmLinks(container);
+  fixSymbolChars(container);
+  vwNumberPages(vwSheets());
+  vwLineUpTabs();
+  if (vwNightOn) vwPrepareNight();
+  vwHideTails(vwSheets());
+  vwPrintFooters(vwSheets());
+  /* Width first: it decides whether the document still overflows 980, which is the
+     one thing that moves the height vwFitHeight is about to read. */
+  fitPageWidth();
+  vwFitHeight();
+}
+
+/*
+ * Folio: a book took seconds before its first page showed, since all of it was drawn, measured and
+ * drawn again before any was shown. The blocks its first screens are made of go through the same
+ * steps on their own, which takes a moment, and stand in #first until the whole has been laid out
+ * behind them. The two pages are the same, so nothing moves when one takes the other's place.
+ */
+var VW_FIRST_LETTERS = 9000;
+/* More than a full page holds, for each page before the one the reader is brought back to */
+var VW_PAGE_LETTERS = 4000;
+
+/* The page to come back to, or 0 */
+function vwResumePage() {
+  return Math.max(0, Math.floor(Number(vwParams.get("resume"))) || 0);
+}
+
+/* How many blocks of the body are enough for the first screens and those up to the reader's page,
+   or 0 where that is no small part of it */
+function vwFewBlocks(doc) {
+  var body = doc.documentPart && doc.documentPart.body, blocks = body && body.children || [];
+  var back = vwResumePage();
+  var left = VW_FIRST_LETTERS + (back >= 2 ? back * VW_PAGE_LETTERS : 0);
+  function take(node) {
+    left -= node.type === "text" ? String(node.text || "").length : node.type === "paragraph" ? 60 : 0;
+    for (var i = 0, kids = node.children || []; i < kids.length && left > -3 * VW_FIRST_LETTERS; i++) take(kids[i]);
+  }
+  for (var n = 0; n < blocks.length && left > 0; n++) take(blocks[n]);
+  return left > -3 * VW_FIRST_LETTERS && blocks.length > (back >= 2 ? 2 : 4) * n ? n : 0;
+}
+
+var vwWaiting = {
+  count: function () { return 0; },
+  root: function () { return document.getElementById("container"); },
+  show: function () { return document.getElementById("container"); },
+  shown: function () { return 0; },
+  busy: function () { return true; }
+};
+
+/* Resolves true once the first pages are on the screen, or have turned out not to reach the reader's page;
+   false where the document is drawn whole at once and [doc] is still as it was read */
+function vwFirstPages(doc) {
+  if (!(vwPages.few = vwFewBlocks(doc))) return Promise.resolve(false);
+  return vwLayWord(doc).then(function () {
+    var container = document.getElementById("container"), first = document.getElementById("first");
+    /* The last of these pages is cut short, so the reader's own must come before it */
+    var reached = vwResumePage() < Math.max(2, vwSheets().length);
+    if (reached) {
+      vwShowWord();
+      vwResume();
+      while (container.firstChild) first.appendChild(container.firstChild);
+      container.className = "vw-drawing";
+    } else {
+      vwLetGo(vwPictureUrls(container));
+      container.textContent = "";
+    }
+    /* The whole is counted from the start */
+    vwPages.few = 0;
+    vwPages.measure = vwPages.turns = vwPages.tabs = null;
+    if (!reached) return true;
+    /* A search waits for the whole */
+    window.vwFindParts = vwWaiting;
+    vwStatusDone();
+    return new Promise(vwAfterPaint).then(function () { return true; });
   });
+}
+
+/* The whole document in the place of its first pages, before the screen is painted again */
+function vwInsteadOfFirst(show) {
+  var first = document.getElementById("first"), across = window.pageXOffset, down = window.pageYOffset;
+  var pictures = vwPictureUrls(first), night = document.getElementById("vw-night-rules");
+  first.textContent = "";
+  document.getElementById("container").className = "";
+  if (night) night.parentNode.removeChild(night);
+  vwNightReady = false;
+  show();
+  window.scrollTo(across, down);
+  vwLetGo(pictures);
+  delete window.vwFindParts;
+  vwFind.reread();
+}
+
+/* Lets the page answer a finger between two long steps, once it is on the screen */
+function vwPause() {
+  return vwShown ? new Promise(function (go) { setTimeout(go, 0); }) : null;
 }
 
 /*
@@ -447,39 +585,23 @@ if (!vwWebViewTooOld("Word documents")) {
   vwFetchDoc("buffer")
     .then(vwWordFromPackage)
     .then(function (buf) {
-      return vwDrawWord(buf)
-        .then(function () {
-          /* Out of sight until its pages are final, or a second drawing would move them on screen */
-          document.getElementById("container").style.visibility = "hidden";
-          return vwFindMissingPages();
-        })
-        .then(function (missing) { if (missing) return vwDrawWordAgain(buf); });
+      return vwReadWord(buf).then(function (doc) {
+        return vwFirstPages(doc).then(function (used) {
+          /* The measured pages of the first screens are written into the document they were drawn from */
+          return used ? vwReadWord(buf).then(vwLayWord) : vwLayWord(doc);
+        });
+      });
     })
-    .then(function () {
-      /* Tabs are lined up once the fonts are in, which docx-preview's own pass waited half a second for */
-      document.body.getBoundingClientRect();
-      return document.fonts.ready;
-    })
+    .then(vwPause)
     .then(function () {
       vwPages.settled = true;
-      var container = document.getElementById("container");
-      vwNightSheets = container.querySelectorAll("style");
-      container.style.visibility = "";
-      vwDisarmLinks(container);
-      fixSymbolChars(container);
-      vwNumberPages(vwSheets());
-      vwLineUpTabs();
-      if (vwNightOn) vwPrepareNight();
-      vwHideTails(vwSheets());
-      vwPrintFooters(vwSheets());
-      /* Width first: it decides whether the document still overflows 980, which is the
-         one thing that moves the height vwFitHeight is about to read. */
-      fitPageWidth();
-      vwFitHeight();
+      var before = vwShown;
+      if (before) vwInsteadOfFirst(vwShowWord); else vwShowWord();
       vwPrintSizes(vwSheets());
       vwStatusDone();
       vwFollowPages();
-      vwResume();
+      /* The first pages were already shown at the reader's place, and may have been scrolled since */
+      if (!before) vwResume();
       vwReadContents();
     })
     .catch(function (e) { vwOpenFailed("Не получилось показать документ Word", String(e)); });

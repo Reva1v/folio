@@ -178,7 +178,9 @@ function vwNightPictures(container) {
 
 /* Once, the first time night is wanted after the document's last drawing */
 function vwPrepareNight() {
-  var container = document.getElementById("container");
+  /* Folio: the first pages of a long Word document stand in an element of their own; see docx.js */
+  var first = document.getElementById("first");
+  var container = first && first.firstChild ? first : document.getElementById("container");
   if (vwNightReady || !vwNightSheets || !container) return;
   vwNightReady = true;
   var style = document.createElement("style");

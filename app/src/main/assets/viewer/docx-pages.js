@@ -12,6 +12,8 @@
  * written them, and it is drawn again (vwMeasurePages).
  */
 var vwPages = {
+  /* Folio: how many of the document's blocks are drawn, 0 for all of them; see vwFirstPages */
+  few: 0,
   /* Whether this document's pages are Word's */
   split: false,
   /* Whether the document records no page at all, so its pages are measured; decided on its
@@ -123,6 +125,15 @@ function vwSplitAsWordDid(renderer) {
   var renderText = renderer.renderText;
 
   renderer.splitBySection = function (elements, bodyProps) {
+    /* Folio: only the blocks the first screens are made of, in their own section's page; see vwFirstPages */
+    if (vwPages.few && vwPages.few < elements.length) {
+      for (var next = vwPages.few; next < elements.length; next++) {
+        if (elements[next].type !== "paragraph" || !elements[next].sectionProps) continue;
+        bodyProps = elements[next].sectionProps;
+        break;
+      }
+      elements = elements.slice(0, vwPages.few);
+    }
     /* A second drawing counts its pages, fields and footnotes afresh */
     vwPages.props = [];
     vwPages.fields = [];
@@ -268,7 +279,7 @@ function vwSplitAsWordDid(renderer) {
   vwPages.pageRoom = function (props, index) {
     var cache = props.vwRoom || (props.vwRoom = {}), key = index % 2;
     if (cache[key] !== undefined) return cache[key];
-    var wrap = document.querySelector(".docx-wrapper");
+    var wrap = document.querySelector("#container > .docx-wrapper");
     if (!wrap) return 0;
     var page = createPageElement.call(renderer, renderer.className, props, {});
     page.style.position = "absolute";
@@ -407,7 +418,7 @@ function vwSameKey(a, b) {
 
 /* What docx-preview floats, which it does by inline style: anchored drawings, drop caps and floating tables, with the margins a line keeps clear of too */
 function vwFloats() {
-  var floats = [], styled = document.querySelectorAll('.docx-wrapper [style*="float"]');
+  var floats = [], styled = document.querySelectorAll('#container .docx-wrapper [style*="float"]');
   for (var i = 0; i < styled.length; i++) {
     var style = getComputedStyle(styled[i]);
     if (style.cssFloat === "none") continue;
@@ -727,7 +738,7 @@ function isBreak(node) {
 function vwFindMissingPages() {
   if (vwPages.measure) return vwMeasurePages();
   var sheets = vwSheets(), missing = vwPages.wordPages - sheets.length;
-  if (!vwPages.split || !(missing > 0)) return Promise.resolve(false);
+  if (!vwPages.split || vwPages.few || !(missing > 0)) return Promise.resolve(false);
   /* A layout first, so a font the document embeds is loading by the time fonts.ready is read */
   document.body.getBoundingClientRect();
   return document.fonts.ready.then(function () {
@@ -1289,7 +1300,7 @@ function vwNumberPages(sheets) {
       if (!seen[said[0]]) {
         seen[said[0]] = true;
         var value = said[1] === "PAGE" ? numbers[p]
-          : said[1] === "NUMPAGES" ? sheets.length : sectionPages[sectionOf[p]];
+          : vwPages.few ? (said[1] === "NUMPAGES" && vwPages.wordPages) || "" : said[1] === "NUMPAGES" ? sheets.length : sectionPages[sectionOf[p]];
         var format = said[2] !== "-" ? said[2] : said[1] === "PAGE" && own ? own.format : "";
         text = vwFormatPageNumber(value, format);
       }
@@ -1347,7 +1358,7 @@ var vwPageAskedFor = null;
 var vwPageFrame = 0;
 
 function vwSheets() {
-  return document.querySelectorAll(".docx-wrapper > section.docx");
+  return document.querySelectorAll("#container > .docx-wrapper > section.docx");
 }
 
 function vwSheetTop(sheet) {
