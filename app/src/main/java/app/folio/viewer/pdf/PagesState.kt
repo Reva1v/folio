@@ -29,9 +29,12 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sign
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Marks laid over a page, in points of that page. */
 class Mark(val page: Int, val rects: List<RectF>)
@@ -110,20 +113,37 @@ class PagesState(val document: PdfDocument, private val scope: CoroutineScope, p
         if (first) moveTo(0f, -roomTop)
     }
 
-    /** Page sizes arrive in parts; until then a page is taken to be like the first one. */
-    suspend fun measure() {
-        val first = document.getPageInfo(0)
-        keepPlace { points.fill(Size(first.width, first.height)) }
+    /**
+     * Shows [page] as soon as its size and those next to it are known. Asking for hundreds of sizes takes longer than
+     * all the rest of opening a file; until [measureAll] has them, the other pages are taken to be like this one.
+     */
+    suspend fun openAt(page: Int) {
+        val near = withContext(Dispatchers.Default) { document.getPageInfos(maxOf(0, page - 2)..minOf(count - 1, page + 2)) }
+        val here = near.first { it.pageNum == page }
+        keepPlace {
+            points.fill(Size(here.width, here.height))
+            for (info in near) points[info.pageNum] = Size(info.width, info.height)
+        }
+        if (page > 0) goTo(page)
+    }
+
+    /** The sizes of all the others. The engine does one thing at a time, so the pages in sight are drawn first. */
+    suspend fun measureAll() {
+        withTimeoutOrNull(1_000) { snapshotFlow { drawn to visible }.first { (_, seen) -> seen.all { pages[it] != null } } }
         for (start in 0 until count step 50) {
-            val part = document.getPageInfos(start until minOf(start + 50, count))
-            keepPlace {
-                for (info in part) {
-                    val size = Size(info.width, info.height)
-                    if (points[info.pageNum] == size) continue
-                    points[info.pageNum] = size
-                    previews.remove(info.pageNum)
-                    pages.remove(info.pageNum)
-                }
+            take(withContext(Dispatchers.Default) { document.getPageInfos(start until minOf(start + 50, count)) })
+        }
+    }
+
+    private fun take(part: List<PdfDocument.PageInfo>) {
+        if (part.all { points[it.pageNum] == Size(it.width, it.height) }) return
+        keepPlace {
+            for (info in part) {
+                val size = Size(info.width, info.height)
+                if (points[info.pageNum] == size) continue
+                points[info.pageNum] = size
+                previews.remove(info.pageNum)
+                pages.remove(info.pageNum)
             }
         }
     }
