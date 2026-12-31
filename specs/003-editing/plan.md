@@ -290,6 +290,13 @@ sealed interface OfficeEvent {
     «аб» typed before «вг» pasted became «вгаб». On the PC the buffer is emptied at once, so only the phone shows it. The
     session now sends the key 0 after typed letters, which empties the buffer and does nothing else
     (`OpenDocument.flushTyped`, `exact/probe/typed_buffer.py`). The gate step «order» covers it.
+16. The F-Droid APK has no data of liblangtag. Without `share/liblangtag` in the engine's data directory every tag such
+    as `ru-RU` is refused and `Language=` is silently ignored: «$», decimal point, month first. `fetch-payload.ps1` adds
+    the data. The Linux build brings its own, so the probe never showed this.
+17. A paste into a locked cell or into a part of an array formula opens a dialog inside `paste`: the engine stops for
+    good, the dialog cannot be closed. Money's format is learned by a paste, so only into an empty cell past the data and
+    never on a protected sheet (`edit/sheet/Money.kt`, also how a format gets its number for `NumberFormatValue`, which
+    takes a `long`, not an `unsigned long`).
 
 `OfficeFailure`: `ENGINE_DIED`, `MEMORY`, `DAMAGED`, `PASSWORD`, `UNAVAILABLE` as in `EditFailure`, and `READ_ONLY` (the
 document is protected against changes), `NOT_SAVED` (the document is still open).
