@@ -142,6 +142,7 @@ name closes a stage.
 - Seen on the phone: Word (format, styles, list, table, replace, save), Excel (input, undo, format, save), scrolling of a long PDF, a PDF open in
   0.23 s. Seen on the emulator only: slides, sort, filter, rows, undo across sheets, protected sheet, hryvnia, previews. The saved docx,
   xlsx and pptx were right in Microsoft Office.
+- 0.3.0 is published; the update from 0.2.1 went through on the emulator.
 - Next: times on the phone for small docx and xlsx, memory with the library open, scans, a library of 1,000 files; then J and stage 11.
 - To fix after 0.3.0: a file opened from another app first in Folio's task, then another file, then the first again: Android only brings the task to
   the front and the second file stays (seen with `am start`, which starts a new task). An `.xls` that is really cp1251 text shows wrong letters.
