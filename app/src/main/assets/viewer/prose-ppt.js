@@ -526,8 +526,7 @@ function vwPptNote(prose) {
   var note = document.createElement("div");
   note.className = "vw-outline-note";
   var text = document.createElement("p");
-  text.textContent = "An outline of this presentation: the text and pictures of each slide, " +
-    "without their layout.";
+  text.textContent = "Содержание презентации: текст и картинки каждого слайда, без оформления.";
   note.appendChild(text);
   prose.wrap.appendChild(note);
   vwTellApp("outline");

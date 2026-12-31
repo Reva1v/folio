@@ -29,6 +29,23 @@ function refuseSheetsElsewhere(bytes) {
 }
 
 /*
+ * Folio: SheetJS takes bytes it does not know for text, and would show a damaged file as a sheet of noise. A workbook
+ * begins with the mark of a zip, of OLE or of a bare BIFF stream; text in an old code page or in UTF-16 goes too.
+ */
+function workbookLike(bytes) {
+  var a = bytes[0], b = bytes[1];
+  if ((a === 0x50 && b === 0x4B) || (a === 0xD0 && b === 0xCF)) return true;
+  if (a === 0x09 && (b === 0 || b === 2 || b === 4 || b === 8)) return true;
+  if ((a === 0xFF && b === 0xFE) || (a === 0xFE && b === 0xFF)) return true;
+  for (var i = 0, end = Math.min(bytes.length, 4096); i < end; i++) {
+    var c = bytes[i];
+    // Tab, line ends, form feed and the old end-of-file mark are met in text; other control characters are not
+    if (c < 32 && c !== 9 && c !== 10 && c !== 12 && c !== 13 && c !== 26) return false;
+  }
+  return true;
+}
+
+/*
  * SheetJS reads text as Latin-1 unless it starts with a UTF-8 byte order mark, so a file that is
  * valid UTF-8 goes in decoded (issue #37) and anything else goes in as bytes, but for a CSV: see
  * csvText. dense keeps each row's cells in an array, faster past 10,000 rows; bookFiles keeps the
@@ -47,6 +64,7 @@ function readWorkbook(bytes, guessed) {
       // Not UTF-8
     }
   }
+  if (text === null && !workbookLike(bytes)) throw new Error("neither a workbook nor text");
   var options = text === null
     ? { type: "array", cellDates: true, cellNF: true, dense: true, bookFiles: true, nodim: true }
     : { type: "string", cellDates: true, dense: true, nodim: true };
