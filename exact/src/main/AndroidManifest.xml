@@ -11,5 +11,10 @@
             android:name=".edit.EditService"
             android:exported="false"
             android:process=":edit" />
+        <!-- Pictures of files for the library. Ended whenever the app needs the phone for something else. -->
+        <service
+            android:name=".preview.PreviewService"
+            android:exported="false"
+            android:process=":preview" />
     </application>
 </manifest>
