@@ -360,6 +360,8 @@ open class OfficeEditor(protected val host: EditHost) : Editor {
                 repeat(times) { open.run(Uno(if (back) "Undo" else "Redo")) }
                 // A spreadsheet has turned to the sheet of the change: the screen is there before a touch gets in.
                 if (open.kind == OfficeKind.SHEET) follow(open)
+                // With an object selected the engine does not tell that a step changed the slide.
+                if (open.kind == OfficeKind.SLIDES) open.tiles.dirty(-1, null)
                 stepped()
             }
         }

@@ -1,20 +1,16 @@
 package app.folio.exact.edit
 
 import android.content.Context
-import android.icu.util.ULocale
 import android.net.Uri
 import android.os.Process
 import android.os.RemoteException
 import android.os.SharedMemory
-import android.telephony.TelephonyManager
 import android.util.Log
 import app.folio.exact.Engine
 import app.folio.exact.ExactViewException
 import org.json.JSONObject
 import org.libreoffice.kit.LibreOfficeKit
 import java.io.File
-import java.util.Currency
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -62,7 +58,7 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
 
     private fun start() {
         if (office != 0L) return
-        Engine.start(context, folder = "edit-engine", scratch = "edit-engine-tmp", settings = SETTINGS + currency(context))
+        Engine.start(context, folder = "edit-engine", scratch = "edit-engine-tmp", settings = SETTINGS)
         System.loadLibrary("folio_lok")
         LokBridge.listener = this
         val handle = LibreOfficeKit.getLibreOfficeKitHandle()
@@ -349,25 +345,6 @@ internal class EditEngine(private val context: Context) : IEditEngine.Stub(), Lo
             // 100 by default: a filter alone makes a step for every run of rows it hides, up to 300 of them.
             ("/org.openoffice.Office.Common/Undo" to "Steps") to "500",
         )
-
-        /**
-         * The money of the country the phone is in, which its language does not tell: «UAH-uk-UA». Without it the
-         * engine writes dollars. Nothing when the country or its money is not known.
-         */
-        fun currency(context: Context): Map<Pair<String, String>, String> {
-            val phone = context.getSystemService(TelephonyManager::class.java)
-            val country = listOf(phone?.simCountryIso, phone?.networkCountryIso, Locale.getDefault().country)
-                .firstOrNull { !it.isNullOrBlank() }?.uppercase(Locale.ROOT) ?: return emptyMap()
-            val money = runCatching { Currency.getInstance(Locale.Builder().setRegion(country).build()) }.getOrNull()
-                ?: return emptyMap()
-            val language = ULocale.addLikelySubtags(ULocale("und_$country")).language
-            val node = "/org.openoffice.Setup/L10N"
-            return mapOf(
-                (node to "ooSetupCurrency") to "${money.currencyCode}-$language-$country",
-                // «Money» of a cell without a country of its own follows this one, not the currency above
-                (node to "ooSetupSystemLocale") to "$language-$country",
-            )
-        }
 
         /** Red lines under words need dictionaries, which are not here, and cost time. */
         const val RENDERING = """{".uno:SpellOnline":{"type":"boolean","value":"false"}}"""
