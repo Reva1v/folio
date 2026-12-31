@@ -49,6 +49,7 @@ import app.folio.edit.office.OfficeEditor
 import app.folio.edit.office.OfficeGestures
 import app.folio.edit.overSelection
 import app.folio.exact.edit.OfficeEvent
+import app.folio.exact.edit.OfficeException
 import app.folio.exact.edit.OfficeKey
 import app.folio.exact.edit.Uno
 import app.folio.exact.edit.UnoArg
@@ -85,8 +86,11 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
     var heads = HeadSizes(0f, 0f)
         private set
 
+    private var formats: NumberFormats? = null
+
     override fun onOpened(canvas: OfficeCanvasState) {
         canvas.drawsCell = false
+        formats = NumberFormats(canvas.session)
         val sheet = Sheet(canvas)
         opened = sheet
         canvas.relevel = sheet::relevel
@@ -173,6 +177,32 @@ internal class SheetEditor(host: EditHost) : OfficeEditor(host) {
                 sent?.join()
             }
             // Wrapped and larger text makes rows higher.
+            sheet.reload()
+        }
+    }
+
+    /** «Деньги»: the money of the phone's country, which the engine's own command does not know. */
+    fun money() {
+        val open = canvas ?: return
+        val formats = formats ?: return
+        val money = Money.of(host.context) ?: return format(Uno("NumberFormatCurrency"))
+        commit()
+        open.commitCell()
+        // The search for the format pastes, which a protected sheet must never see (see NumberFormats).
+        if (open.parts.getOrNull(open.part)?.locked == true) return refused(open.part)
+        open.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var taken = false
+            val steps = whole {
+                val scratch = sheet.corner() ?: return@whole
+                taken = try {
+                    formats.apply(money, sheet.selection.address, scratch.address)
+                } catch (e: OfficeException) {
+                    Log.w("FolioEdit", "no money format", e)
+                    false
+                }
+            }
+            if (steps > 0) edited()
+            if (!taken) state.say(host.context.getString(R.string.sheet_format_failed))
             sheet.reload()
         }
     }

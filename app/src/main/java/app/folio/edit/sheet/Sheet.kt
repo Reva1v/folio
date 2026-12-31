@@ -216,6 +216,17 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         return if (row < keptRows()) at + canvas.roomTop else at - canvas.offset.y
     }
 
+    /**
+     * The last cell the sheet scrolls to, past all that is written: empty, in no array and no merged block. Not the last
+     * cell of the grid: a paste into the last row takes seconds, and the sheet scrolls to it ever after.
+     */
+    fun corner(): Block? {
+        val now = measure() ?: return null
+        val column = now.columns.at(canvas.size.width - 1.0)
+        val row = now.rows.at(canvas.size.height - 1.0)
+        return Block(column, row, column, row)
+    }
+
     /** The column under [x] of the screen, the frozen ones first. */
     fun columnAt(x: Float): Int {
         val now = measure() ?: return 0

@@ -61,13 +61,15 @@ private enum class Look(val title: Int, val command: String) {
 
 private val DATE = Regex("\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}")
 
-/** The engine does not say the format of a cell: what it shows does. */
-private fun look(shown: String): Look? = when {
-    shown.isEmpty() -> null
-    shown.endsWith('%') -> Look.PERCENT
-    listOf("₽", "₴", "$", "€", "£", "р.", "грн").any { it in shown } -> Look.MONEY
-    DATE.matches(shown) -> Look.DATE
-    numberOf(shown) == null || shown.any { it.isLetter() } -> null
+/**
+ * The engine says which kind of format a cell has, not the code of it, and a sign written as plain words into a format
+ * is no money to it: what the cell shows tells the rest.
+ */
+private fun look(shown: String, on: (String) -> Boolean): Look? = when {
+    shown.endsWith('%') || on(Look.PERCENT.command) -> Look.PERCENT
+    on(Look.MONEY.command) || listOf("₽", "₴", "$", "€", "£", "р.", "грн").any { it in shown } -> Look.MONEY
+    on(Look.DATE.command) || DATE.matches(shown) -> Look.DATE
+    shown.isEmpty() || numberOf(shown) == null || shown.any { it.isLetter() } -> null
     ',' in shown -> Look.NUMBER
     else -> Look.GENERAL
 }
@@ -108,10 +110,12 @@ internal fun ColumnScope.FormatPanel(editor: SheetEditor) {
     val shown = canvas.shown
     fun on(command: String) = canvas.state(".uno:$command") == "true"
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp)) {
-        val now = look(shown).takeIf { !editor.sheet.ranged }
+        val now = look(shown, ::on).takeIf { !editor.sheet.ranged }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
             Look.entries.forEach { look ->
-                Chip(stringResource(look.title), on = look == now) { editor.format(Uno(look.command)) }
+                Chip(stringResource(look.title), on = look == now) {
+                    if (look == Look.MONEY) editor.money() else editor.format(Uno(look.command))
+                }
             }
         }
         Row(Modifier.fillMaxWidth()) {
