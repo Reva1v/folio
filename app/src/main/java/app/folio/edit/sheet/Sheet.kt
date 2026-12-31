@@ -50,6 +50,9 @@ internal class Sheet(val canvas: OfficeCanvasState) {
     /** The range as the engine last named it: indices do not move with the zoom, as its areas do. */
     private var named: Block? = null
 
+    /** The last word of the engine about its cursor: the address and the size. */
+    private var told: Pair<String, IntRect>? = null
+
     /** The cursor as the engine last told it, for when a tap turned out to hit an object. */
     private var engineCursor = Block(0, 0, 0, 0)
 
@@ -121,6 +124,7 @@ internal class Sheet(val canvas: OfficeCanvasState) {
                     } else if (part == canvas.part) {
                         geometry = read
                         measured++
+                        remeasureCursor()
                     } else {
                         again = true
                     }
@@ -287,19 +291,35 @@ internal class Sheet(val canvas: OfficeCanvasState) {
         of[part] = count
     }
 
-    private fun onCursor(address: String, area: IntRect) {
-        if (held) return
-        val (column, row) = Cells.parse(address) ?: return
+    /** The cell at [address] with the size of its cursor, [area]: a merged one takes more columns and rows. */
+    private fun extent(address: String, area: IntRect): Block? {
+        val (column, row) = Cells.parse(address) ?: return null
         var right = column
         var bottom = row
-        // A merged cell is as large as its cursor. By the size alone: the place may be of the zoom before.
+        // By the size alone: the place may be of the zoom before.
         val now = measure()
         if (now != null) {
             val slack = SLACK_PIXELS / pixelsPerTwip(canvas.view.level)
             right = across(now.columns, column, area.width - slack)
             bottom = across(now.rows, row, area.height - slack)
         }
-        cursor = Block(column, row, right, bottom)
+        return Block(column, row, right, bottom)
+    }
+
+    /** The cursor may be told before the sizes it was measured with, as after undo brings hidden rows back. */
+    private fun remeasureCursor() {
+        val (address, area) = told ?: return
+        if (cursor != engineCursor) return
+        val block = extent(address, area) ?: return
+        if (block.left != cursor.left || block.top != cursor.top || block == cursor) return
+        cursor = block
+        engineCursor = block
+    }
+
+    private fun onCursor(address: String, area: IntRect) {
+        if (held) return
+        told = address to area
+        cursor = extent(address, area) ?: return
         engineCursor = cursor
         report()
     }
